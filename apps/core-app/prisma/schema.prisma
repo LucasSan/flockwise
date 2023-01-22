@@ -1,0 +1,94 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id           Int   @id @default(autoincrement())
+  sessionToken String   @unique
+  userId       Int
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id             Int        @id @default(autoincrement())
+  name           String?
+  email          String?       @unique
+  emailVerified  DateTime?
+  image          String?
+  sessions       Session[]
+  Organization   Organization? @relation(fields: [organizationId], references: [id])
+  organizationId Int?
+  lessonAtendance LessonAttendance[]
+  lessonTeacher LessonTeacher[]
+}
+
+model Organization {
+  id        Int  @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+  users     User[]
+  courses   Course[]
+}
+
+model Course {
+  id        Int  @id @default(autoincrement())
+  name      String
+  description String?    @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+  organizationId Int
+  organization Organization @relation(fields: [organizationId], references: [id])
+  lessons   Lesson[]
+}
+
+model Lesson {
+  id        Int  @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+  courseId Int
+  place String?
+  course Course @relation(fields: [courseId], references: [id])
+  lessonDates LessonDates[]
+}
+
+model LessonDates {
+  id        Int  @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+  lessonId Int
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+  lessonAttendance LessonAttendance[]
+  lessonTeacher LessonTeacher[]
+  startTime DateTime
+  endTime DateTime
+}
+
+model LessonAttendance {
+  id        Int  @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+  lessonDateId Int
+  lessonDate LessonDates @relation(fields: [lessonDateId], references: [id])
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+}
+
+model LessonTeacher {
+    id        Int  @id @default(autoincrement())
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt @default(now())
+    lessonId Int
+    lessonDate LessonDates @relation(fields: [lessonId], references: [id])
+    userId Int
+    user User @relation(fields: [userId], references: [id])
+}

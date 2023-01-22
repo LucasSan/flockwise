@@ -1,0 +1,30 @@
+service: core-app
+
+plugins:
+  - serverless-offline
+  - serverless-plugin-typescript
+useDotenv: true # Remove if not in use
+provider:
+  name: aws
+  runtime: nodejs14.x
+
+package:
+  exclude:
+    - .gitignore
+    - README.md
+    - serverless.yml
+    - nest-cli.json
+    - .prettierrc
+  excludeDevDependencies: true
+  individually: true
+
+functions:
+  main:
+    handler: apps/core-app/src/main.handler
+    events:
+      - http:
+          method: ANY
+          path: /
+      - http:
+          method: ANY
+          path: '{proxy+}'
