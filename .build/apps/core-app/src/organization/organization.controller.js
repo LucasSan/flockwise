@@ -25,7 +25,6 @@ let OrganizationController = class OrganizationController {
         return this.organizationService.create(createOrganizationDto);
     }
     findAll() {
-        console.log('here');
         return this.organizationService.findAll();
     }
     findOne(id) {

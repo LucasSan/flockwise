@@ -11,11 +11,12 @@ const common_1 = require("@nestjs/common");
 const core_app_controller_1 = require("./core-app.controller");
 const core_app_service_1 = require("./core-app.service");
 const organization_module_1 = require("./organization/organization.module");
+const users_module_1 = require("./users/users.module");
 let CoreAppModule = class CoreAppModule {
 };
 CoreAppModule = __decorate([
     (0, common_1.Module)({
-        imports: [organization_module_1.OrganizationModule],
+        imports: [organization_module_1.OrganizationModule, users_module_1.UsersModule],
         controllers: [core_app_controller_1.CoreAppController],
         providers: [core_app_service_1.CoreAppService],
     })

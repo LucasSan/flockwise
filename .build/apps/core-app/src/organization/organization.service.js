@@ -20,7 +20,13 @@ const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 let OrganizationService = class OrganizationService {
     create(createOrganizationDto) {
-        return 'This action adds a new organization';
+        return __awaiter(this, void 0, void 0, function* () {
+            const prisma = new client_1.PrismaClient();
+            const organization = yield prisma.organization.create({
+                data: createOrganizationDto,
+            });
+            return organization;
+        });
     }
     findAll() {
         return __awaiter(this, void 0, void 0, function* () {
@@ -30,13 +36,21 @@ let OrganizationService = class OrganizationService {
         });
     }
     findOne(id) {
-        return `This action returns a #${id} organization`;
+        return __awaiter(this, void 0, void 0, function* () {
+            const prisma = new client_1.PrismaClient();
+            const organization = yield prisma.organization.findFirst({ where: { id } });
+            return organization;
+        });
     }
     update(id, updateOrganizationDto) {
         return `This action updates a #${id} organization`;
     }
     remove(id) {
-        return `This action removes a #${id} organization`;
+        return __awaiter(this, void 0, void 0, function* () {
+            const prisma = new client_1.PrismaClient();
+            const organization = yield prisma.organization.delete({ where: { id } });
+            return organization;
+        });
     }
 };
 OrganizationService = __decorate([

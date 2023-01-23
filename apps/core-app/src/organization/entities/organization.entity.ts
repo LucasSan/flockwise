@@ -1,1 +1,3 @@
-export class Organization {}
+export class Organization {
+  name: string;
+}

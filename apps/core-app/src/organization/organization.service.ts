@@ -2,12 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { PrismaClient } from '@prisma/client';
-// use `prisma` in your application to read and write data in your DB
 
 @Injectable()
 export class OrganizationService {
-  create(createOrganizationDto: CreateOrganizationDto) {
-    return 'This action adds a new organization';
+  async create(createOrganizationDto: CreateOrganizationDto) {
+    const prisma = new PrismaClient();
+    const organization = await prisma.organization.create({
+      data: createOrganizationDto,
+    });
+    return organization;
   }
 
   async findAll() {
@@ -16,15 +19,19 @@ export class OrganizationService {
     return organizations;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} organization`;
+  async findOne(id: number) {
+    const prisma = new PrismaClient();
+    const organization = await prisma.organization.findFirst({ where: { id } });
+    return organization;
   }
 
   update(id: number, updateOrganizationDto: UpdateOrganizationDto) {
     return `This action updates a #${id} organization`;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} organization`;
+  async remove(id: number) {
+    const prisma = new PrismaClient();
+    const organization = await prisma.organization.delete({ where: { id } });
+    return organization;
   }
 }

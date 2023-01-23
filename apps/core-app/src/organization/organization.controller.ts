@@ -22,7 +22,6 @@ export class OrganizationController {
 
   @Get()
   findAll() {
-    console.log('here');
     return this.organizationService.findAll();
   }
 
