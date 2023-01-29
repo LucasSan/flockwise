@@ -1,0 +1,34 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma.service';
+import { CreateRoleDto } from './dto/create-role.dto';
+import { UpdateRoleDto } from './dto/update-role.dto';
+
+@Injectable()
+export class RolesService {
+  constructor(private readonly prisma: PrismaService) {}
+  async create(createRoleDto: CreateRoleDto) {
+    const role = await this.prisma.roles.create({
+      data: createRoleDto,
+    });
+    return role;
+  }
+
+  async findAll() {
+    const roles = await this.prisma.roles.findMany();
+    return roles;
+  }
+
+  async findOne(id: number) {
+    const role = await this.prisma.roles.findFirst({ where: { id } });
+    return role;
+  }
+
+  update(id: number, updateRoleDto: UpdateRoleDto) {
+    return `This action updates a #${id} user`;
+  }
+
+  async remove(id: number) {
+    const role = await this.prisma.roles.delete({ where: { id } });
+    return role;
+  }
+}

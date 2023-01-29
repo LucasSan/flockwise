@@ -1,0 +1,36 @@
+import { Injectable } from '@nestjs/common';
+import { CreateCompetenceDto } from './dto/create-competence.dto';
+import { UpdateCompetenceDto } from './dto/update-competence.dto';
+import { PrismaService } from '../prisma.service';
+
+@Injectable()
+export class CompetencesService {
+  constructor(private readonly prisma: PrismaService) {}
+  async create(createCompetenceDto: CreateCompetenceDto) {
+    const competence = await this.prisma.competences.create({
+      data: createCompetenceDto,
+    });
+    return competence;
+  }
+
+  async findAll() {
+    const competences = await this.prisma.competences.findMany();
+    return competences;
+  }
+
+  async findOne(id: number) {
+    const competence = await this.prisma.competences.findFirst({
+      where: { id },
+    });
+    return competence;
+  }
+
+  update(id: number, updateCompetenceDto: UpdateCompetenceDto) {
+    return `This action updates a #${id} user`;
+  }
+
+  async remove(id: number) {
+    const competence = await this.prisma.competences.delete({ where: { id } });
+    return competence;
+  }
+}

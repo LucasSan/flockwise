@@ -1,27 +1,27 @@
 import { Injectable } from '@nestjs/common';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
-import { PrismaClient } from '@prisma/client';
+import { PrismaService } from '../prisma.service';
 
 @Injectable()
 export class OrganizationService {
+  constructor(private readonly prisma: PrismaService) {}
   async create(createOrganizationDto: CreateOrganizationDto) {
-    const prisma = new PrismaClient();
-    const organization = await prisma.organization.create({
+    const organization = await this.prisma.organization.create({
       data: createOrganizationDto,
     });
     return organization;
   }
 
   async findAll() {
-    const prisma = new PrismaClient();
-    const organizations = await prisma.organization.findMany();
+    const organizations = await this.prisma.organization.findMany();
     return organizations;
   }
 
   async findOne(id: number) {
-    const prisma = new PrismaClient();
-    const organization = await prisma.organization.findFirst({ where: { id } });
+    const organization = await this.prisma.organization.findFirst({
+      where: { id },
+    });
     return organization;
   }
 
@@ -30,8 +30,9 @@ export class OrganizationService {
   }
 
   async remove(id: number) {
-    const prisma = new PrismaClient();
-    const organization = await prisma.organization.delete({ where: { id } });
+    const organization = await this.prisma.organization.delete({
+      where: { id },
+    });
     return organization;
   }
 }

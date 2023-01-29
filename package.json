@@ -8,7 +8,11 @@
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
-    "start:serverless": "npx serverless offline",
+    "start:serverless": "npx serverless mono --nestApp core-app --command offline",
+    "deploy": "serverless mono --nestApp api-categories --command deploy --aws-profile dg-dev",
+    "resource": "nest g resource",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:update": "npx prisma generate",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",

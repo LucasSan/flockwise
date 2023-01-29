@@ -5,6 +5,9 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -17,12 +20,14 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UsersService = void 0;
 const common_1 = require("@nestjs/common");
-const client_1 = require("@prisma/client");
+const prisma_service_1 = require("../prisma.service");
 let UsersService = class UsersService {
+    constructor(prisma) {
+        this.prisma = prisma;
+    }
     create(createUserDto) {
         return __awaiter(this, void 0, void 0, function* () {
-            const prisma = new client_1.PrismaClient();
-            const user = yield prisma.user.create({
+            const user = yield this.prisma.user.create({
                 data: createUserDto,
             });
             return user;
@@ -30,15 +35,13 @@ let UsersService = class UsersService {
     }
     findAll() {
         return __awaiter(this, void 0, void 0, function* () {
-            const prisma = new client_1.PrismaClient();
-            const users = yield prisma.user.findMany();
+            const users = yield this.prisma.user.findMany();
             return users;
         });
     }
     findOne(id) {
         return __awaiter(this, void 0, void 0, function* () {
-            const prisma = new client_1.PrismaClient();
-            const user = yield prisma.user.findFirst({ where: { id } });
+            const user = yield this.prisma.user.findFirst({ where: { id } });
             return user;
         });
     }
@@ -47,14 +50,14 @@ let UsersService = class UsersService {
     }
     remove(id) {
         return __awaiter(this, void 0, void 0, function* () {
-            const prisma = new client_1.PrismaClient();
-            const user = yield prisma.user.delete({ where: { id } });
+            const user = yield this.prisma.user.delete({ where: { id } });
             return user;
         });
     }
 };
 UsersService = __decorate([
-    (0, common_1.Injectable)()
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
 ], UsersService);
 exports.UsersService = UsersService;
 //# sourceMappingURL=users.service.js.map

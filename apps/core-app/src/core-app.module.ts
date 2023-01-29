@@ -3,9 +3,12 @@ import { CoreAppController } from './core-app.controller';
 import { CoreAppService } from './core-app.service';
 import { OrganizationModule } from './organization/organization.module';
 import { UsersModule } from './users/users.module';
+import { DepartmentsModule } from './departments/departments.module';
+import { RolesModule } from './roles/roles.module';
+import { CompetencesModule } from './competences/competences.module';
 
 @Module({
-  imports: [OrganizationModule, UsersModule],
+  imports: [OrganizationModule, UsersModule, DepartmentsModule, RolesModule, CompetencesModule],
   controllers: [CoreAppController],
   providers: [CoreAppService],
 })

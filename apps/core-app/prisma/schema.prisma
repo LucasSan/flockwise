@@ -29,6 +29,10 @@ model User {
   organizationId Int?
   lessonAtendance LessonAttendance[]
   lessonTeacher LessonTeacher[]
+  Department Department? @relation(fields: [departmentId], references: [id])
+  departmentId Int?
+  Roles Roles? @relation(fields: [roleId], references: [id])
+  roleId Int?
 }
 
 model Organization {
@@ -38,6 +42,38 @@ model Organization {
   updatedAt DateTime @updatedAt @default(now())
   users     User[]
   courses   Course[]
+  departments Department[]
+}
+
+model Department {
+  id        Int  @id @default(autoincrement())
+  name      String
+  level     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+  organizationId Int
+  organization Organization @relation(fields: [organizationId], references: [id])
+  users     User[]
+  roles     Roles[]
+}
+
+model Roles {
+  id        Int  @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+  users     User[]
+  departmentId Int
+  department Department @relation(fields: [departmentId], references: [id])
+  competences Competences[]
+}
+
+model Competences {
+  id        Int  @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+  roles     Roles[]
 }
 
 model Course {

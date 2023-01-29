@@ -1,3 +1,4 @@
+# nvm use v14.21.0
 service: core-app
 
 plugins:
