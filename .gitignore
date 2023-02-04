@@ -12,6 +12,7 @@ yarn-error.log*
 lerna-debug.log*
 .env
 .build
+serverless-core-app.tmp.yml
 
 # OS
 .DS_Store

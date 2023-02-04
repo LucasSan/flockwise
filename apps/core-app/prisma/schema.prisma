@@ -74,6 +74,17 @@ model Competences {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt @default(now())
   roles     Roles[]
+  itemCompetences ItemCompetences[]
+}
+
+model ItemCompetences {
+  id        Int  @id @default(autoincrement())
+  name      String
+  weight    Int
+  competenceId Int
+  competence Competences @relation(fields: [competenceId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
 }
 
 model Course {

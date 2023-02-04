@@ -6,6 +6,7 @@ import { UsersModule } from './users/users.module';
 import { DepartmentsModule } from './departments/departments.module';
 import { RolesModule } from './roles/roles.module';
 import { CompetencesModule } from './competences/competences.module';
+import { ItemCompetencesModule } from './item-competences/item-competences.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { CompetencesModule } from './competences/competences.module';
     DepartmentsModule,
     RolesModule,
     CompetencesModule,
+    ItemCompetencesModule,
   ],
   controllers: [CoreAppController],
   providers: [CoreAppService],

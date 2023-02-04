@@ -11,7 +11,7 @@
     "start:serverless": "npx serverless mono --nestApp core-app --command offline",
     "deploy": "serverless mono --nestApp api-categories --command deploy --aws-profile dg-dev",
     "resource": "nest g resource",
-    "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate": "prisma migrate dev --schema apps/core-app/prisma/schema.prisma",
     "prisma:update": "npx prisma generate",
     "start": "nest start",
     "start:dev": "nest start --watch",
