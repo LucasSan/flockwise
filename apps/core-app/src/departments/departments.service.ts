@@ -1,26 +1,36 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma.service';
 import { CreateDepartmentDto } from './dto/create-department.dto';
 import { UpdateDepartmentDto } from './dto/update-department.dto';
 
 @Injectable()
 export class DepartmentsService {
-  create(createDepartmentDto: CreateDepartmentDto) {
-    return 'This action adds a new department';
+  constructor(private readonly prisma: PrismaService) {}
+  async create(createDepartmentDto: CreateDepartmentDto) {
+    const role = await this.prisma.department.create({
+      data: createDepartmentDto,
+    });
+    return role;
   }
 
-  findAll() {
-    return `This action returns all departments`;
+  async findAll() {
+    const departments = await this.prisma.department.findMany();
+    return departments;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} department`;
+  async findOne(id: number) {
+    const department = await this.prisma.department.findFirst({
+      where: { id },
+    });
+    return department;
   }
 
-  update(id: number, updateDepartmentDto: UpdateDepartmentDto) {
+  async update(id: number, updateDepartmentDto: UpdateDepartmentDto) {
     return `This action updates a #${id} department`;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} department`;
+  async remove(id: number) {
+    const department = await this.prisma.department.delete({ where: { id } });
+    return department;
   }
 }

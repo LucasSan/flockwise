@@ -8,7 +8,13 @@ import { RolesModule } from './roles/roles.module';
 import { CompetencesModule } from './competences/competences.module';
 
 @Module({
-  imports: [OrganizationModule, UsersModule, DepartmentsModule, RolesModule, CompetencesModule],
+  imports: [
+    OrganizationModule,
+    UsersModule,
+    DepartmentsModule,
+    RolesModule,
+    CompetencesModule,
+  ],
   controllers: [CoreAppController],
   providers: [CoreAppService],
 })

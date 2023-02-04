@@ -1,1 +1,5 @@
-export class CreateDepartmentDto {}
+export class CreateDepartmentDto {
+  name: string;
+  level: string;
+  organizationId: number;
+}
