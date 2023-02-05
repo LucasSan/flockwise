@@ -42,4 +42,9 @@ export class CompetencesController {
   remove(@Param('id') id: string) {
     return this.competencesService.remove(+id);
   }
+
+  @Get(':id/item-competences')
+  findItemCompetencesByCompetenceId(@Param('id') id: string) {
+    return this.competencesService.findItemCompetencesByCompetenceId(+id);
+  }
 }

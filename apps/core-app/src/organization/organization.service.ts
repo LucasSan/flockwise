@@ -25,7 +25,7 @@ export class OrganizationService {
     return organization;
   }
 
-  update(id: number, updateOrganizationDto: UpdateOrganizationDto) {
+  async update(id: number, updateOrganizationDto: UpdateOrganizationDto) {
     return `This action updates a #${id} organization`;
   }
 

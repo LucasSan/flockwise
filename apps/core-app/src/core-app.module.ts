@@ -7,6 +7,8 @@ import { DepartmentsModule } from './departments/departments.module';
 import { RolesModule } from './roles/roles.module';
 import { CompetencesModule } from './competences/competences.module';
 import { ItemCompetencesModule } from './item-competences/item-competences.module';
+import { ScoresModule } from './scores/scores.module';
+import { EvaluationCyclesModule } from './evaluation-cycles/evaluation-cycles.module';
 
 @Module({
   imports: [
@@ -16,6 +18,8 @@ import { ItemCompetencesModule } from './item-competences/item-competences.modul
     RolesModule,
     CompetencesModule,
     ItemCompetencesModule,
+    ScoresModule,
+    EvaluationCyclesModule,
   ],
   controllers: [CoreAppController],
   providers: [CoreAppService],

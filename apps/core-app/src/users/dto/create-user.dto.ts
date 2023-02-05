@@ -1,6 +1,8 @@
 export class CreateUserDto {
-  email: string;
   name: string;
-  organizationId: number;
+  email: string;
   image: string;
+  organizationId: number;
+  departmentId: number;
+  roleId: number;
 }

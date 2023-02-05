@@ -25,12 +25,32 @@ export class CompetencesService {
     return competence;
   }
 
-  update(id: number, updateCompetenceDto: UpdateCompetenceDto) {
+  async update(id: number, updateCompetenceDto: UpdateCompetenceDto) {
     return `This action updates a #${id} user`;
   }
 
   async remove(id: number) {
     const competence = await this.prisma.competences.delete({ where: { id } });
     return competence;
+  }
+
+  async findItemCompetencesByCompetenceId(id: number) {
+    const itemCompetences = await this.prisma.competences.findMany({
+      where: {
+        itemCompetences: {
+          some: {
+            competenceId: id,
+          },
+        },
+      },
+      include: {
+        itemCompetences: {
+          where: {
+            competenceId: id,
+          },
+        },
+      },
+    });
+    return itemCompetences;
   }
 }
