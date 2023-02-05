@@ -39,4 +39,9 @@ export class RolesController {
   remove(@Param('id') id: string) {
     return this.rolesService.remove(+id);
   }
+
+  @Get(':id/competences')
+  findCompetencesByRole(@Param('id') id: string) {
+    return this.rolesService.findCompetencesByRole(+id);
+  }
 }

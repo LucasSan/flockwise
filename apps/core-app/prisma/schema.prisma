@@ -20,19 +20,19 @@ model Session {
 
 model User {
   id             Int        @id @default(autoincrement())
-  name           String?
-  email          String?       @unique
+  name           String
+  email          String       @unique
   emailVerified  DateTime?
   image          String?
   sessions       Session[]
-  Organization   Organization? @relation(fields: [organizationId], references: [id])
-  organizationId Int?
+  Organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId Int
   lessonAtendance LessonAttendance[]
   lessonTeacher LessonTeacher[]
-  Department Department? @relation(fields: [departmentId], references: [id])
-  departmentId Int?
-  Roles Roles? @relation(fields: [roleId], references: [id])
-  roleId Int?
+  Department Department @relation(fields: [departmentId], references: [id])
+  departmentId Int
+  Roles Roles @relation(fields: [roleId], references: [id])
+  roleId Int
 }
 
 model Organization {
@@ -73,8 +73,9 @@ model Competences {
   name      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt @default(now())
-  roles     Roles[]
   itemCompetences ItemCompetences[]
+  roleId Int
+  Roles Roles @relation(fields: [roleId], references: [id])
 }
 
 model ItemCompetences {
@@ -131,11 +132,11 @@ model LessonAttendance {
 }
 
 model LessonTeacher {
-    id        Int  @id @default(autoincrement())
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt @default(now())
-    lessonId Int
-    lessonDate LessonDates @relation(fields: [lessonId], references: [id])
-    userId Int
-    user User @relation(fields: [userId], references: [id])
+  id        Int  @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+  lessonId Int
+  lessonDate LessonDates @relation(fields: [lessonId], references: [id])
+  userId Int
+  user User @relation(fields: [userId], references: [id])
 }

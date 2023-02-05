@@ -23,12 +23,32 @@ export class RolesService {
     return role;
   }
 
-  update(id: number, updateRoleDto: UpdateRoleDto) {
+  async update(id: number, updateRoleDto: UpdateRoleDto) {
     return `This action updates a #${id} user`;
   }
 
   async remove(id: number) {
     const role = await this.prisma.roles.delete({ where: { id } });
     return role;
+  }
+
+  async findCompetencesByRole(id: number) {
+    const competences = await this.prisma.roles.findMany({
+      where: {
+        competences: {
+          some: {
+            roleId: id,
+          },
+        },
+      },
+      include: {
+        competences: {
+          where: {
+            roleId: id,
+          },
+        },
+      },
+    });
+    return competences;
   }
 }

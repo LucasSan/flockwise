@@ -3,4 +3,5 @@ import { CreateCompetenceDto } from './create-competence.dto';
 
 export class UpdateCompetenceDto extends PartialType(CreateCompetenceDto) {
   name: string;
+  roleId: number;
 }
