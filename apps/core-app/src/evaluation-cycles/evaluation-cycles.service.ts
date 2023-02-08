@@ -35,4 +35,11 @@ export class EvaluationCyclesService {
     });
     return evaluationCycle;
   }
+
+  async findEvaluationsByEvaluationCycleId(id: number) {
+    const evaluations = await this.prisma.evaluationCycle
+      .findFirst({ where: { id } })
+      .evaluations();
+    return evaluations;
+  }
 }

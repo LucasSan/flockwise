@@ -19,24 +19,26 @@ model Session {
 }
 
 model User {
-  id              Int        @id @default(autoincrement())
-  name            String
-  email           String       @unique
-  emailVerified   DateTime?
-  image           String?
-  organizationId  Int
-  departmentId    Int
-  roleId          Int 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt @default(now())
-  sessions        Session[]
-  lessonAtendance LessonAttendance[]
-  lessonTeacher   LessonTeacher[]
-  scores          Score[]
-  evaluations     Evaluation[]
-  Organization    Organization @relation(fields: [organizationId], references: [id])
-  Department      Department @relation(fields: [departmentId], references: [id])
-  Roles           Roles @relation(fields: [roleId], references: [id])
+  id                       Int        @id @default(autoincrement())
+  name                     String
+  email                    String       @unique
+  emailVerified            DateTime?
+  image                    String?
+  organizationId           Int
+  departmentId             Int
+  roleId                   Int
+  isActive                 Boolean     @default(true) 
+  startCompanyAt           DateTime?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt @default(now())
+  sessions                 Session[]
+  lessonAtendance          LessonAttendance[]
+  lessonTeacher            LessonTeacher[]
+  evaluations              Evaluation[]
+  evaluationsEvaluator     Evaluation[] @relation(name: "evaluator")
+  Organization             Organization @relation(fields: [organizationId], references: [id])
+  Department               Department @relation(fields: [departmentId], references: [id])
+  Roles                    Roles @relation(fields: [roleId], references: [id])
 }
 
 model Organization {
@@ -84,27 +86,14 @@ model Competences {
 }
 
 model ItemCompetences {
-  id           Int  @id @default(autoincrement())
-  name         String
-  weight       Int
-  competenceId Int
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt @default(now())
-  scores       Score[]
-  competence   Competences @relation(fields: [competenceId], references: [id])
-}
-
-model Score {
-  id               Int  @id @default(autoincrement())
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt @default(now())
-  evaluationId     Int
-  itemCompetenceId Int
-  userId           Int
-  score            Int
-  itemCompetence   ItemCompetences @relation(fields: [itemCompetenceId], references: [id])
-  user             User @relation(fields: [userId], references: [id])
-  evaluation       Evaluation @relation(fields: [evaluationId], references: [id])
+  id                        Int  @id @default(autoincrement())
+  name                      String
+  weight                    Int
+  competenceId              Int
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt @default(now())
+  competence                Competences @relation(fields: [competenceId], references: [id])
+  evaluationItemCompetences EvaluationItemCompetences[]
 }
 
 model EvaluationCycle {
@@ -120,15 +109,39 @@ model EvaluationCycle {
   organization   Organization @relation(fields: [organizationId], references: [id])
 }
 
+model EvaluationType {
+  id             Int  @id @default(autoincrement())
+  name           String
+  weight         Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt @default(now())
+  evaluations    Evaluation[]
+}
+
 model Evaluation {
+  id                        Int  @id @default(autoincrement())
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt @default(now())
+  evaluationCycleId         Int
+  userId                    Int
+  evaluatorId               Int
+  evaluationTypeId          Int
+  evaluationItemCompetences EvaluationItemCompetences[]
+  evaluationCycle           EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
+  user                      User @relation(fields: [userId], references: [id])
+  userEvaluator             User @relation(name: "evaluator", fields: [evaluatorId], references: [id])
+  evaluationType            EvaluationType @relation(fields: [evaluationTypeId], references: [id])
+}
+
+model EvaluationItemCompetences {
   id                Int  @id @default(autoincrement())
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt @default(now())
-  evaluationCycleId Int
-  userId            Int
-  scores            Score[]
-  evaluationCycle   EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
-  user              User @relation(fields: [userId], references: [id])
+  evaluationId      Int
+  itemCompetenceId  Int
+  score             Int
+  evaluation        Evaluation @relation(fields: [evaluationId], references: [id])
+  itemCompetence    ItemCompetences @relation(fields: [itemCompetenceId], references: [id])
 }
 
 model Course {

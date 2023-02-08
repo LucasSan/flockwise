@@ -18,22 +18,22 @@ export class EvaluationCyclesController {
   ) {}
 
   @Post()
-  create(@Body() createEvaluationCycleDto: CreateEvaluationCycleDto) {
+  async create(@Body() createEvaluationCycleDto: CreateEvaluationCycleDto) {
     return this.evaluationCyclesService.create(createEvaluationCycleDto);
   }
 
   @Get()
-  findAll() {
+  async findAll() {
     return this.evaluationCyclesService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  async findOne(@Param('id') id: string) {
     return this.evaluationCyclesService.findOne(+id);
   }
 
   @Patch(':id')
-  update(
+  async update(
     @Param('id') id: string,
     @Body() updateEvaluationCycleDto: UpdateEvaluationCycleDto,
   ) {
@@ -41,7 +41,12 @@ export class EvaluationCyclesController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string) {
     return this.evaluationCyclesService.remove(+id);
+  }
+
+  @Get(':id/evaluations')
+  async findEvaluationsByEvaluationCycleId(@Param('id') id: string) {
+    return this.evaluationCyclesService.findEvaluationsByEvaluationCycleId(+id);
   }
 }
