@@ -47,6 +47,14 @@ export class EvaluationItemCompetencesService {
     return `This action updates a #${id} evaluationItemCompetence`;
   }
 
+  async removeByEvaluationId(id: number) {
+    const evaluationItemCompetence =
+      await this.prisma.evaluationItemCompetences.deleteMany({
+        where: { evaluationId: id },
+      });
+    return evaluationItemCompetence;
+  }
+
   async remove(id: number) {
     const evaluationItemCompetence =
       await this.prisma.evaluationItemCompetences.delete({

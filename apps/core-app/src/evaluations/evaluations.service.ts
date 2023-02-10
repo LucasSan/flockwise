@@ -69,6 +69,7 @@ export class EvaluationsService {
     const evaluation = await this.prisma.evaluation.delete({
       where: { id },
     });
+    await this.evaluationItemCompetences.removeByEvaluationId(id);
     return evaluation;
   }
 }
