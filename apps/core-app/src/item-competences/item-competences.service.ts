@@ -35,4 +35,13 @@ export class ItemCompetencesService {
     });
     return itemCompetence;
   }
+
+  async findItemCompetencesByCompetenceId(id: number) {
+    const itemCompetences = await this.prisma.itemCompetences.findMany({
+      where: {
+        competenceId: id,
+      },
+    });
+    return itemCompetences;
+  }
 }

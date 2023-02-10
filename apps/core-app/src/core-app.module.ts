@@ -11,6 +11,7 @@ import { ScoresModule } from './scores/scores.module';
 import { EvaluationCyclesModule } from './evaluation-cycles/evaluation-cycles.module';
 import { EvaluationsModule } from './evaluations/evaluations.module';
 import { EvaluationTypesModule } from './evaluation-types/evaluation-types.module';
+import { EvaluationItemCompetencesModule } from './evaluation-item-competences/evaluation-item-competences.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { EvaluationTypesModule } from './evaluation-types/evaluation-types.modul
     EvaluationCyclesModule,
     EvaluationsModule,
     EvaluationTypesModule,
+    EvaluationItemCompetencesModule,
   ],
   controllers: [CoreAppController],
   providers: [CoreAppService],

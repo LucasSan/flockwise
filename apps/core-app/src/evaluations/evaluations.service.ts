@@ -1,16 +1,52 @@
 import { Injectable } from '@nestjs/common';
+import { CompetencesService } from '../competences/competences.service';
+import { EvaluationItemCompetence } from '../evaluation-item-competences/entities/evaluation-item-competence.entity';
+import { EvaluationItemCompetencesService } from '../evaluation-item-competences/evaluation-item-competences.service';
+import { ItemCompetencesService } from '../item-competences/item-competences.service';
 import { PrismaService } from '../prisma.service';
+import { UsersService } from '../users/users.service';
 import { CreateEvaluationDto } from './dto/create-evaluation.dto';
 import { UpdateEvaluationDto } from './dto/update-evaluation.dto';
 
 @Injectable()
 export class EvaluationsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly users: UsersService,
+    private readonly competences: CompetencesService,
+    private readonly itemCompetences: ItemCompetencesService,
+    private readonly evaluationItemCompetences: EvaluationItemCompetencesService,
+  ) {}
   async create(createEvaluationDto: CreateEvaluationDto) {
-    const user = await this.prisma.evaluation.create({
+    const evaluation = await this.prisma.evaluation.create({
       data: createEvaluationDto,
     });
-    return user;
+
+    const user = await this.users.findOne(createEvaluationDto.userId);
+
+    // Get all competences by user id.
+    const competencesByRoleId = await this.competences.findCompetenceByRoleId(
+      user.roleId,
+    );
+
+    const model: EvaluationItemCompetence[] = [];
+    for (const competence of competencesByRoleId) {
+      // Get all item competences by competence id.
+      const itemCompetenceByCompetenceId =
+        await this.itemCompetences.findItemCompetencesByCompetenceId(
+          competence.id,
+        );
+
+      for (const itemCompetence of itemCompetenceByCompetenceId) {
+        model.push({
+          evaluationId: evaluation.id,
+          itemCompetenceId: itemCompetence.id,
+        });
+      }
+    }
+
+    await this.evaluationItemCompetences.createMany(model);
+    return evaluation;
   }
 
   async findAll() {

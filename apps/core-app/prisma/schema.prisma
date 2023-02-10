@@ -139,7 +139,7 @@ model EvaluationItemCompetences {
   updatedAt         DateTime @updatedAt @default(now())
   evaluationId      Int
   itemCompetenceId  Int
-  score             Int
+  score             Int?
   evaluation        Evaluation @relation(fields: [evaluationId], references: [id])
   itemCompetence    ItemCompetences @relation(fields: [itemCompetenceId], references: [id])
 }

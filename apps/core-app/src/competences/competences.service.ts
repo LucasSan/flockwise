@@ -34,6 +34,15 @@ export class CompetencesService {
     return competence;
   }
 
+  async findCompetenceByRoleId(id: number) {
+    const competences = await this.prisma.competences.findMany({
+      where: {
+        roleId: id,
+      },
+    });
+    return competences;
+  }
+
   async findItemCompetencesByCompetenceId(id: number) {
     const itemCompetences = await this.prisma.competences.findMany({
       where: {
