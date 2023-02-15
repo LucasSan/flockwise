@@ -6,5 +6,4 @@ export class UpdateEvaluationDto extends PartialType(CreateEvaluationDto) {
   userId?: number;
   evaluatorId?: number;
   evaluationTypeId?: number;
-  partialFinalScore?: number;
 }

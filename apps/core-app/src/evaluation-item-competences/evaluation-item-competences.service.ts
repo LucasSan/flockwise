@@ -92,10 +92,28 @@ export class EvaluationItemCompetencesService {
     const partialFinalScore = await this.scoreService.generatePartialTotalScore(
       evaluationDetail.id,
     );
-    await this.prisma.evaluation.update({
-      where: { id: evaluationDetail.id },
-      data: { partialFinalScore },
+    const userScoreExist = await this.prisma.userScore.findFirst({
+      where: {
+        evaluatedId: evaluationDetail.userId,
+        evaluationCycleId: evaluationDetail.evaluationCycleId,
+      },
     });
+    if (!userScoreExist) {
+      await this.prisma.userScore.create({
+        data: {
+          evaluatedId: evaluationDetail.userId,
+          evaluationCycleId: evaluationDetail.evaluationCycleId,
+          autoScore: partialFinalScore,
+        },
+      });
+    } else {
+      await this.prisma.userScore.update({
+        where: { id: userScoreExist.id },
+        data: {
+          autoScore: partialFinalScore,
+        },
+      });
+    }
     return evaluationItemCompetence;
   }
 

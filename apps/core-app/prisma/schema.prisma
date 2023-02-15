@@ -132,7 +132,6 @@ model Evaluation {
   userId                    Int
   evaluatorId               Int
   evaluationTypeId          Int
-  partialFinalScore         Decimal?
   evaluationItemCompetences EvaluationItemCompetences[]
   evaluationCycle           EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
   user                      User @relation(fields: [userId], references: [id])
@@ -150,6 +149,17 @@ model EvaluationItemCompetences {
   partialScore      Decimal?
   evaluation        Evaluation @relation(fields: [evaluationId], references: [id])
   itemCompetence    ItemCompetences @relation(fields: [itemCompetenceId], references: [id])
+}
+
+model UserScore {
+  id                  Int  @id @default(autoincrement())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt @default(now())
+  evaluatedId         Int
+  evaluationCycleId   Int
+  autoScore           Decimal?
+  leaderScore         Decimal?
+  avgAutoLeaderScore  Decimal?
 }
 
 model Course {
