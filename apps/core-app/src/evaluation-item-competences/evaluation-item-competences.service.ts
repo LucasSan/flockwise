@@ -1,14 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { ScoreService } from '../score/score.service';
 import { CreateEvaluationItemCompetenceDto } from './dto/create-evaluation-item-competence.dto';
 import { UpdateEvaluationItemCompetenceDto } from './dto/update-evaluation-item-competence.dto';
 
 @Injectable()
 export class EvaluationItemCompetencesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly scoreService: ScoreService,
+  ) {}
   async create(
     createEvaluationItemCompetenceDto: CreateEvaluationItemCompetenceDto,
   ) {
+    createEvaluationItemCompetenceDto.partialScore =
+      await this.scoreService.generatePartialScore(
+        createEvaluationItemCompetenceDto.itemCompetenceId,
+        createEvaluationItemCompetenceDto.score,
+      );
     const evaluationItemCompetence =
       await this.prisma.evaluationItemCompetences.create({
         data: createEvaluationItemCompetenceDto,
@@ -44,7 +53,12 @@ export class EvaluationItemCompetencesService {
     id: number,
     updateEvaluationItemCompetenceDto: UpdateEvaluationItemCompetenceDto,
   ) {
-    return `This action updates a #${id} evaluationItemCompetence`;
+    const evaluationItemCompetence =
+      await this.prisma.evaluationItemCompetences.update({
+        where: { id },
+        data: updateEvaluationItemCompetenceDto,
+      });
+    return evaluationItemCompetence;
   }
 
   async removeByEvaluationId(id: number) {

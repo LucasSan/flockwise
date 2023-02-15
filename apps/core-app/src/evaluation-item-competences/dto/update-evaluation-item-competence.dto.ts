@@ -4,7 +4,8 @@ import { CreateEvaluationItemCompetenceDto } from './create-evaluation-item-comp
 export class UpdateEvaluationItemCompetenceDto extends PartialType(
   CreateEvaluationItemCompetenceDto,
 ) {
-  evaluationId: number;
-  itemCompetenceId: number;
+  evaluationId?: number;
+  itemCompetenceId?: number;
   score?: number;
+  partialScore?: number;
 }
