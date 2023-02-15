@@ -61,6 +61,12 @@ export class EvaluationsService {
     return evaluation;
   }
 
+  async findItemCompetencesByEvaluationId(id: number) {
+    const evaluationItemCompetences =
+      await this.evaluationItemCompetences.findByEvaluationId(id);
+    return evaluationItemCompetences;
+  }
+
   async update(id: number, updateEvaluationDto: UpdateEvaluationDto) {
     return `This action updates a #${id} evaluation`;
   }

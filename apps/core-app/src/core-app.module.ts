@@ -7,7 +7,6 @@ import { DepartmentsModule } from './departments/departments.module';
 import { RolesModule } from './roles/roles.module';
 import { CompetencesModule } from './competences/competences.module';
 import { ItemCompetencesModule } from './item-competences/item-competences.module';
-import { ScoresModule } from './scores/scores.module';
 import { EvaluationCyclesModule } from './evaluation-cycles/evaluation-cycles.module';
 import { EvaluationsModule } from './evaluations/evaluations.module';
 import { EvaluationTypesModule } from './evaluation-types/evaluation-types.module';
@@ -22,7 +21,6 @@ import { ScoreModule } from './score/score.module';
     RolesModule,
     CompetencesModule,
     ItemCompetencesModule,
-    ScoresModule,
     EvaluationCyclesModule,
     EvaluationsModule,
     EvaluationTypesModule,

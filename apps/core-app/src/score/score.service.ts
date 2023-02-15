@@ -1,40 +1,36 @@
 import { Injectable } from '@nestjs/common';
-import { ItemCompetencesService } from '../item-competences/item-competences.service';
+import { PrismaService } from '../prisma.service';
 
 @Injectable()
 export class ScoreService {
-  constructor(
-    private readonly itemCompetencesService: ItemCompetencesService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async generatePartialScore(itemCompeteceId: number, score: number) {
-    const itemCompetenceDetail = await this.itemCompetencesService.findOne(
-      itemCompeteceId,
-    );
-    return (score * itemCompetenceDetail.weight) / 100;
+  async generatePartialScore(
+    itemCompeteceId: number,
+    score: number,
+    evaluationType: string,
+  ) {
+    const itemCompetenceDetail = await this.prisma.itemCompetences.findFirst({
+      where: { id: itemCompeteceId },
+    });
+    if (evaluationType === 'Auto') {
+      return (score * itemCompetenceDetail.autoWeight) / 100;
+    }
+    if (evaluationType === 'Leader') {
+      return (score * itemCompetenceDetail.leaderWeight) / 100;
+    }
+    return 0;
   }
 
-  // async processPartialScore(evaluationId: number) {
-  //   const itemCompetences =
-  //     await this.evaluationService.findItemCompetencesByEvaluationId(
-  //       evaluationId,
-  //     );
-
-  //   const partialScores = [];
-  //   for (const itemCompetence of itemCompetences) {
-  //     const itemCompetenceDetail = await this.itemCompetencesService.findOne(
-  //       itemCompetence.itemCompetenceId,
-  //     );
-  //     const score = itemCompetence.score;
-  //     const weight = itemCompetenceDetail.weight;
-  //     const partialScore = (score * weight) / 100;
-  //     partialScores.push(
-  //       this.evaluationItemCompetencesService.update(itemCompetence.id, {
-  //         partialScore,
-  //       }),
-  //     );
-  //   }
-
-  //   await Promise.allSettled(partialScores);
-  // }
+  async generatePartialTotalScore(evaluationId: number) {
+    const evaluationItemCompetences =
+      await this.prisma.evaluationItemCompetences.findMany({
+        where: { evaluationId },
+      });
+    let total = 0;
+    for (const evaluationItemCompetence of evaluationItemCompetences) {
+      total += Math.round(+evaluationItemCompetence.partialScore * 100) / 100;
+    }
+    return total;
+  }
 }

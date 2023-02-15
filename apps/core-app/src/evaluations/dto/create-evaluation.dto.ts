@@ -3,4 +3,5 @@ export class CreateEvaluationDto {
   userId: number;
   evaluatorId: number;
   evaluationTypeId: number;
+  partialFinalScore?: number;
 }

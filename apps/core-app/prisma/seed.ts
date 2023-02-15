@@ -1,49 +1,374 @@
 import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 async function main() {
-  const organization = await prisma.organization.upsert({
-    where: {  name: 'Organization Demo' },
-    update: {},
-    create: {
+  await prisma.evaluationItemCompetences.deleteMany();
+  await prisma.evaluation.deleteMany();
+  await prisma.evaluationType.deleteMany();
+  await prisma.itemCompetences.deleteMany();
+  await prisma.competences.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.roles.deleteMany();
+  await prisma.department.deleteMany();
+  await prisma.evaluationCycle.deleteMany();
+  await prisma.organization.deleteMany();
+
+  const organization = await prisma.organization.create({
+    data: {
       name: 'Organization Demo',
     },
   });
-
-  const department = await prisma.department.upsert({
-    where: { name: 'Department Demo' },
-    update: {},
-    create: {
+  const department = await prisma.department.create({
+    data: {
       name: 'Department Demo',
       level: '1.0.0.0',
       organizationId: organization.id,
     },
   });
-
-  const roles = await prisma.roles.upsert({
-    where: { name: 'Admin' },
-    update: {},
-    create: {
+  const roles = await prisma.roles.create({
+    data: {
       name: 'Admin',
       departmentId: department.id,
     },
   });
 
-  const user = await prisma.user.upsert({
-    where: { email: 'alice@prisma.io' },
-    update: {},
-    create: {
-      name: 'Lucas',
-      email: 'lucas@gmail.com',
-      emailVerified: new Date(),
-      password: '123456',
-      image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
-      organizationId: organization.id,
-      departmentId: department.id,
+  await prisma.competences.createMany({
+    data: [
+      {
+        name: 'Somos Total',
+        roleId: roles.id,
+      },
+      {
+        name: 'Foco do Cliente',
+        roleId: roles.id,
+      },
+      {
+        name: 'Accountability',
+        roleId: roles.id,
+      },
+      {
+        name: 'Visao Sistemica e Estrategica',
+        roleId: roles.id,
+      },
+      {
+        name: 'Planejamento e Execucao',
+        roleId: roles.id,
+      },
+      {
+        name: 'Lideranca',
+        roleId: roles.id,
+      },
+      {
+        name: 'Desenvolvimento de Pessoas',
+        roleId: roles.id,
+      },
+      {
+        name: 'Trabalho em Equipe',
+        roleId: roles.id,
+      },
+    ],
+  });
+  const listCompetences = await prisma.competences.findMany({
+    where: {
       roleId: roles.id,
-      isActive: true,
-      startCompanyAt: new Date(),
     },
   });
+  for (const competence of listCompetences) {
+    if (competence.name === 'Somos Total') {
+      await prisma.itemCompetences.createMany({
+        data: [
+          {
+            name: 'Antecipa-se frente as atividades de seu trabalho',
+            competenceId: competence.id,
+            autoWeight: 7,
+            leaderWeight: 5,
+          },
+          {
+            name: 'Age de acordo com os valores, normas e politicas da TOTAL',
+            competenceId: competence.id,
+            autoWeight: 7,
+            leaderWeight: 5,
+          },
+          {
+            name: 'Demonstra orgulho e satisfacao por trabalhar na TOTAL',
+            competenceId: competence.id,
+            autoWeight: 0,
+            leaderWeight: 6,
+          },
+        ],
+      });
+    }
+    if (competence.name === 'Foco do Cliente') {
+      await prisma.itemCompetences.createMany({
+        data: [
+          {
+            name: 'E receptivo frente as demandas do cliente, mesmo as nao planejadas',
+            competenceId: competence.id,
+            autoWeight: 6,
+            leaderWeight: 4,
+          },
+          {
+            name: 'Cumpre os compromissos assumidos com o cliente',
+            competenceId: competence.id,
+            autoWeight: 8,
+            leaderWeight: 4,
+          },
+          {
+            name: 'Escuta ativamente seus clientes para compreender suas necessidades',
+            competenceId: competence.id,
+            autoWeight: 10,
+            leaderWeight: 0,
+          },
+        ],
+      });
+    }
+    if (competence.name === 'Accountability') {
+      await prisma.itemCompetences.createMany({
+        data: [
+          {
+            name: 'Alcanca as metas e objetivos estabelecidos pelo seu superior',
+            competenceId: competence.id,
+            autoWeight: 3,
+            leaderWeight: 3,
+          },
+          {
+            name: 'Executa seu trabalho zelando por qualidade, prazos e gastos',
+            competenceId: competence.id,
+            autoWeight: 14,
+            leaderWeight: 4,
+          },
+          {
+            name: 'Compreende sua responsabilidade e impacto no alcance dos resultados',
+            competenceId: competence.id,
+            autoWeight: 4,
+            leaderWeight: 13,
+          },
+        ],
+      });
+    }
+    if (competence.name === 'Visao Sistemica e Estrategica') {
+      await prisma.itemCompetences.createMany({
+        data: [
+          {
+            name: 'Demonstra curiosidade em conhecer as atividades e processos que nao fazem parte do seu setor de atuacao',
+            competenceId: competence.id,
+            autoWeight: 0,
+            leaderWeight: 4,
+          },
+          {
+            name: 'Reconhece como seu trabalho contribui para a realizacao de outras atividades e/ou setores',
+            competenceId: competence.id,
+            autoWeight: 5,
+            leaderWeight: 0,
+          },
+          {
+            name: 'Conhece os objetivos da sua area e de que forma conectam-se com a estrategia da TOTAL',
+            competenceId: competence.id,
+            autoWeight: 7,
+            leaderWeight: 6,
+          },
+        ],
+      });
+    }
+    if (competence.name === 'Planejamento e Execucao') {
+      await prisma.itemCompetences.createMany({
+        data: [
+          {
+            name: 'Registra adequadamente suas atividades, processo de trabalho e as informacoes geradas',
+            competenceId: competence.id,
+            autoWeight: 1,
+            leaderWeight: 7,
+          },
+          {
+            name: 'Executa as atividades conforme as prioridades definidas pelo setor/departamento',
+            competenceId: competence.id,
+            autoWeight: 1,
+            leaderWeight: 8,
+          },
+          {
+            name: 'Cumpre os procedimentos, padroes e praticas estabelecidas pela TOTAL',
+            competenceId: competence.id,
+            autoWeight: 2,
+            leaderWeight: 9,
+          },
+        ],
+      });
+    }
+    if (competence.name === 'Lideranca') {
+      await prisma.itemCompetences.createMany({
+        data: [
+          {
+            name: 'Demonstra otimismo e engajamento estimulando pares e colegas para a obtencao de resultados',
+            competenceId: competence.id,
+            autoWeight: 2,
+            leaderWeight: 2,
+          },
+          {
+            name: 'Apoia seus colegas no entendimento dos objetivos do setor/departamento',
+            competenceId: competence.id,
+            autoWeight: 3,
+            leaderWeight: 2,
+          },
+          {
+            name: 'Trabalha sem a necessidade de supervisao direta na realizacao das suas atividades de rotina',
+            competenceId: competence.id,
+            autoWeight: 1,
+            leaderWeight: 4,
+          },
+        ],
+      });
+    }
+    if (competence.name === 'Desenvolvimento de Pessoas') {
+      await prisma.itemCompetences.createMany({
+        data: [
+          {
+            name: 'Ouve atentamente os feedbacks que recebe e os incorpora a sua conduta',
+            competenceId: competence.id,
+            autoWeight: 3,
+            leaderWeight: 2,
+          },
+          {
+            name: 'Busca informacoes no seu campo de atuacao ou ainda sobre o negocio',
+            competenceId: competence.id,
+            autoWeight: 3,
+            leaderWeight: 1,
+          },
+          {
+            name: 'Mantem-se atualizado em relacao as informacoes e conhecimentos necessarios ao seu trabalho',
+            competenceId: competence.id,
+            autoWeight: 1,
+            leaderWeight: 5,
+          },
+        ],
+      });
+    }
+    if (competence.name === 'Trabalho em Equipe') {
+      await prisma.itemCompetences.createMany({
+        data: [
+          {
+            name: 'Trabalha em parceria com os colegas do seu setor/departamento e com os demais da TOTAL',
+            competenceId: competence.id,
+            autoWeight: 1,
+            leaderWeight: 1,
+          },
+          {
+            name: 'Expressa suas opinioes e respeita as diferentes opinioes de seus colegas',
+            competenceId: competence.id,
+            autoWeight: 4,
+            leaderWeight: 2,
+          },
+          {
+            name: 'Coopera e ajuda aos outros na realizacao de seu trabalho',
+            competenceId: competence.id,
+            autoWeight: 7,
+            leaderWeight: 3,
+          },
+        ],
+      });
+    }
+  }
+
+  const evaluationCycle = await prisma.evaluationCycle.create({
+    data: {
+      name: 'Ciclo de Avaliacao 1',
+      description: 'Descricao do Ciclo de Avaliacao 1',
+      cycleStartAt: '2023-02-05T10:00:00Z',
+      cycleEndAt: '2023-12-31T23:59:59Z',
+      organizationId: organization.id,
+    },
+  });
+
+  await prisma.evaluationType.createMany({
+    data: [
+      {
+        name: 'Auto',
+        weight: 25,
+        organizationId: organization.id,
+      },
+      {
+        name: 'Leader',
+        weight: 75,
+        organizationId: organization.id,
+      },
+    ],
+  });
+
+  await prisma.user.createMany({
+    data: [
+      {
+        name: 'Lucas Auto',
+        email: 'lucas@gmail.com',
+        emailVerified: new Date(),
+        password: '123456',
+        image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
+        organizationId: organization.id,
+        departmentId: department.id,
+        roleId: roles.id,
+        isActive: true,
+        startCompanyAt: new Date(),
+      },
+      {
+        name: 'Lucas Leader',
+        email: 'lucas-leader@gmail.com',
+        emailVerified: new Date(),
+        password: '123456',
+        image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
+        organizationId: organization.id,
+        departmentId: department.id,
+        roleId: roles.id,
+        isActive: true,
+        startCompanyAt: new Date(),
+      },
+    ],
+  });
+
+  const users = await prisma.user.findMany({
+    where: {
+      organizationId: organization.id,
+    },
+  });
+  const evaluationTypes = await prisma.evaluationType.findMany({
+    where: {
+      organizationId: organization.id,
+    },
+  });
+
+  await prisma.evaluation.createMany({
+    data: [
+      {
+        evaluationCycleId: evaluationCycle.id,
+        userId: users[0].id,
+        evaluatorId: users[0].id,
+        evaluationTypeId: evaluationTypes[0].id,
+      },
+      {
+        evaluationCycleId: evaluationCycle.id,
+        userId: users[0].id,
+        evaluatorId: users[1].id,
+        evaluationTypeId: evaluationTypes[1].id,
+      },
+    ],
+  });
+
+  const evaluations = await prisma.evaluation.findMany();
+  const itemCompetences = await prisma.itemCompetences.findMany();
+  for (const evaluation of evaluations) {
+    for (const itemCompetence of itemCompetences) {
+      let weight = 0;
+      if (evaluation.evaluationTypeId === evaluationTypes[0].id) {
+        weight = itemCompetence.autoWeight;
+      } else {
+        weight = itemCompetence.leaderWeight;
+      }
+      await prisma.evaluationItemCompetences.create({
+        data: {
+          evaluationId: evaluation.id,
+          itemCompetenceId: itemCompetence.id,
+          score: 3,
+          partialScore: (3 * weight) / 100,
+        },
+      });
+    }
+  }
 }
 main()
   .then(async () => {

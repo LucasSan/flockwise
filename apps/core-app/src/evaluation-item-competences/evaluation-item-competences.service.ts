@@ -13,10 +13,17 @@ export class EvaluationItemCompetencesService {
   async create(
     createEvaluationItemCompetenceDto: CreateEvaluationItemCompetenceDto,
   ) {
+    const evaluationDetail = await this.prisma.evaluation.findFirst({
+      where: { id: createEvaluationItemCompetenceDto.evaluationId },
+    });
+    const evaluationTypeDetail = await this.prisma.evaluationType.findFirst({
+      where: { id: evaluationDetail.evaluationTypeId },
+    });
     createEvaluationItemCompetenceDto.partialScore =
       await this.scoreService.generatePartialScore(
         createEvaluationItemCompetenceDto.itemCompetenceId,
         createEvaluationItemCompetenceDto.score,
+        evaluationTypeDetail.name,
       );
     const evaluationItemCompetence =
       await this.prisma.evaluationItemCompetences.create({
@@ -49,15 +56,46 @@ export class EvaluationItemCompetencesService {
     return evaluationItemCompetence;
   }
 
+  async findByEvaluationId(id: number) {
+    const evaluationItemCompetence =
+      await this.prisma.evaluationItemCompetences.findMany({
+        where: { evaluationId: id },
+      });
+    return evaluationItemCompetence;
+  }
+
   async update(
     id: number,
     updateEvaluationItemCompetenceDto: UpdateEvaluationItemCompetenceDto,
   ) {
+    const evaluationItemCompetenceDetail =
+      await this.prisma.evaluationItemCompetences.findFirst({
+        where: { id },
+      });
+    const evaluationDetail = await this.prisma.evaluation.findFirst({
+      where: { id: evaluationItemCompetenceDetail.evaluationId },
+    });
+    const evaluationTypeDetail = await this.prisma.evaluationType.findFirst({
+      where: { id: evaluationDetail.evaluationTypeId },
+    });
+    updateEvaluationItemCompetenceDto.partialScore =
+      await this.scoreService.generatePartialScore(
+        evaluationItemCompetenceDetail.itemCompetenceId,
+        updateEvaluationItemCompetenceDto.score,
+        evaluationTypeDetail.name,
+      );
     const evaluationItemCompetence =
       await this.prisma.evaluationItemCompetences.update({
         where: { id },
         data: updateEvaluationItemCompetenceDto,
       });
+    const partialFinalScore = await this.scoreService.generatePartialTotalScore(
+      evaluationDetail.id,
+    );
+    await this.prisma.evaluation.update({
+      where: { id: evaluationDetail.id },
+      data: { partialFinalScore },
+    });
     return evaluationItemCompetence;
   }
 

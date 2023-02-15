@@ -3,4 +3,5 @@ export class Evaluation {
   userId: number;
   evaluatorId: number;
   evaluationTypeId: number;
+  partialFinalScore?: number;
 }

@@ -1,5 +1,7 @@
 export class CreateItemCompetenceDto {
   name: string;
   competenceId: number;
-  weight: number;
+  autoWeight?: number;
+  leaderWeight?: number;
+  pairsWeight?: number;
 }

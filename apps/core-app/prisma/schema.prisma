@@ -51,6 +51,7 @@ model Organization {
   courses          Course[]
   departments      Department[]
   evaluationCycles EvaluationCycle[]
+  // evaluationTypes  EvaluationType[]
 }
 
 model Department {
@@ -89,7 +90,9 @@ model Competences {
 model ItemCompetences {
   id                        Int  @id @default(autoincrement())
   name                      String
-  weight                    Int
+  autoWeight                Int?
+  leaderWeight              Int?
+  pairsWeight               Int?
   competenceId              Int
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt @default(now())
@@ -113,10 +116,12 @@ model EvaluationCycle {
 model EvaluationType {
   id             Int  @id @default(autoincrement())
   name           String
+  organizationId Int?
   weight         Int?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt @default(now())
   evaluations    Evaluation[]
+  // organization   Organization @relation(fields: [organizationId], references: [id])
 }
 
 model Evaluation {
@@ -127,6 +132,7 @@ model Evaluation {
   userId                    Int
   evaluatorId               Int
   evaluationTypeId          Int
+  partialFinalScore         Decimal?
   evaluationItemCompetences EvaluationItemCompetences[]
   evaluationCycle           EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
   user                      User @relation(fields: [userId], references: [id])

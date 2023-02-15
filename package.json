@@ -6,7 +6,7 @@
   "private": true,
   "license": "UNLICENSED",
   "prisma": {
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "ts-node apps/core-app/prisma/seed.ts"
   },
   "scripts": {
     "build": "nest build",
@@ -16,6 +16,7 @@
     "resource": "nest g resource",
     "prisma:migrate": "prisma migrate dev --schema apps/core-app/prisma/schema.prisma",
     "prisma:update": "npx prisma generate",
+    "prisma:seed": "npx prisma db seed",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",

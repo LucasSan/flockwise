@@ -30,6 +30,11 @@ export class EvaluationsController {
     return this.evaluationsService.findOne(+id);
   }
 
+  @Get(':id/item-competences')
+  findItemCompetencesByEvaluationId(@Param('id') id: string) {
+    return this.evaluationsService.findItemCompetencesByEvaluationId(+id);
+  }
+
   @Patch(':id')
   update(
     @Param('id') id: string,

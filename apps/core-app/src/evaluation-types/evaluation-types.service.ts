@@ -7,19 +7,19 @@ import { UpdateEvaluationTypeDto } from './dto/update-evaluation-type.dto';
 export class EvaluationTypesService {
   constructor(private readonly prisma: PrismaService) {}
   async create(createEvaluationTypeDto: CreateEvaluationTypeDto) {
-    const evaluationType = this.prisma.evaluationType.create({
+    const evaluationType = await this.prisma.evaluationType.create({
       data: createEvaluationTypeDto,
     });
     return evaluationType;
   }
 
   async findAll() {
-    const evaluationTypes = this.prisma.evaluationType.findMany();
+    const evaluationTypes = await this.prisma.evaluationType.findMany();
     return evaluationTypes;
   }
 
   async findOne(id: number) {
-    const evaluationType = this.prisma.evaluationType.findFirst({
+    const evaluationType = await this.prisma.evaluationType.findFirst({
       where: { id },
     });
     return evaluationType;
@@ -30,7 +30,7 @@ export class EvaluationTypesService {
   }
 
   async remove(id: number) {
-    const evaluationType = this.prisma.evaluationType.delete({
+    const evaluationType = await this.prisma.evaluationType.delete({
       where: { id },
     });
     return evaluationType;

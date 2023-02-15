@@ -6,5 +6,7 @@ export class UpdateItemCompetenceDto extends PartialType(
 ) {
   name: string;
   competenceId: number;
-  weight: number;
+  autoWeight?: number;
+  leaderWeight?: number;
+  pairsWeight?: number;
 }
