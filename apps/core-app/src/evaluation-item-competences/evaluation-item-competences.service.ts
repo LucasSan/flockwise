@@ -19,12 +19,27 @@ export class EvaluationItemCompetencesService {
     const evaluationTypeDetail = await this.prisma.evaluationType.findFirst({
       where: { id: evaluationDetail.evaluationTypeId },
     });
-    createEvaluationItemCompetenceDto.partialScore =
-      await this.scoreService.generatePartialScore(
+    if (evaluationTypeDetail.name === 'Pair') {
+      const avgPairScore = await this.getAvgPairScoreByItemCompetenceId(
+        evaluationDetail.evaluationCycleId,
+        evaluationDetail.userId,
+        evaluationTypeDetail.id,
         createEvaluationItemCompetenceDto.itemCompetenceId,
-        createEvaluationItemCompetenceDto.score,
-        evaluationTypeDetail.name,
       );
+      createEvaluationItemCompetenceDto.partialScore =
+        await this.scoreService.generatePartialScore(
+          createEvaluationItemCompetenceDto.itemCompetenceId,
+          avgPairScore,
+          evaluationTypeDetail.name,
+        );
+    } else {
+      createEvaluationItemCompetenceDto.partialScore =
+        await this.scoreService.generatePartialScore(
+          createEvaluationItemCompetenceDto.itemCompetenceId,
+          createEvaluationItemCompetenceDto.score,
+          evaluationTypeDetail.name,
+        );
+    }
     const evaluationItemCompetence =
       await this.prisma.evaluationItemCompetences.create({
         data: createEvaluationItemCompetenceDto,
@@ -68,6 +83,7 @@ export class EvaluationItemCompetencesService {
     id: number,
     updateEvaluationItemCompetenceDto: UpdateEvaluationItemCompetenceDto,
   ) {
+    let evaluationItemCompetence;
     const evaluationItemCompetenceDetail =
       await this.prisma.evaluationItemCompetences.findFirst({
         where: { id },
@@ -78,42 +94,74 @@ export class EvaluationItemCompetencesService {
     const evaluationTypeDetail = await this.prisma.evaluationType.findFirst({
       where: { id: evaluationDetail.evaluationTypeId },
     });
-    updateEvaluationItemCompetenceDto.partialScore =
-      await this.scoreService.generatePartialScore(
+    if (evaluationTypeDetail.name === 'Pair') {
+      const avgPairScore = await this.getAvgPairScoreByItemCompetenceId(
+        evaluationDetail.evaluationCycleId,
+        evaluationDetail.userId,
+        evaluationTypeDetail.id,
         evaluationItemCompetenceDetail.itemCompetenceId,
-        updateEvaluationItemCompetenceDto.score,
-        evaluationTypeDetail.name,
       );
-    const evaluationItemCompetence =
+      updateEvaluationItemCompetenceDto.partialScore =
+        await this.scoreService.generatePartialScore(
+          evaluationItemCompetenceDetail.itemCompetenceId,
+          avgPairScore,
+          evaluationTypeDetail.name,
+        );
+      const pairEvaluations = await this.prisma.evaluation.findMany({
+        where: {
+          evaluationCycleId: evaluationDetail.evaluationCycleId,
+          userId: evaluationDetail.userId,
+          evaluationTypeId: evaluationTypeDetail.id,
+        },
+      });
+
+      const evaluationItem =
+        await this.prisma.evaluationItemCompetences.findMany({
+          where: {
+            evaluationId: {
+              in: pairEvaluations.map((evaluation) => evaluation.id),
+            },
+            itemCompetenceId: evaluationItemCompetenceDetail.itemCompetenceId,
+          },
+        });
       await this.prisma.evaluationItemCompetences.update({
         where: { id },
         data: updateEvaluationItemCompetenceDto,
       });
-    const partialFinalScore = await this.scoreService.generatePartialTotalScore(
-      evaluationDetail.id,
-    );
-    const userScoreExist = await this.prisma.userScore.findFirst({
-      where: {
-        evaluatedId: evaluationDetail.userId,
-        evaluationCycleId: evaluationDetail.evaluationCycleId,
-      },
-    });
-    if (!userScoreExist) {
-      await this.prisma.userScore.create({
-        data: {
-          evaluatedId: evaluationDetail.userId,
-          evaluationCycleId: evaluationDetail.evaluationCycleId,
-          autoScore: partialFinalScore,
-        },
-      });
+
+      evaluationItemCompetence =
+        await this.prisma.evaluationItemCompetences.updateMany({
+          where: {
+            id: { in: evaluationItem.map((item) => item.id) },
+          },
+          data: {
+            partialScore: updateEvaluationItemCompetenceDto.partialScore,
+          },
+        });
     } else {
-      await this.prisma.userScore.update({
-        where: { id: userScoreExist.id },
-        data: {
-          autoScore: partialFinalScore,
-        },
-      });
+      updateEvaluationItemCompetenceDto.partialScore =
+        await this.scoreService.generatePartialScore(
+          evaluationItemCompetenceDetail.itemCompetenceId,
+          updateEvaluationItemCompetenceDto.score,
+          evaluationTypeDetail.name,
+        );
+
+      evaluationItemCompetence =
+        await this.prisma.evaluationItemCompetences.update({
+          where: { id },
+          data: updateEvaluationItemCompetenceDto,
+        });
     }
+
+    const partialFinalScore = await this.scoreService.generatePartialTotalScore(
+      evaluationDetail.evaluationCycleId,
+      evaluationDetail.userId,
+    );
+    await this.generateFinalScorePerEvaluationType(
+      evaluationDetail.userId,
+      evaluationDetail.evaluationCycleId,
+      partialFinalScore,
+    );
     return evaluationItemCompetence;
   }
 
@@ -131,5 +179,81 @@ export class EvaluationItemCompetencesService {
         where: { id },
       });
     return evaluationItemCompetence;
+  }
+
+  async getAvgPairScoreByItemCompetenceId(
+    evaluationCycleId: number,
+    userId: number,
+    evaluationTypeId: number,
+    itemCompetenceId: number,
+  ) {
+    const pairEvaluationDetail = await this.prisma.evaluation.findMany({
+      where: {
+        evaluationCycleId,
+        userId,
+        evaluationTypeId,
+      },
+    });
+
+    let sumPairScore = 0;
+    for (const evaluation of pairEvaluationDetail) {
+      const evaluationItemCompetenceDetail =
+        await this.prisma.evaluationItemCompetences.findFirst({
+          where: {
+            evaluationId: evaluation.id,
+            itemCompetenceId,
+          },
+        });
+      if (evaluationItemCompetenceDetail) {
+        sumPairScore += evaluationItemCompetenceDetail.score;
+      }
+    }
+    return sumPairScore / pairEvaluationDetail.length;
+  }
+
+  async generateFinalScorePerEvaluationType(
+    userId: number,
+    evaluationCycleId: number,
+    partialFinalScore: {
+      totalAuto: number;
+      totalLeader: number;
+      totalPair: number;
+      weightAuto: number;
+      weightLeader: number;
+      weightPair: number;
+    },
+  ) {
+    const userScoreExist = await this.prisma.userScore.findFirst({
+      where: {
+        evaluatedId: userId,
+        evaluationCycleId: evaluationCycleId,
+      },
+    });
+    const finalScore =
+      partialFinalScore.totalLeader * (partialFinalScore.weightLeader / 100) +
+      partialFinalScore.totalAuto * (partialFinalScore.weightAuto / 100) +
+      partialFinalScore.totalPair * (partialFinalScore.weightPair / 100);
+    if (!userScoreExist) {
+      await this.prisma.userScore.create({
+        data: {
+          evaluatedId: userId,
+          evaluationCycleId: evaluationCycleId,
+          autoScore: partialFinalScore.totalAuto,
+          leaderScore: partialFinalScore.totalLeader,
+          pairScore: partialFinalScore.totalPair,
+          firstFinalScore: finalScore,
+        },
+      });
+    } else {
+      await this.prisma.userScore.update({
+        where: { id: userScoreExist.id },
+        data: {
+          autoScore: partialFinalScore.totalAuto,
+          leaderScore: partialFinalScore.totalLeader,
+          pairScore: partialFinalScore.totalPair,
+          firstFinalScore: finalScore,
+        },
+      });
+    }
   }
 }

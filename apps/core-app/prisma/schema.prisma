@@ -159,7 +159,8 @@ model UserScore {
   evaluationCycleId   Int
   autoScore           Decimal?
   leaderScore         Decimal?
-  avgAutoLeaderScore  Decimal?
+  pairScore           Decimal?
+  firstFinalScore     Decimal?
 }
 
 model Course {

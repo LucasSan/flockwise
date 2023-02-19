@@ -19,10 +19,55 @@ export class ScoreService {
     if (evaluationType === 'Leader') {
       return (score * itemCompetenceDetail.leaderWeight) / 100;
     }
+    if (evaluationType === 'Pair') {
+      return (score * itemCompetenceDetail.pairsWeight) / 100;
+    }
     return 0;
   }
 
-  async generatePartialTotalScore(evaluationId: number) {
+  async generatePartialTotalScore(evaluationCycleId: number, userId: number) {
+    let totalAuto = 0;
+    let totalLeader = 0;
+    let totalPair = 0;
+    let weightAuto = 0;
+    let weightLeader = 0;
+    let weightPair = 0;
+    const evaluations = await this.prisma.evaluation.findMany({
+      where: {
+        evaluationCycleId,
+        userId,
+      },
+    });
+    for (const evaluation of evaluations) {
+      const evaluationType = await this.prisma.evaluationType.findFirst({
+        where: { id: evaluation.evaluationTypeId },
+      });
+
+      if (evaluationType.name === 'Auto') {
+        totalAuto = await this.sumTotals(evaluation.id);
+        weightAuto = evaluationType.weight;
+      }
+      if (evaluationType.name === 'Leader') {
+        totalLeader = await this.sumTotals(evaluation.id);
+        weightLeader = evaluationType.weight;
+      }
+      if (evaluationType.name === 'Pair') {
+        totalPair = await this.sumTotals(evaluation.id);
+        weightPair = evaluationType.weight;
+      }
+    }
+
+    return {
+      totalAuto,
+      totalLeader,
+      totalPair,
+      weightAuto,
+      weightLeader,
+      weightPair,
+    };
+  }
+
+  async sumTotals(evaluationId: number) {
     const evaluationItemCompetences =
       await this.prisma.evaluationItemCompetences.findMany({
         where: { evaluationId },

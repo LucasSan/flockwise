@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 async function main() {
+  await prisma.userScore.deleteMany();
   await prisma.evaluationItemCompetences.deleteMany();
   await prisma.evaluation.deleteMany();
   await prisma.evaluationType.deleteMany();
@@ -81,18 +82,21 @@ async function main() {
             competenceId: competence.id,
             autoWeight: 7,
             leaderWeight: 5,
+            pairsWeight: 8,
           },
           {
             name: 'Age de acordo com os valores, normas e politicas da TOTAL',
             competenceId: competence.id,
             autoWeight: 7,
             leaderWeight: 5,
+            pairsWeight: 5,
           },
           {
             name: 'Demonstra orgulho e satisfacao por trabalhar na TOTAL',
             competenceId: competence.id,
             autoWeight: 0,
             leaderWeight: 6,
+            pairsWeight: 0,
           },
         ],
       });
@@ -105,18 +109,21 @@ async function main() {
             competenceId: competence.id,
             autoWeight: 6,
             leaderWeight: 4,
+            pairsWeight: 12,
           },
           {
             name: 'Cumpre os compromissos assumidos com o cliente',
             competenceId: competence.id,
             autoWeight: 8,
             leaderWeight: 4,
+            pairsWeight: 0,
           },
           {
             name: 'Escuta ativamente seus clientes para compreender suas necessidades',
             competenceId: competence.id,
             autoWeight: 10,
             leaderWeight: 0,
+            pairsWeight: 8,
           },
         ],
       });
@@ -129,18 +136,21 @@ async function main() {
             competenceId: competence.id,
             autoWeight: 3,
             leaderWeight: 3,
+            pairsWeight: 6,
           },
           {
             name: 'Executa seu trabalho zelando por qualidade, prazos e gastos',
             competenceId: competence.id,
             autoWeight: 14,
             leaderWeight: 4,
+            pairsWeight: 6,
           },
           {
             name: 'Compreende sua responsabilidade e impacto no alcance dos resultados',
             competenceId: competence.id,
             autoWeight: 4,
             leaderWeight: 13,
+            pairsWeight: 3,
           },
         ],
       });
@@ -153,18 +163,21 @@ async function main() {
             competenceId: competence.id,
             autoWeight: 0,
             leaderWeight: 4,
+            pairsWeight: 2,
           },
           {
             name: 'Reconhece como seu trabalho contribui para a realizacao de outras atividades e/ou setores',
             competenceId: competence.id,
             autoWeight: 5,
             leaderWeight: 0,
+            pairsWeight: 5,
           },
           {
             name: 'Conhece os objetivos da sua area e de que forma conectam-se com a estrategia da TOTAL',
             competenceId: competence.id,
             autoWeight: 7,
             leaderWeight: 6,
+            pairsWeight: 4,
           },
         ],
       });
@@ -177,18 +190,21 @@ async function main() {
             competenceId: competence.id,
             autoWeight: 1,
             leaderWeight: 7,
+            pairsWeight: 4,
           },
           {
             name: 'Executa as atividades conforme as prioridades definidas pelo setor/departamento',
             competenceId: competence.id,
             autoWeight: 1,
             leaderWeight: 8,
+            pairsWeight: 7,
           },
           {
             name: 'Cumpre os procedimentos, padroes e praticas estabelecidas pela TOTAL',
             competenceId: competence.id,
             autoWeight: 2,
             leaderWeight: 9,
+            pairsWeight: 7,
           },
         ],
       });
@@ -201,18 +217,21 @@ async function main() {
             competenceId: competence.id,
             autoWeight: 2,
             leaderWeight: 2,
+            pairsWeight: 0,
           },
           {
             name: 'Apoia seus colegas no entendimento dos objetivos do setor/departamento',
             competenceId: competence.id,
             autoWeight: 3,
             leaderWeight: 2,
+            pairsWeight: 2,
           },
           {
             name: 'Trabalha sem a necessidade de supervisao direta na realizacao das suas atividades de rotina',
             competenceId: competence.id,
             autoWeight: 1,
             leaderWeight: 4,
+            pairsWeight: 3,
           },
         ],
       });
@@ -225,18 +244,21 @@ async function main() {
             competenceId: competence.id,
             autoWeight: 3,
             leaderWeight: 2,
+            pairsWeight: 4,
           },
           {
             name: 'Busca informacoes no seu campo de atuacao ou ainda sobre o negocio',
             competenceId: competence.id,
             autoWeight: 3,
             leaderWeight: 1,
+            pairsWeight: 4,
           },
           {
             name: 'Mantem-se atualizado em relacao as informacoes e conhecimentos necessarios ao seu trabalho',
             competenceId: competence.id,
             autoWeight: 1,
             leaderWeight: 5,
+            pairsWeight: 2,
           },
         ],
       });
@@ -249,18 +271,21 @@ async function main() {
             competenceId: competence.id,
             autoWeight: 1,
             leaderWeight: 1,
+            pairsWeight: 3,
           },
           {
             name: 'Expressa suas opinioes e respeita as diferentes opinioes de seus colegas',
             competenceId: competence.id,
             autoWeight: 4,
             leaderWeight: 2,
+            pairsWeight: 1,
           },
           {
             name: 'Coopera e ajuda aos outros na realizacao de seu trabalho',
             competenceId: competence.id,
             autoWeight: 7,
             leaderWeight: 3,
+            pairsWeight: 4,
           },
         ],
       });
@@ -286,7 +311,12 @@ async function main() {
       },
       {
         name: 'Leader',
-        weight: 75,
+        weight: 40,
+        organizationId: organization.id,
+      },
+      {
+        name: 'Pair',
+        weight: 35,
         organizationId: organization.id,
       },
     ],
@@ -309,6 +339,30 @@ async function main() {
       {
         name: 'Lucas Leader',
         email: 'lucas-leader@gmail.com',
+        emailVerified: new Date(),
+        password: '123456',
+        image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
+        organizationId: organization.id,
+        departmentId: department.id,
+        roleId: roles.id,
+        isActive: true,
+        startCompanyAt: new Date(),
+      },
+      {
+        name: 'Lucas Pair 1',
+        email: 'lucas-pair-1@gmail.com',
+        emailVerified: new Date(),
+        password: '123456',
+        image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
+        organizationId: organization.id,
+        departmentId: department.id,
+        roleId: roles.id,
+        isActive: true,
+        startCompanyAt: new Date(),
+      },
+      {
+        name: 'Lucas Pair 2',
+        email: 'lucas-pair-2@gmail.com',
         emailVerified: new Date(),
         password: '123456',
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
@@ -346,6 +400,18 @@ async function main() {
         evaluatorId: users[1].id,
         evaluationTypeId: evaluationTypes[1].id,
       },
+      {
+        evaluationCycleId: evaluationCycle.id,
+        userId: users[0].id,
+        evaluatorId: users[2].id,
+        evaluationTypeId: evaluationTypes[2].id,
+      },
+      {
+        evaluationCycleId: evaluationCycle.id,
+        userId: users[0].id,
+        evaluatorId: users[3].id,
+        evaluationTypeId: evaluationTypes[2].id,
+      },
     ],
   });
 
@@ -356,9 +422,12 @@ async function main() {
       let weight = 0;
       if (evaluation.evaluationTypeId === evaluationTypes[0].id) {
         weight = itemCompetence.autoWeight;
-      } else {
+      } else if (evaluation.evaluationTypeId === evaluationTypes[1].id) {
         weight = itemCompetence.leaderWeight;
+      } else if (evaluation.evaluationTypeId === evaluationTypes[2].id) {
+        weight = itemCompetence.pairsWeight;
       }
+
       await prisma.evaluationItemCompetences.create({
         data: {
           evaluationId: evaluation.id,
