@@ -12,6 +12,7 @@ import { EvaluationsModule } from './evaluations/evaluations.module';
 import { EvaluationTypesModule } from './evaluation-types/evaluation-types.module';
 import { EvaluationItemCompetencesModule } from './evaluation-item-competences/evaluation-item-competences.module';
 import { ScoreModule } from './score/score.module';
+import { IdpsModule } from './idps/idps.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { ScoreModule } from './score/score.module';
     EvaluationTypesModule,
     EvaluationItemCompetencesModule,
     ScoreModule,
+    IdpsModule,
   ],
   controllers: [CoreAppController],
   providers: [CoreAppService],

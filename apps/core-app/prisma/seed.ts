@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 async function main() {
+  await prisma.idpStatus.deleteMany();
   await prisma.userScore.deleteMany();
   await prisma.evaluationItemCompetences.deleteMany();
   await prisma.evaluation.deleteMany();
@@ -8,10 +9,25 @@ async function main() {
   await prisma.itemCompetences.deleteMany();
   await prisma.competences.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.userPerfil.deleteMany();
   await prisma.roles.deleteMany();
   await prisma.department.deleteMany();
   await prisma.evaluationCycle.deleteMany();
   await prisma.organization.deleteMany();
+
+  await prisma.idpStatus.createMany({
+    data: [
+      {
+        name: 'Todo',
+      },
+      {
+        name: 'Inprogress',
+      },
+      {
+        name: 'Done',
+      },
+    ],
+  });
 
   const organization = await prisma.organization.create({
     data: {
@@ -24,6 +40,18 @@ async function main() {
       level: '1.0.0.0',
       organizationId: organization.id,
     },
+  });
+  await prisma.userPerfil.createMany({
+    data: [
+      {
+        name: 'Admin',
+        organizationId: organization.id,
+      },
+      {
+        name: 'User',
+        organizationId: organization.id,
+      },
+    ],
   });
   const roles = await prisma.roles.create({
     data: {
@@ -322,6 +350,11 @@ async function main() {
     ],
   });
 
+  const listPerfil = await prisma.userPerfil.findMany({
+    where: {
+      organizationId: organization.id,
+    },
+  });
   await prisma.user.createMany({
     data: [
       {
@@ -334,6 +367,7 @@ async function main() {
         departmentId: department.id,
         roleId: roles.id,
         isActive: true,
+        perfilId: listPerfil[0].id,
         startCompanyAt: new Date(),
       },
       {
@@ -346,6 +380,7 @@ async function main() {
         departmentId: department.id,
         roleId: roles.id,
         isActive: true,
+        perfilId: listPerfil[0].id,
         startCompanyAt: new Date(),
       },
       {
@@ -358,6 +393,7 @@ async function main() {
         departmentId: department.id,
         roleId: roles.id,
         isActive: true,
+        perfilId: listPerfil[0].id,
         startCompanyAt: new Date(),
       },
       {
@@ -370,6 +406,7 @@ async function main() {
         departmentId: department.id,
         roleId: roles.id,
         isActive: true,
+        perfilId: listPerfil[0].id,
         startCompanyAt: new Date(),
       },
     ],

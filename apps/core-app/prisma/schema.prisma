@@ -30,16 +30,17 @@ model User {
   roleId                   Int
   isActive                 Boolean     @default(true) 
   startCompanyAt           DateTime?
+  perfilId                 Int?
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt @default(now())
   sessions                 Session[]
-  lessonAtendance          LessonAttendance[]
-  lessonTeacher            LessonTeacher[]
   evaluations              Evaluation[]
   evaluationsEvaluator     Evaluation[] @relation(name: "evaluator")
   Organization             Organization @relation(fields: [organizationId], references: [id])
   Department               Department @relation(fields: [departmentId], references: [id])
   Roles                    Roles @relation(fields: [roleId], references: [id])
+  UserPerfil               UserPerfil? @relation(fields: [perfilId], references: [id])
+  userIDP                  UserIDP[]
 }
 
 model Organization {
@@ -48,10 +49,47 @@ model Organization {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt @default(now())
   users            User[]
-  courses          Course[]
   departments      Department[]
   evaluationCycles EvaluationCycle[]
-  // evaluationTypes  EvaluationType[]
+  userPerfils      UserPerfil[]
+}
+
+model UserPerfil {
+  id              Int  @id @default(autoincrement())
+  name            String
+  organizationId  Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt @default(now())
+  users           User[]
+  organization    Organization @relation(fields: [organizationId], references: [id])
+}
+
+model UserIDP {
+  id                Int  @id @default(autoincrement())
+  userId            Int
+  evaluationCycleId Int?
+  competenceId      Int?
+  itemCompetenceId  Int?
+  description       String
+  startDate         DateTime
+  endDate           DateTime
+  progress          Int
+  statusId          Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  user              User @relation(fields: [userId], references: [id])
+  evaluationCycle   EvaluationCycle? @relation(fields: [evaluationCycleId], references: [id])
+  competence        Competences? @relation(fields: [competenceId], references: [id])
+  itemCompetence    ItemCompetences? @relation(fields: [itemCompetenceId], references: [id])
+  status            IDPStatus @relation(fields: [statusId], references: [id])
+}
+
+model IDPStatus {
+  id              Int  @id @default(autoincrement())
+  name            String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt @default(now())
+  userIDP         UserIDP[]
 }
 
 model Department {
@@ -84,6 +122,7 @@ model Competences {
   updatedAt       DateTime @updatedAt @default(now())
   roleId          Int
   itemCompetences ItemCompetences[]
+  userIDP         UserIDP[]
   Roles           Roles @relation(fields: [roleId], references: [id])
 }
 
@@ -96,8 +135,9 @@ model ItemCompetences {
   competenceId              Int
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt @default(now())
-  competence                Competences @relation(fields: [competenceId], references: [id])
   evaluationItemCompetences EvaluationItemCompetences[]
+  userIDP                   UserIDP[]
+  competence                Competences @relation(fields: [competenceId], references: [id])
 }
 
 model EvaluationCycle {
@@ -110,6 +150,7 @@ model EvaluationCycle {
   updatedAt      DateTime @updatedAt @default(now())
   organizationId Int
   evaluations    Evaluation[]
+  userIDP        UserIDP[]
   organization   Organization @relation(fields: [organizationId], references: [id])
 }
 
@@ -161,57 +202,4 @@ model UserScore {
   leaderScore         Decimal?
   pairScore           Decimal?
   firstFinalScore     Decimal?
-}
-
-model Course {
-  id        Int  @id @default(autoincrement())
-  name      String
-  description String?    @db.Text
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt @default(now())
-  organizationId Int
-  lessons   Lesson[]
-  organization Organization @relation(fields: [organizationId], references: [id])
-}
-
-model Lesson {
-  id        Int  @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt @default(now())
-  courseId Int
-  place String?
-  lessonDates LessonDates[]
-  course Course @relation(fields: [courseId], references: [id])
-}
-
-model LessonDates {
-  id        Int  @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt @default(now())
-  lessonId Int
-  startTime DateTime
-  endTime DateTime
-  lessonAttendance LessonAttendance[]
-  lessonTeacher LessonTeacher[]
-  lesson Lesson @relation(fields: [lessonId], references: [id])
-}
-
-model LessonAttendance {
-  id        Int  @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt @default(now())
-  lessonDateId Int
-  userId Int
-  lessonDate LessonDates @relation(fields: [lessonDateId], references: [id])
-  user User @relation(fields: [userId], references: [id])
-}
-
-model LessonTeacher {
-  id        Int  @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt @default(now())
-  lessonId Int
-  userId Int
-  lessonDate LessonDates @relation(fields: [lessonId], references: [id])
-  user User @relation(fields: [userId], references: [id])
 }
