@@ -7,6 +7,7 @@ import { CompetencesService } from '../competences/competences.service';
 import { ItemCompetencesService } from '../item-competences/item-competences.service';
 import { EvaluationItemCompetencesService } from '../evaluation-item-competences/evaluation-item-competences.service';
 import { ScoreService } from '../score/score.service';
+import { EvaluationTypesService } from '../evaluation-types/evaluation-types.service';
 
 @Module({
   controllers: [EvaluationsController],
@@ -18,6 +19,7 @@ import { ScoreService } from '../score/score.service';
     ItemCompetencesService,
     EvaluationItemCompetencesService,
     ScoreService,
+    EvaluationTypesService,
   ],
 })
 export class EvaluationsModule {}

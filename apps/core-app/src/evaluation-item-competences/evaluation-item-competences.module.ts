@@ -4,6 +4,7 @@ import { EvaluationItemCompetencesController } from './evaluation-item-competenc
 import { PrismaService } from '../prisma.service';
 import { ScoreService } from '../score/score.service';
 import { ItemCompetencesService } from '../item-competences/item-competences.service';
+import { EvaluationTypesService } from '../evaluation-types/evaluation-types.service';
 
 @Module({
   controllers: [EvaluationItemCompetencesController],
@@ -12,6 +13,7 @@ import { ItemCompetencesService } from '../item-competences/item-competences.ser
     PrismaService,
     ScoreService,
     ItemCompetencesService,
+    EvaluationTypesService,
   ],
 })
 export class EvaluationItemCompetencesModule {}

@@ -9,7 +9,9 @@ describe('EvaluationItemCompetencesService', () => {
       providers: [EvaluationItemCompetencesService],
     }).compile();
 
-    service = module.get<EvaluationItemCompetencesService>(EvaluationItemCompetencesService);
+    service = module.get<EvaluationItemCompetencesService>(
+      EvaluationItemCompetencesService,
+    );
   });
 
   it('should be defined', () => {
