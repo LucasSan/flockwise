@@ -13,9 +13,13 @@ import { EvaluationTypesModule } from './evaluation-types/evaluation-types.modul
 import { EvaluationItemCompetencesModule } from './evaluation-item-competences/evaluation-item-competences.module';
 import { ScoreModule } from './score/score.module';
 import { IdpsModule } from './idps/idps.module';
+import { AuthModule } from './auth/auth.module';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
+    AuthModule,
     OrganizationModule,
     UsersModule,
     DepartmentsModule,
@@ -30,6 +34,12 @@ import { IdpsModule } from './idps/idps.module';
     IdpsModule,
   ],
   controllers: [CoreAppController],
-  providers: [CoreAppService],
+  providers: [
+    CoreAppService,
+    // {
+    //   provide: APP_GUARD,
+    //   useClass: JwtAuthGuard,
+    // },
+  ],
 })
 export class CoreAppModule {}
