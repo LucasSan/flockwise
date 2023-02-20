@@ -10,6 +10,8 @@ import {
 import { RolesService } from './roles.service';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
+import { User } from '../users/entities/user.entity';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @Controller('roles')
 export class RolesController {
@@ -21,8 +23,8 @@ export class RolesController {
   }
 
   @Get()
-  findAll() {
-    return this.rolesService.findAll();
+  findAll(@CurrentUser() user: User) {
+    return this.rolesService.findAll(user);
   }
 
   @Get(':id')

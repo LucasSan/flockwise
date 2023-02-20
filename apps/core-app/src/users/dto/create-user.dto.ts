@@ -6,4 +6,5 @@ export class CreateUserDto {
   organizationId: number;
   departmentId: number;
   roleId: number;
+  perfilId: number;
 }

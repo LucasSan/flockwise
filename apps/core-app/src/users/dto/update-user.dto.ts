@@ -9,4 +9,5 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   organizationId: number;
   departmentId: number;
   roleId: number;
+  perfilId: number;
 }

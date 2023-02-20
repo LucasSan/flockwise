@@ -36,10 +36,10 @@ import { APP_GUARD } from '@nestjs/core';
   controllers: [CoreAppController],
   providers: [
     CoreAppService,
-    // {
-    //   provide: APP_GUARD,
-    //   useClass: JwtAuthGuard,
-    // },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
   ],
 })
 export class CoreAppModule {}

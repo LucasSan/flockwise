@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { User } from '../users/entities/user.entity';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 
@@ -13,8 +14,12 @@ export class RolesService {
     return role;
   }
 
-  async findAll() {
-    const roles = await this.prisma.roles.findMany();
+  async findAll(user: User) {
+    const roles = await this.prisma.roles.findMany({
+      where: {
+        id: user.roleId,
+      },
+    });
     return roles;
   }
 

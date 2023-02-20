@@ -15,6 +15,10 @@ export class AuthService {
     const payload = {
       email: user.email,
       name: user.name,
+      organizationId: user.organizationId,
+      roleId: user.roleId,
+      departmentId: user.departmentId,
+      perfilId: user.perfilId,
     };
 
     return {
@@ -36,5 +40,7 @@ export class AuthService {
         };
       }
     }
+
+    throw new Error('Email address or password provided is incorrect.');
   }
 }
