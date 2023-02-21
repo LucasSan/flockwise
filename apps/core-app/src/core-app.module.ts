@@ -16,6 +16,7 @@ import { IdpsModule } from './idps/idps.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { APP_GUARD } from '@nestjs/core';
+import { ScoreRangesModule } from './score-ranges/score-ranges.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { APP_GUARD } from '@nestjs/core';
     EvaluationItemCompetencesModule,
     ScoreModule,
     IdpsModule,
+    ScoreRangesModule,
   ],
   controllers: [CoreAppController],
   providers: [

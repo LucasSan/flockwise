@@ -6,6 +6,6 @@ export class UpdateEvaluationItemCompetenceDto extends PartialType(
 ) {
   evaluationId?: number;
   itemCompetenceId?: number;
-  score?: number;
+  scoreRangeId?: number;
   partialScore?: number;
 }

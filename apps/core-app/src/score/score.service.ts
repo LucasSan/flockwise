@@ -7,20 +7,23 @@ export class ScoreService {
 
   async generatePartialScore(
     itemCompeteceId: number,
-    score: number,
+    scoreRangeId: number,
     evaluationType: string,
   ) {
+    const scoreRange = await this.prisma.scoreRange.findFirst({
+      where: { id: scoreRangeId },
+    });
     const itemCompetenceDetail = await this.prisma.itemCompetences.findFirst({
       where: { id: itemCompeteceId },
     });
     if (evaluationType === 'Auto') {
-      return (score * itemCompetenceDetail.autoWeight) / 100;
+      return (scoreRange.score * itemCompetenceDetail.autoWeight) / 100;
     }
     if (evaluationType === 'Leader') {
-      return (score * itemCompetenceDetail.leaderWeight) / 100;
+      return (scoreRange.score * itemCompetenceDetail.leaderWeight) / 100;
     }
     if (evaluationType === 'Pair') {
-      return (score * itemCompetenceDetail.pairsWeight) / 100;
+      return (scoreRange.score * itemCompetenceDetail.pairsWeight) / 100;
     }
     return 0;
   }

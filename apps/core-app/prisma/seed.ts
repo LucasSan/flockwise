@@ -12,6 +12,7 @@ async function main() {
   await prisma.userPerfil.deleteMany();
   await prisma.roles.deleteMany();
   await prisma.department.deleteMany();
+  await prisma.scoreRange.deleteMany();
   await prisma.evaluationCycle.deleteMany();
   await prisma.organization.deleteMany();
 
@@ -333,6 +334,34 @@ async function main() {
       organizationId: organization.id,
     },
   });
+  await prisma.scoreRange.createMany({
+    data: [
+      {
+        name: 'Excelent',
+        score: 4,
+        evaluationCycleId: evaluationCycle.id,
+        organizationId: organization.id,
+      },
+      {
+        name: 'Good',
+        score: 3,
+        evaluationCycleId: evaluationCycle.id,
+        organizationId: organization.id,
+      },
+      {
+        name: 'Regular',
+        score: 2,
+        evaluationCycleId: evaluationCycle.id,
+        organizationId: organization.id,
+      },
+      {
+        name: 'Bad',
+        score: 1,
+        evaluationCycleId: evaluationCycle.id,
+        organizationId: organization.id,
+      },
+    ],
+  });
 
   await prisma.evaluationType.createMany({
     data: [
@@ -473,7 +502,7 @@ async function main() {
         data: {
           evaluationId: evaluation.id,
           itemCompetenceId: itemCompetence.id,
-          score: 3,
+          scoreRangeId: 2,
           partialScore: (3 * weight) / 100,
         },
       });

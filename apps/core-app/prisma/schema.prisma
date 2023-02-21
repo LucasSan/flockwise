@@ -52,6 +52,7 @@ model Organization {
   departments      Department[]
   evaluationCycles EvaluationCycle[]
   userPerfils      UserPerfil[]
+  scoreRanges      ScoreRange[]
 }
 
 model UserPerfil {
@@ -151,7 +152,21 @@ model EvaluationCycle {
   organizationId Int
   evaluations    Evaluation[]
   userIDP        UserIDP[]
+  scoreRanges    ScoreRange[] @relation("scoreRange")
   organization   Organization @relation(fields: [organizationId], references: [id])
+}
+
+model ScoreRange {
+  id                        Int  @id @default(autoincrement())
+  name                      String
+  score                     Int
+  organizationId            Int
+  evaluationCycleId         Int
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt @default(now())
+  evaluationCycles          EvaluationCycle[] @relation("scoreRange")
+  organization              Organization @relation(fields: [organizationId], references: [id])
+  evaluationItemCompetences EvaluationItemCompetences[]
 }
 
 model EvaluationType {
@@ -162,7 +177,6 @@ model EvaluationType {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt @default(now())
   evaluations    Evaluation[]
-  // organization   Organization @relation(fields: [organizationId], references: [id])
 }
 
 model Evaluation {
@@ -186,10 +200,11 @@ model EvaluationItemCompetences {
   updatedAt         DateTime @updatedAt @default(now())
   evaluationId      Int
   itemCompetenceId  Int
-  score             Int?
+  scoreRangeId      Int?
   partialScore      Decimal?
   evaluation        Evaluation @relation(fields: [evaluationId], references: [id])
   itemCompetence    ItemCompetences @relation(fields: [itemCompetenceId], references: [id])
+  scoreRange        ScoreRange? @relation(fields: [scoreRangeId], references: [id])
 }
 
 model UserScore {

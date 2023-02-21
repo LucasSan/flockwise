@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { EvaluationTypesService } from '../evaluation-types/evaluation-types.service';
 import { PrismaService } from '../prisma.service';
 import { ScoreService } from '../score/score.service';
+import { User } from '../users/entities/user.entity';
 import { CreateEvaluationItemCompetenceDto } from './dto/create-evaluation-item-competence.dto';
 import { UpdateEvaluationItemCompetenceDto } from './dto/update-evaluation-item-competence.dto';
 
@@ -47,6 +48,7 @@ export class EvaluationItemCompetencesService {
   async update(
     id: number,
     updateEvaluationItemCompetenceDto: UpdateEvaluationItemCompetenceDto,
+    user: User,
   ) {
     let evaluationItemCompetence;
     const evaluationItemCompetenceDetail =
@@ -59,6 +61,7 @@ export class EvaluationItemCompetencesService {
     const { evaluationTypeId, evaluationCycleId, userId } = evaluationDetail;
     const evaluationTypeDetail = await this.evaluationTypesService.findOne(
       evaluationTypeId,
+      user,
     );
     if (evaluationTypeDetail.name === 'Pair') {
       const avgPairScore = await this.getAvgPairScoreByItemCompetenceId(
@@ -108,7 +111,7 @@ export class EvaluationItemCompetencesService {
       updateEvaluationItemCompetenceDto.partialScore =
         await this.scoreService.generatePartialScore(
           evaluationItemCompetenceDetail.itemCompetenceId,
-          updateEvaluationItemCompetenceDto.score,
+          updateEvaluationItemCompetenceDto.scoreRangeId,
           evaluationTypeDetail.name,
         );
 
@@ -171,7 +174,10 @@ export class EvaluationItemCompetencesService {
           },
         });
       if (evaluationItemCompetenceDetail) {
-        sumPairScore += evaluationItemCompetenceDetail.score;
+        const scoreRange = await this.prisma.scoreRange.findFirst({
+          where: { id: evaluationItemCompetenceDetail.scoreRangeId },
+        });
+        sumPairScore += scoreRange.score;
       }
     }
     return sumPairScore / pairEvaluationDetail.length;

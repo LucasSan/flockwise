@@ -1,6 +1,6 @@
 export class EvaluationItemCompetence {
   evaluationId: number;
   itemCompetenceId: number;
-  score?: number;
+  scoreRangeId?: number;
   partialScore?: number;
 }
