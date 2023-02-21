@@ -1,37 +1,55 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { User } from '../users/entities/user.entity';
 import { CreateEvaluationTypeDto } from './dto/create-evaluation-type.dto';
 import { UpdateEvaluationTypeDto } from './dto/update-evaluation-type.dto';
 
 @Injectable()
 export class EvaluationTypesService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createEvaluationTypeDto: CreateEvaluationTypeDto) {
+  async create(createEvaluationTypeDto: CreateEvaluationTypeDto, user: User) {
     const evaluationType = await this.prisma.evaluationType.create({
-      data: createEvaluationTypeDto,
+      data: {
+        ...createEvaluationTypeDto,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
     });
     return evaluationType;
   }
 
-  async findAll() {
-    const evaluationTypes = await this.prisma.evaluationType.findMany();
+  async findAll(user: User) {
+    const evaluationTypes = await this.prisma.evaluationType.findMany({
+      where: {
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
+    });
     return evaluationTypes;
   }
 
-  async findOne(id: number) {
+  async findOne(id: number, user: User) {
     const evaluationType = await this.prisma.evaluationType.findFirst({
-      where: { id },
+      where: {
+        id,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
     });
     return evaluationType;
   }
 
-  async update(id: number, updateEvaluationTypeDto: UpdateEvaluationTypeDto) {
+  async update(
+    id: number,
+    updateEvaluationTypeDto: UpdateEvaluationTypeDto,
+    user: User,
+  ) {
     return `This action updates a #${id} evaluationType`;
   }
 
-  async remove(id: number) {
+  async remove(id: number, user: User) {
     const evaluationType = await this.prisma.evaluationType.delete({
-      where: { id },
+      where: {
+        id,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
     });
     return evaluationType;
   }

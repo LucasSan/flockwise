@@ -6,4 +6,5 @@ export class UpdateEvaluationTypeDto extends PartialType(
 ) {
   name: string;
   weight: number;
+  organizationId: number;
 }

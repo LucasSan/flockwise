@@ -1,36 +1,56 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { User } from '../users/entities/user.entity';
 import { CreateDepartmentDto } from './dto/create-department.dto';
 import { UpdateDepartmentDto } from './dto/update-department.dto';
 
 @Injectable()
 export class DepartmentsService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createDepartmentDto: CreateDepartmentDto) {
+  async create(createDepartmentDto: CreateDepartmentDto, user: User) {
     const role = await this.prisma.department.create({
-      data: createDepartmentDto,
+      data: {
+        ...createDepartmentDto,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
     });
     return role;
   }
 
-  async findAll() {
-    const departments = await this.prisma.department.findMany();
+  async findAll(user: User) {
+    const departments = await this.prisma.department.findMany({
+      where: {
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
+    });
     return departments;
   }
 
-  async findOne(id: number) {
+  async findOne(id: number, user: User) {
     const department = await this.prisma.department.findFirst({
-      where: { id },
+      where: {
+        id,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
     });
     return department;
   }
 
-  async update(id: number, updateDepartmentDto: UpdateDepartmentDto) {
+  async update(
+    id: number,
+    updateDepartmentDto: UpdateDepartmentDto,
+    user: User,
+  ) {
     return `This action updates a #${id} department`;
   }
 
-  async remove(id: number) {
-    const department = await this.prisma.department.delete({ where: { id } });
+  async remove(id: number, user: User) {
+    const department = await this.prisma.department.delete({
+      where: {
+        id,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
+    });
     return department;
   }
 }

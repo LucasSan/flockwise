@@ -44,11 +44,15 @@ async function main() {
   await prisma.userPerfil.createMany({
     data: [
       {
+        name: 'User',
+        organizationId: organization.id,
+      },
+      {
         name: 'Admin',
         organizationId: organization.id,
       },
       {
-        name: 'User',
+        name: 'God',
         organizationId: organization.id,
       },
     ],

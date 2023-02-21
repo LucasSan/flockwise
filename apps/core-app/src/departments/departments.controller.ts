@@ -6,7 +6,11 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { PerfilGuard } from '../auth/guards/perfil.guard';
+import { User } from '../users/entities/user.entity';
 import { DepartmentsService } from './departments.service';
 import { CreateDepartmentDto } from './dto/create-department.dto';
 import { UpdateDepartmentDto } from './dto/update-department.dto';
@@ -16,30 +20,39 @@ export class DepartmentsController {
   constructor(private readonly departmentsService: DepartmentsService) {}
 
   @Post()
-  create(@Body() createDepartmentDto: CreateDepartmentDto) {
-    return this.departmentsService.create(createDepartmentDto);
+  @UseGuards(PerfilGuard)
+  create(
+    @Body() createDepartmentDto: CreateDepartmentDto,
+    @CurrentUser() user: User,
+  ) {
+    return this.departmentsService.create(createDepartmentDto, user);
   }
 
   @Get()
-  findAll() {
-    return this.departmentsService.findAll();
+  @UseGuards(PerfilGuard)
+  findAll(@CurrentUser() user: User) {
+    return this.departmentsService.findAll(user);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.departmentsService.findOne(+id);
+  @UseGuards(PerfilGuard)
+  findOne(@Param('id') id: string, @CurrentUser() user: User) {
+    return this.departmentsService.findOne(+id, user);
   }
 
   @Patch(':id')
+  @UseGuards(PerfilGuard)
   update(
     @Param('id') id: string,
     @Body() updateDepartmentDto: UpdateDepartmentDto,
+    @CurrentUser() user: User,
   ) {
-    return this.departmentsService.update(+id, updateDepartmentDto);
+    return this.departmentsService.update(+id, updateDepartmentDto, user);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.departmentsService.remove(+id);
+  @UseGuards(PerfilGuard)
+  remove(@Param('id') id: string, @CurrentUser() user: User) {
+    return this.departmentsService.remove(+id, user);
   }
 }

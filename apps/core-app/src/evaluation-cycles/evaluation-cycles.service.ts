@@ -1,44 +1,67 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { User } from '../users/entities/user.entity';
 import { CreateEvaluationCycleDto } from './dto/create-evaluation-cycle.dto';
 import { UpdateEvaluationCycleDto } from './dto/update-evaluation-cycle.dto';
 
 @Injectable()
 export class EvaluationCyclesService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createEvaluationCycleDto: CreateEvaluationCycleDto) {
+  async create(createEvaluationCycleDto: CreateEvaluationCycleDto, user: User) {
     const evaluationCycle = await this.prisma.evaluationCycle.create({
-      data: createEvaluationCycleDto,
+      data: {
+        ...createEvaluationCycleDto,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
     });
     return evaluationCycle;
   }
 
-  async findAll() {
-    const evaluationCycles = await this.prisma.evaluationCycle.findMany();
+  async findAll(user: User) {
+    const evaluationCycles = await this.prisma.evaluationCycle.findMany({
+      where: {
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
+    });
     return evaluationCycles;
   }
 
-  async findOne(id: number) {
+  async findOne(id: number, user: User) {
     const evaluationCycle = await this.prisma.evaluationCycle.findFirst({
-      where: { id },
+      where: {
+        id,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
     });
     return evaluationCycle;
   }
 
-  async update(id: number, updateEvaluationCycleDto: UpdateEvaluationCycleDto) {
+  async update(
+    id: number,
+    updateEvaluationCycleDto: UpdateEvaluationCycleDto,
+    user: User,
+  ) {
     return `This action updates a #${id} evaluationCycle`;
   }
 
-  async remove(id: number) {
+  async remove(id: number, user: User) {
     const evaluationCycle = await this.prisma.evaluationCycle.delete({
-      where: { id },
+      where: {
+        id,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
     });
     return evaluationCycle;
   }
 
-  async findEvaluationsByEvaluationCycleId(id: number) {
+  async findEvaluationsByEvaluationCycleId(id: number, user: User) {
     const evaluations = await this.prisma.evaluationCycle
-      .findFirst({ where: { id } })
+      .findFirst({
+        where: {
+          id,
+          ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        },
+      })
       .evaluations();
     return evaluations;
   }
