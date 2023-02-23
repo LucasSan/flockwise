@@ -1,4 +1,4 @@
-export class CreateUserPermissionDto {
+export class PerfilPermission {
   userId: number;
   permissionId: number;
 }

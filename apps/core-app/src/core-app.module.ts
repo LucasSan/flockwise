@@ -18,7 +18,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { APP_GUARD } from '@nestjs/core';
 import { ScoreRangesModule } from './score-ranges/score-ranges.module';
 import { PermissionsModule } from './permissions/permissions.module';
-import { UserPermissionsModule } from './user-permissions/user-permissions.module';
+import { PerfilPermissionsModule } from './perfil-permissions/perfil-permissions.module';
 
 @Module({
   imports: [
@@ -37,7 +37,7 @@ import { UserPermissionsModule } from './user-permissions/user-permissions.modul
     IdpsModule,
     ScoreRangesModule,
     PermissionsModule,
-    UserPermissionsModule,
+    PerfilPermissionsModule,
   ],
   controllers: [CoreAppController],
   providers: [

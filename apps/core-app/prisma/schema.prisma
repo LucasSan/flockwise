@@ -36,7 +36,6 @@ model User {
   sessions                 Session[]
   evaluations              Evaluation[]
   userIDP                  UserIDP[]
-  userPermissions          UserPermissions[]
   evaluationsEvaluator     Evaluation[] @relation(name: "evaluator")
   Organization             Organization @relation(fields: [organizationId], references: [id])
   Department               Department @relation(fields: [departmentId], references: [id])
@@ -57,13 +56,14 @@ model Organization {
 }
 
 model UserPerfil {
-  id              Int  @id @default(autoincrement())
-  name            String
-  organizationId  Int
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt @default(now())
-  users           User[]
-  organization    Organization @relation(fields: [organizationId], references: [id])
+  id                Int  @id @default(autoincrement())
+  name              String
+  organizationId    Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  users             User[]
+  perfilPermissions PerfilPermissions[]
+  organization      Organization @relation(fields: [organizationId], references: [id])
 }
 
 model UserIDP {
@@ -225,15 +225,15 @@ model Permissions {
   name            String
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt @default(now())
-  userPermissions UserPermissions[]
+  perfilPermissions PerfilPermissions[]
 }
 
-model UserPermissions {
+model PerfilPermissions {
   id              Int  @id @default(autoincrement())
-  userId          Int
+  perfilId        Int
   permissionId    Int
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt @default(now())
-  user            User @relation(fields: [userId], references: [id])
+  userPerfil      UserPerfil @relation(fields: [perfilId], references: [id])
   permission      Permissions @relation(fields: [permissionId], references: [id])
 }
