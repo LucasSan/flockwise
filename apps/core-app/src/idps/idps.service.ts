@@ -26,7 +26,11 @@ export class IdpsService {
   }
 
   async update(id: number, updateIdpDto: UpdateIdpDto) {
-    return `This action updates a #${id} idp`;
+    const idp = await this.prisma.userIDP.update({
+      where: { id },
+      data: updateIdpDto,
+    });
+    return idp;
   }
 
   async remove(id: number) {

@@ -41,7 +41,14 @@ export class EvaluationCyclesService {
     updateEvaluationCycleDto: UpdateEvaluationCycleDto,
     user: User,
   ) {
-    return `This action updates a #${id} evaluationCycle`;
+    const evaluationCycle = await this.prisma.evaluationCycle.update({
+      where: {
+        id,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
+      data: updateEvaluationCycleDto,
+    });
+    return evaluationCycle;
   }
 
   async remove(id: number, user: User) {

@@ -35,12 +35,13 @@ model User {
   updatedAt                DateTime @updatedAt @default(now())
   sessions                 Session[]
   evaluations              Evaluation[]
+  userIDP                  UserIDP[]
+  userPermissions          UserPermissions[]
   evaluationsEvaluator     Evaluation[] @relation(name: "evaluator")
   Organization             Organization @relation(fields: [organizationId], references: [id])
   Department               Department @relation(fields: [departmentId], references: [id])
   Roles                    Roles @relation(fields: [roleId], references: [id])
   UserPerfil               UserPerfil? @relation(fields: [perfilId], references: [id])
-  userIDP                  UserIDP[]
 }
 
 model Organization {
@@ -217,4 +218,22 @@ model UserScore {
   leaderScore         Decimal?
   pairScore           Decimal?
   firstFinalScore     Decimal?
+}
+
+model Permissions {
+  id              Int  @id @default(autoincrement())
+  name            String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt @default(now())
+  userPermissions UserPermissions[]
+}
+
+model UserPermissions {
+  id              Int  @id @default(autoincrement())
+  userId          Int
+  permissionId    Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt @default(now())
+  user            User @relation(fields: [userId], references: [id])
+  permission      Permissions @relation(fields: [permissionId], references: [id])
 }

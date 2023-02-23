@@ -68,7 +68,11 @@ export class EvaluationsService {
   }
 
   async update(id: number, updateEvaluationDto: UpdateEvaluationDto) {
-    return `This action updates a #${id} evaluation`;
+    const evaluation = await this.prisma.evaluation.update({
+      where: { id },
+      data: updateEvaluationDto,
+    });
+    return evaluation;
   }
 
   async remove(id: number) {

@@ -26,7 +26,11 @@ export class ItemCompetencesService {
   }
 
   async update(id: number, updateItemCompetenceDto: UpdateItemCompetenceDto) {
-    return `This action updates a #${id} itemCompetence`;
+    const itemCompetence = await this.prisma.itemCompetences.update({
+      where: { id },
+      data: updateItemCompetenceDto,
+    });
+    return itemCompetence;
   }
 
   async remove(id: number) {

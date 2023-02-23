@@ -1,4 +1,6 @@
 import { PrismaClient } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
+
 const prisma = new PrismaClient();
 async function main() {
   await prisma.idpStatus.deleteMany();
@@ -394,7 +396,7 @@ async function main() {
         name: 'Lucas Auto',
         email: 'lucas@gmail.com',
         emailVerified: new Date(),
-        password: '123456',
+        password: await bcrypt.hash('123456', 10),
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
         organizationId: organization.id,
         departmentId: department.id,
@@ -407,7 +409,7 @@ async function main() {
         name: 'Lucas Leader',
         email: 'lucas-leader@gmail.com',
         emailVerified: new Date(),
-        password: '123456',
+        password: await bcrypt.hash('123456', 10),
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
         organizationId: organization.id,
         departmentId: department.id,
@@ -420,7 +422,7 @@ async function main() {
         name: 'Lucas Pair 1',
         email: 'lucas-pair-1@gmail.com',
         emailVerified: new Date(),
-        password: '123456',
+        password: await bcrypt.hash('123456', 10),
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
         organizationId: organization.id,
         departmentId: department.id,
@@ -433,7 +435,7 @@ async function main() {
         name: 'Lucas Pair 2',
         email: 'lucas-pair-2@gmail.com',
         emailVerified: new Date(),
-        password: '123456',
+        password: await bcrypt.hash('123456', 10),
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
         organizationId: organization.id,
         departmentId: department.id,

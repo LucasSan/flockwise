@@ -26,7 +26,11 @@ export class OrganizationService {
   }
 
   async update(id: number, updateOrganizationDto: UpdateOrganizationDto) {
-    return `This action updates a #${id} organization`;
+    const organization = await this.prisma.organization.update({
+      where: { id },
+      data: updateOrganizationDto,
+    });
+    return organization;
   }
 
   async remove(id: number) {

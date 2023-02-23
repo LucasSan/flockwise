@@ -29,7 +29,11 @@ export class RolesService {
   }
 
   async update(id: number, updateRoleDto: UpdateRoleDto) {
-    return `This action updates a #${id} user`;
+    const role = await this.prisma.roles.update({
+      where: { id },
+      data: updateRoleDto,
+    });
+    return role;
   }
 
   async remove(id: number) {

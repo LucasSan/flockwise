@@ -41,7 +41,14 @@ export class DepartmentsService {
     updateDepartmentDto: UpdateDepartmentDto,
     user: User,
   ) {
-    return `This action updates a #${id} department`;
+    const department = await this.prisma.department.update({
+      where: {
+        id,
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
+      data: updateDepartmentDto,
+    });
+    return department;
   }
 
   async remove(id: number, user: User) {

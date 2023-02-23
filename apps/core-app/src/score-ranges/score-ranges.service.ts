@@ -26,7 +26,11 @@ export class ScoreRangesService {
   }
 
   async update(id: number, updateScoreRangeDto: UpdateScoreRangeDto) {
-    return `This action updates a #${id} scoreRange`;
+    const scoreRange = await this.prisma.scoreRange.update({
+      where: { id },
+      data: updateScoreRangeDto,
+    });
+    return scoreRange;
   }
 
   async remove(id: number) {
