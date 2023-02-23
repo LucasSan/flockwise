@@ -30,8 +30,7 @@ export class AuthService {
     const user = await this.userService.findOneByEmail(email);
 
     if (user) {
-      // const isPasswordValid = await bcrypt.compare(password, user.password);
-      const isPasswordValid = true;
+      const isPasswordValid = await bcrypt.compare(password, user.password);
 
       if (isPasswordValid) {
         return {
