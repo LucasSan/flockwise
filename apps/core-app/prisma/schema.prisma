@@ -53,6 +53,7 @@ model Organization {
   evaluationCycles EvaluationCycle[]
   userPerfils      UserPerfil[]
   scoreRanges      ScoreRange[]
+  feature          Feature[] 
 }
 
 model UserPerfil {
@@ -220,20 +221,42 @@ model UserScore {
   firstFinalScore     Decimal?
 }
 
+model Feature {
+  id                Int  @id @default(autoincrement())
+  name              String
+  organizationId    Int
+  isActive          Boolean @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  permissionFeature PermissionFeature[]
+  organization      Organization @relation(fields: [organizationId], references: [id])
+}
+
 model Permissions {
-  id              Int  @id @default(autoincrement())
-  name            String
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt @default(now())
+  id                Int  @id @default(autoincrement())
+  name              String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  permissionFeature PermissionFeature[]
+}
+
+model PermissionFeature {
+  id                Int  @id @default(autoincrement())
+  permissionId      Int
+  featureId         Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
   perfilPermissions PerfilPermissions[]
+  feature           Feature @relation(fields: [featureId], references: [id])
+  permission        Permissions @relation(fields: [permissionId], references: [id])
 }
 
 model PerfilPermissions {
-  id              Int  @id @default(autoincrement())
-  perfilId        Int
-  permissionId    Int
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt @default(now())
-  userPerfil      UserPerfil @relation(fields: [perfilId], references: [id])
-  permission      Permissions @relation(fields: [permissionId], references: [id])
+  id                      Int  @id @default(autoincrement())
+  perfilId                Int
+  permissionFeatureId     Int
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt @default(now())
+  userPerfil              UserPerfil @relation(fields: [perfilId], references: [id])
+  permissionFeature       PermissionFeature @relation(fields: [permissionFeatureId], references: [id])
 }

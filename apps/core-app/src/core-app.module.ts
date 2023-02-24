@@ -19,6 +19,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { ScoreRangesModule } from './score-ranges/score-ranges.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { PerfilPermissionsModule } from './perfil-permissions/perfil-permissions.module';
+import { FeaturesModule } from './features/features.module';
+import { PermissionFeaturesModule } from './permission-features/permission-features.module';
 
 @Module({
   imports: [
@@ -38,6 +40,8 @@ import { PerfilPermissionsModule } from './perfil-permissions/perfil-permissions
     ScoreRangesModule,
     PermissionsModule,
     PerfilPermissionsModule,
+    FeaturesModule,
+    PermissionFeaturesModule,
   ],
   controllers: [CoreAppController],
   providers: [

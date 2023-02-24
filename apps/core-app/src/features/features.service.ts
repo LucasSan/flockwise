@@ -1,0 +1,42 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma.service';
+import { CreateFeatureDto } from './dto/create-feature.dto';
+import { UpdateFeatureDto } from './dto/update-feature.dto';
+
+@Injectable()
+export class FeaturesService {
+  constructor(private readonly prisma: PrismaService) {}
+  async create(createFeatureDto: CreateFeatureDto) {
+    const feature = await this.prisma.feature.create({
+      data: createFeatureDto,
+    });
+    return feature;
+  }
+
+  async findAll() {
+    const features = await this.prisma.feature.findMany();
+    return features;
+  }
+
+  async findOne(id: number) {
+    const feature = await this.prisma.feature.findOne({
+      where: { id },
+    });
+    return feature;
+  }
+
+  async update(id: number, updateFeatureDto: UpdateFeatureDto) {
+    const feature = await this.prisma.feature.update({
+      where: { id },
+      data: updateFeatureDto,
+    });
+    return feature;
+  }
+
+  async remove(id: number) {
+    const feature = await this.prisma.feature.delete({
+      where: { id },
+    });
+    return feature;
+  }
+}

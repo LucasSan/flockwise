@@ -1,4 +1,4 @@
 export class PerfilPermission {
-  userId: number;
-  permissionId: number;
+  perfilId: number;
+  permissionFeatureId: number;
 }

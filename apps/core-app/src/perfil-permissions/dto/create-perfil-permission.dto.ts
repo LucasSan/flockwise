@@ -1,4 +1,4 @@
 export class CreatePerfilPermissionDto {
-  userId: number;
-  permissionId: number;
+  perfilId: number;
+  permissionFeatureId: number;
 }
