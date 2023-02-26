@@ -7,4 +7,5 @@ export class User {
   departmentId: number;
   roleId: number;
   perfilId: number;
+  permissions: string[];
 }

@@ -11,7 +11,7 @@ export class EvaluationCyclesService {
     const evaluationCycle = await this.prisma.evaluationCycle.create({
       data: {
         ...createEvaluationCycleDto,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
     return evaluationCycle;
@@ -20,7 +20,7 @@ export class EvaluationCyclesService {
   async findAll(user: User) {
     const evaluationCycles = await this.prisma.evaluationCycle.findMany({
       where: {
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
     return evaluationCycles;
@@ -30,32 +30,26 @@ export class EvaluationCyclesService {
     const evaluationCycle = await this.prisma.evaluationCycle.findFirst({
       where: {
         id,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
     return evaluationCycle;
   }
 
-  async update(
-    id: number,
-    updateEvaluationCycleDto: UpdateEvaluationCycleDto,
-    user: User,
-  ) {
+  async update(id: number, updateEvaluationCycleDto: UpdateEvaluationCycleDto) {
     const evaluationCycle = await this.prisma.evaluationCycle.update({
       where: {
         id,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
       data: updateEvaluationCycleDto,
     });
     return evaluationCycle;
   }
 
-  async remove(id: number, user: User) {
+  async remove(id: number) {
     const evaluationCycle = await this.prisma.evaluationCycle.delete({
       where: {
         id,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
     });
     return evaluationCycle;
@@ -66,7 +60,7 @@ export class EvaluationCyclesService {
       .findFirst({
         where: {
           id,
-          ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+          organizationId: user.organizationId,
         },
       })
       .evaluations();

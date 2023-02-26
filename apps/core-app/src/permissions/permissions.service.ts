@@ -19,7 +19,7 @@ export class PermissionsService {
   }
 
   async findOne(id: number) {
-    const permission = await this.prisma.permissions.findOne({
+    const permission = await this.prisma.permissions.findFirst({
       where: {
         id,
       },

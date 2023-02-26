@@ -33,6 +33,28 @@ export class UsersService {
     return user;
   }
 
+  async getPermissionsByUserId(id: number) {
+    const user = await this.prisma.user.findFirst({
+      where: { id },
+      include: {
+        UserPerfil: {
+          include: {
+            perfilPermissions: {
+              include: {
+                permissionFeature: {
+                  include: {
+                    permission: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    return user;
+  }
+
   async update(id: number, updateUserDto: UpdateUserDto) {
     const user = await this.prisma.user.update({
       where: { id },

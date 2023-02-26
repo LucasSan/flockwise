@@ -7,6 +7,7 @@ import { UpdateFeatureDto } from './dto/update-feature.dto';
 export class FeaturesService {
   constructor(private readonly prisma: PrismaService) {}
   async create(createFeatureDto: CreateFeatureDto) {
+    console.log('createFeatureDto: ', createFeatureDto);
     const feature = await this.prisma.feature.create({
       data: createFeatureDto,
     });
@@ -19,7 +20,7 @@ export class FeaturesService {
   }
 
   async findOne(id: number) {
-    const feature = await this.prisma.feature.findOne({
+    const feature = await this.prisma.feature.findFirst({
       where: { id },
     });
     return feature;

@@ -1,5 +1,5 @@
 export class CreateFeatureDto {
   name: string;
-  organizationId: string;
-  isActive: boolean;
+  organizationId: number;
+  isActive?: boolean;
 }

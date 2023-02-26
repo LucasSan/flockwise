@@ -21,6 +21,7 @@ import { PermissionsModule } from './permissions/permissions.module';
 import { PerfilPermissionsModule } from './perfil-permissions/perfil-permissions.module';
 import { FeaturesModule } from './features/features.module';
 import { PermissionFeaturesModule } from './permission-features/permission-features.module';
+import { UserPerfilsModule } from './user-perfils/user-perfils.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { PermissionFeaturesModule } from './permission-features/permission-featu
     PerfilPermissionsModule,
     FeaturesModule,
     PermissionFeaturesModule,
+    UserPerfilsModule,
   ],
   controllers: [CoreAppController],
   providers: [

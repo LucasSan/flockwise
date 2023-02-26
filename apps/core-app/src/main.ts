@@ -11,10 +11,14 @@ async function bootstrap(): Promise<Handler> {
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
+      forbidUnknownValues: false,
+      // skipUndefinedProperties: true, // when activated, it works, but does not validate
+      // whitelist: true,
+      // forbidNonWhitelisted: true,
+      // enableDebugMessages: true,
     }),
   );
+
   await app.init();
 
   const expressApp = app.getHttpAdapter().getInstance();

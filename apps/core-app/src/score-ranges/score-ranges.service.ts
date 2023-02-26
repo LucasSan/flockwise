@@ -19,7 +19,7 @@ export class ScoreRangesService {
   }
 
   async findOne(id: number) {
-    const scoreRange = await this.prisma.scoreRange.findFist({
+    const scoreRange = await this.prisma.scoreRange.findFirst({
       where: { id },
     });
     return scoreRange;

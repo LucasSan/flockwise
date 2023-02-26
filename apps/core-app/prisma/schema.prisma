@@ -36,6 +36,10 @@ model User {
   sessions                 Session[]
   evaluations              Evaluation[]
   userIDP                  UserIDP[]
+  userLeaders              UserLeader[]
+  userLeadersLeader        UserLeader[] @relation("leader")
+  userPairs                UserPairs[]
+  userPairsPair            UserPairs[] @relation("pairs")
   evaluationsEvaluator     Evaluation[] @relation(name: "evaluator")
   Organization             Organization @relation(fields: [organizationId], references: [id])
   Department               Department @relation(fields: [departmentId], references: [id])
@@ -54,6 +58,30 @@ model Organization {
   userPerfils      UserPerfil[]
   scoreRanges      ScoreRange[]
   feature          Feature[] 
+}
+
+model UserLeader {
+  id                Int  @id @default(autoincrement())
+  userId            Int
+  leaderId          Int
+  evaluationCycleId Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  user              User @relation(fields: [userId], references: [id])
+  leader            User @relation("leader", fields: [leaderId], references: [id])
+  evaluationCycle   EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
+}
+
+model UserPairs {
+  id                Int  @id @default(autoincrement())
+  userId            Int
+  pairId            Int
+  evaluationCycleId Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  user              User @relation(fields: [userId], references: [id])
+  pair              User @relation("pairs", fields: [pairId], references: [id])
+  evaluationCycle   EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
 }
 
 model UserPerfil {
@@ -154,6 +182,8 @@ model EvaluationCycle {
   organizationId Int
   evaluations    Evaluation[]
   userIDP        UserIDP[]
+  userLeaders    UserLeader[]
+  userPairs      UserPairs[]
   scoreRanges    ScoreRange[] @relation("scoreRange")
   organization   Organization @relation(fields: [organizationId], references: [id])
 }

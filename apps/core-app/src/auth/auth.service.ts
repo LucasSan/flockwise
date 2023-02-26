@@ -19,6 +19,7 @@ export class AuthService {
       roleId: user.roleId,
       departmentId: user.departmentId,
       perfilId: user.perfilId,
+      permissions: user.permissions,
     };
 
     return {
@@ -33,8 +34,16 @@ export class AuthService {
       const isPasswordValid = await bcrypt.compare(password, user.password);
 
       if (isPasswordValid) {
+        const permissions = await this.userService.getPermissionsByUserId(
+          user.id,
+        );
+        const listPermissions = permissions.UserPerfil.perfilPermissions.map(
+          (perfilPermission) =>
+            perfilPermission.permissionFeature.permission.name,
+        );
         return {
           ...user,
+          permissions: listPermissions,
           password: undefined,
         };
       }
