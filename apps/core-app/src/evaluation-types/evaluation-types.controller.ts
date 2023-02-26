@@ -6,14 +6,13 @@ import {
   Patch,
   Param,
   Delete,
-  UseGuards,
 } from '@nestjs/common';
 import { EvaluationTypesService } from './evaluation-types.service';
 import { CreateEvaluationTypeDto } from './dto/create-evaluation-type.dto';
 import { UpdateEvaluationTypeDto } from './dto/update-evaluation-type.dto';
-import { PerfilGuard } from '../auth/guards/perfil.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { User } from '../users/entities/user.entity';
+import { Permission } from '../auth/decorators/permission.decorator';
 
 @Controller('evaluation-types')
 export class EvaluationTypesController {
@@ -22,7 +21,7 @@ export class EvaluationTypesController {
   ) {}
 
   @Post()
-  @UseGuards(PerfilGuard)
+  @Permission('evaluation-types:create')
   create(
     @Body() createEvaluationTypeDto: CreateEvaluationTypeDto,
     @CurrentUser() user: User,
@@ -31,19 +30,19 @@ export class EvaluationTypesController {
   }
 
   @Get()
-  @UseGuards(PerfilGuard)
+  @Permission('evaluation-types:list')
   findAll(@CurrentUser() user: User) {
     return this.evaluationTypesService.findAll(user);
   }
 
   @Get(':id')
-  @UseGuards(PerfilGuard)
+  @Permission('evaluation-types:list')
   findOne(@Param('id') id: string, @CurrentUser() user: User) {
     return this.evaluationTypesService.findOne(+id, user);
   }
 
   @Patch(':id')
-  @UseGuards(PerfilGuard)
+  @Permission('evaluation-types:update')
   update(
     @Param('id') id: string,
     @Body() updateEvaluationTypeDto: UpdateEvaluationTypeDto,
@@ -57,7 +56,7 @@ export class EvaluationTypesController {
   }
 
   @Delete(':id')
-  @UseGuards(PerfilGuard)
+  @Permission('evaluation-types:delete')
   remove(@Param('id') id: string, @CurrentUser() user: User) {
     return this.evaluationTypesService.remove(+id, user);
   }

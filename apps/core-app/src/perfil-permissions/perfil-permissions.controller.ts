@@ -10,6 +10,7 @@ import {
 import { PerfilPermissionsService } from './perfil-permissions.service';
 import { CreatePerfilPermissionDto } from './dto/create-perfil-permission.dto';
 import { UpdatePerfilPermissionDto } from './dto/update-perfil-permission.dto';
+import { Permission } from '../auth/decorators/permission.decorator';
 
 @Controller('perfil-permissions')
 export class PerfilPermissionsController {
@@ -18,21 +19,25 @@ export class PerfilPermissionsController {
   ) {}
 
   @Post()
+  @Permission('perfil-permissions:create')
   create(@Body() createPerfilPermissionDto: CreatePerfilPermissionDto) {
     return this.perfilPermissionsService.create(createPerfilPermissionDto);
   }
 
   @Get()
+  @Permission('perfil-permissions:list')
   findAll() {
     return this.perfilPermissionsService.findAll();
   }
 
   @Get(':id')
+  @Permission('perfil-permissions:list')
   findOne(@Param('id') id: string) {
     return this.perfilPermissionsService.findOne(+id);
   }
 
   @Patch(':id')
+  @Permission('perfil-permissions:update')
   update(
     @Param('id') id: string,
     @Body() updatePerfilPermissionDto: UpdatePerfilPermissionDto,
@@ -41,6 +46,7 @@ export class PerfilPermissionsController {
   }
 
   @Delete(':id')
+  @Permission('perfil-permissions:delete')
   remove(@Param('id') id: string) {
     return this.perfilPermissionsService.remove(+id);
   }

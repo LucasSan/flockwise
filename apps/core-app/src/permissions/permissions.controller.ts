@@ -10,27 +10,32 @@ import {
 import { PermissionsService } from './permissions.service';
 import { CreatePermissionDto } from './dto/create-permission.dto';
 import { UpdatePermissionDto } from './dto/update-permission.dto';
+import { Permission } from '../auth/decorators/permission.decorator';
 
 @Controller('permissions')
 export class PermissionsController {
   constructor(private readonly permissionsService: PermissionsService) {}
 
   @Post()
+  @Permission('permissions:create')
   create(@Body() createPermissionDto: CreatePermissionDto) {
     return this.permissionsService.create(createPermissionDto);
   }
 
   @Get()
+  @Permission('permissions:list')
   findAll() {
     return this.permissionsService.findAll();
   }
 
   @Get(':id')
+  @Permission('permissions:list')
   findOne(@Param('id') id: string) {
     return this.permissionsService.findOne(+id);
   }
 
   @Patch(':id')
+  @Permission('permissions:update')
   update(
     @Param('id') id: string,
     @Body() updatePermissionDto: UpdatePermissionDto,
@@ -39,6 +44,7 @@ export class PermissionsController {
   }
 
   @Delete(':id')
+  @Permission('permissions:delete')
   remove(@Param('id') id: string) {
     return this.permissionsService.remove(+id);
   }

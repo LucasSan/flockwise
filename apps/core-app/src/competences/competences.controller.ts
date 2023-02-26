@@ -6,9 +6,8 @@ import {
   Patch,
   Param,
   Delete,
-  UseGuards,
 } from '@nestjs/common';
-import { PerfilGuard } from '../auth/guards/perfil.guard';
+import { Permission } from '../auth/decorators/permission.decorator';
 import { CompetencesService } from './competences.service';
 import { CreateCompetenceDto } from './dto/create-competence.dto';
 import { UpdateCompetenceDto } from './dto/update-competence.dto';
@@ -18,25 +17,25 @@ export class CompetencesController {
   constructor(private readonly competencesService: CompetencesService) {}
 
   @Post()
-  @UseGuards(PerfilGuard)
+  @Permission('competences:create')
   create(@Body() createCompetenceDto: CreateCompetenceDto) {
     return this.competencesService.create(createCompetenceDto);
   }
 
   @Get()
-  @UseGuards(PerfilGuard)
+  @Permission('competences:list')
   findAll() {
     return this.competencesService.findAll();
   }
 
   @Get(':id')
-  @UseGuards(PerfilGuard)
+  @Permission('competences:list')
   findOne(@Param('id') id: string) {
     return this.competencesService.findOne(+id);
   }
 
   @Patch(':id')
-  @UseGuards(PerfilGuard)
+  @Permission('competences:update')
   update(
     @Param('id') id: string,
     @Body() updateCompetenceDto: UpdateCompetenceDto,
@@ -45,12 +44,13 @@ export class CompetencesController {
   }
 
   @Delete(':id')
-  @UseGuards(PerfilGuard)
+  @Permission('competences:delete')
   remove(@Param('id') id: string) {
     return this.competencesService.remove(+id);
   }
 
   @Get(':id/item-competences')
+  @Permission('competences:list')
   findItemCompetencesByCompetenceId(@Param('id') id: string) {
     return this.competencesService.findItemCompetencesByCompetenceId(+id);
   }
