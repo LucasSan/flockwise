@@ -30,16 +30,19 @@ export class EvaluationCyclesController {
   }
 
   @Get()
+  @Permission('evaluation-cycles:list')
   async findAll(@CurrentUser() user: User) {
     return this.evaluationCyclesService.findAll(user);
   }
 
   @Get(':id')
+  @Permission('evaluation-cycles:list')
   async findOne(@Param('id') id: string, @CurrentUser() user: User) {
     return this.evaluationCyclesService.findOne(+id, user);
   }
 
   @Patch(':id')
+  @Permission('evaluation-cycles:update')
   async update(
     @Param('id') id: string,
     @Body() updateEvaluationCycleDto: UpdateEvaluationCycleDto,
@@ -48,11 +51,13 @@ export class EvaluationCyclesController {
   }
 
   @Delete(':id')
+  @Permission('evaluation-cycles:delete')
   async remove(@Param('id') id: string) {
     return this.evaluationCyclesService.remove(+id);
   }
 
   @Get(':id/evaluations')
+  @Permission('evaluation-cycles:list')
   async findEvaluationsByEvaluationCycleId(
     @Param('id') id: string,
     @CurrentUser() user: User,
