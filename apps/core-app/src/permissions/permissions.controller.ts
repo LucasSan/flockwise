@@ -18,25 +18,25 @@ export class PermissionsController {
 
   @Post()
   @Permission('permissions:create')
-  create(@Body() createPermissionDto: CreatePermissionDto) {
+  async create(@Body() createPermissionDto: CreatePermissionDto) {
     return this.permissionsService.create(createPermissionDto);
   }
 
   @Get()
   @Permission('permissions:list')
-  findAll() {
+  async findAll() {
     return this.permissionsService.findAll();
   }
 
   @Get(':id')
   @Permission('permissions:list')
-  findOne(@Param('id') id: string) {
+  async findOne(@Param('id') id: string) {
     return this.permissionsService.findOne(+id);
   }
 
   @Patch(':id')
   @Permission('permissions:update')
-  update(
+  async update(
     @Param('id') id: string,
     @Body() updatePermissionDto: UpdatePermissionDto,
   ) {
@@ -45,7 +45,7 @@ export class PermissionsController {
 
   @Delete(':id')
   @Permission('permissions:delete')
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string) {
     return this.permissionsService.remove(+id);
   }
 }

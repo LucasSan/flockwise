@@ -12,11 +12,12 @@ export class AuthService {
   ) {}
 
   async login(user: User) {
+    console.log('user: ', user);
     const payload = {
       email: user.email,
       name: user.name,
       organizationId: user.organizationId,
-      roleId: user.roleId,
+      role: user.Roles.name,
       departmentId: user.departmentId,
       perfilId: user.perfilId,
       permissions: user.permissions,
@@ -24,6 +25,7 @@ export class AuthService {
 
     return {
       access_token: this.jwtService.sign(payload),
+      userData: payload,
     };
   }
 
@@ -50,5 +52,13 @@ export class AuthService {
     }
 
     throw new Error('Email address or password provided is incorrect.');
+  }
+
+  async me(token: string) {
+    const formatToken = token.replace('Bearer ', '');
+    const user = this.jwtService.decode(formatToken);
+    return {
+      userData: user,
+    };
   }
 }

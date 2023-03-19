@@ -26,8 +26,8 @@ export class PerfilPermissionsController {
 
   @Get()
   @Permission('perfil-permissions:list')
-  findAll() {
-    return this.perfilPermissionsService.findAll();
+  findAll(@Param('id') id: string) {
+    return this.perfilPermissionsService.findAll(+id);
   }
 
   @Get(':id')
@@ -40,7 +40,7 @@ export class PerfilPermissionsController {
   @Permission('perfil-permissions:update')
   update(
     @Param('id') id: string,
-    @Body() updatePerfilPermissionDto: UpdatePerfilPermissionDto,
+    @Body() updatePerfilPermissionDto: UpdatePerfilPermissionDto[],
   ) {
     return this.perfilPermissionsService.update(+id, updatePerfilPermissionDto);
   }

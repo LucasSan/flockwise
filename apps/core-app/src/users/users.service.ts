@@ -19,7 +19,11 @@ export class UsersService {
   }
 
   async findAll() {
-    const users = await this.prisma.user.findMany();
+    const users = await this.prisma.user.findMany({
+      include: {
+        Roles: true,
+      },
+    });
     return users;
   }
 
@@ -29,7 +33,12 @@ export class UsersService {
   }
 
   async findOneByEmail(email: string) {
-    const user = await this.prisma.user.findFirst({ where: { email } });
+    const user = await this.prisma.user.findFirst({
+      where: { email },
+      include: {
+        Roles: true,
+      },
+    });
     return user;
   }
 

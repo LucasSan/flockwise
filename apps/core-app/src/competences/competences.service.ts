@@ -14,8 +14,19 @@ export class CompetencesService {
   }
 
   async findAll() {
-    const competences = await this.prisma.competences.findMany();
-    return competences;
+    const competences = await this.prisma.competences.findMany({
+      include: {
+        Roles: true,
+      },
+    });
+    return competences.map((competence) => {
+      return {
+        id: competence.id,
+        name: competence.name,
+        roleId: competence.Roles.id,
+        roleName: competence.Roles.name,
+      };
+    });
   }
 
   async findOne(id: number) {

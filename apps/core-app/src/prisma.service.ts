@@ -37,10 +37,10 @@ export class PrismaService
   }
 
   async onModuleInit() {
-    // this.$on('query', (event) => {
-    //   console.log(event.query);
-    //   console.log('Params: ' + event.params);
-    // });
+    this.$on('query', (event) => {
+      console.log(event.query);
+      console.log('Params: ' + event.params);
+    });
     await this.$connect();
   }
 

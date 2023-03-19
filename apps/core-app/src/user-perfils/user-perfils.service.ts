@@ -14,15 +14,51 @@ export class UserPerfilsService {
   }
 
   async findAll() {
-    const userPerfils = await this.prisma.userPerfil.findMany();
+    const userPerfils = await this.prisma.userPerfil.findMany({
+      where: {
+        name: { not: 'God' },
+      },
+    });
     return userPerfils;
   }
 
   async findOne(id: number) {
-    const userPerfil = await this.prisma.userPerfil.findUnique({
-      where: { id },
-    });
-    return userPerfil;
+    const arrResponse = [];
+    const features = await this.prisma.feature.findMany();
+
+    for (const feature of features) {
+      const permissionFeatures = await this.prisma.permissionFeature.findMany({
+        where: { featureId: feature.id },
+      });
+
+      if (permissionFeatures.length > 0) {
+        const response = {
+          permission: [],
+          id: feature.id,
+          name: feature.name,
+        };
+        for (const permissionFeature of permissionFeatures) {
+          const permissionsObj = await this.prisma.permissions.findFirst({
+            where: { id: permissionFeature.permissionId },
+          });
+
+          const perfilPermissions =
+            await this.prisma.perfilPermissions.findMany({
+              where: {
+                perfilId: id,
+                permissionFeatureId: permissionFeature.id,
+              },
+            });
+
+          if (perfilPermissions.length > 0) {
+            response.permission.push(permissionsObj.name);
+          }
+        }
+
+        arrResponse.push(response);
+      }
+    }
+    return arrResponse;
   }
 
   async update(id: number, updateUserPerfilDto: UpdateUserPerfilDto) {

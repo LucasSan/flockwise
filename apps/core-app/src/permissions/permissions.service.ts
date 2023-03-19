@@ -14,8 +14,33 @@ export class PermissionsService {
   }
 
   async findAll() {
-    const permissions = await this.prisma.permissions.findMany();
-    return permissions;
+    const permissions = await this.prisma.feature.findMany({
+      include: {
+        permissionFeature: {
+          include: {
+            permission: true,
+          },
+        },
+      },
+    });
+    const response = this.transformPermissions(permissions);
+    return response;
+  }
+
+  transformPermissions(permissions) {
+    const response = [];
+    for (const permission of permissions) {
+      for (const feature of permission.permissionFeature) {
+        response.push({
+          id: permission.id,
+          name: permission.name,
+          isActive: permission.isActive,
+          permission: feature.permission.name,
+          permissionId: feature.permission.id,
+        });
+      }
+    }
+    return response;
   }
 
   async findOne(id: number) {

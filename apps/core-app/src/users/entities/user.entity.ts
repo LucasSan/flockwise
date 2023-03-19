@@ -1,3 +1,5 @@
+import { Role } from '../../roles/entities/role.entity';
+
 export class User {
   name: string;
   email: string;
@@ -8,4 +10,5 @@ export class User {
   roleId: number;
   perfilId: number;
   permissions: string[];
+  Roles: Role;
 }
