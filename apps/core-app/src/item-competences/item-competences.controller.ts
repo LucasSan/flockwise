@@ -19,25 +19,25 @@ export class ItemCompetencesController {
   ) {}
 
   @Post()
-  @Permission('item-competences:create')
+  @Permission('competences:create')
   create(@Body() createItemCompetenceDto: CreateItemCompetenceDto) {
     return this.itemCompetencesService.create(createItemCompetenceDto);
   }
 
   @Get()
-  @Permission('item-competences:list')
+  @Permission('competences:list')
   findAll() {
     return this.itemCompetencesService.findAll();
   }
 
   @Get(':id')
-  @Permission('item-competences:list')
+  @Permission('competences:list')
   findOne(@Param('id') id: string) {
     return this.itemCompetencesService.findOne(+id);
   }
 
   @Patch(':id')
-  @Permission('item-competences:update')
+  @Permission('competences:update')
   update(
     @Param('id') id: string,
     @Body() updateItemCompetenceDto: UpdateItemCompetenceDto,
@@ -46,7 +46,7 @@ export class ItemCompetencesController {
   }
 
   @Delete(':id')
-  @Permission('item-competences:delete')
+  @Permission('competences:delete')
   remove(@Param('id') id: string) {
     return this.itemCompetencesService.remove(+id);
   }
