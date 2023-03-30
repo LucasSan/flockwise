@@ -2,7 +2,7 @@ export class CreateUserDto {
   name: string;
   email: string;
   password: string;
-  image: string;
+  image?: string;
   organizationId: number;
   departmentId: number;
   roleId: number;

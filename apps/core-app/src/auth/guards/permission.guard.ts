@@ -6,7 +6,6 @@ export class PermissionGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
   canActivate(context: ExecutionContext): Promise<boolean> | boolean {
     const permissions = this.reflector.get('permissions', context.getHandler());
-    console.log('permissions: ', permissions);
     if (!permissions) {
       return true;
     }

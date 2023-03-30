@@ -12,7 +12,6 @@ export class AuthService {
   ) {}
 
   async login(user: User) {
-    console.log('user: ', user);
     const payload = {
       email: user.email,
       name: user.name,

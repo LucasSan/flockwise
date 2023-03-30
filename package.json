@@ -12,7 +12,7 @@
     "build": "nest build",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "start:serverless": "npx serverless mono --nestApp core-app --command offline",
-    "deploy": "serverless mono --nestApp api-categories --command deploy --aws-profile dg-dev",
+    "deploy": "serverless mono --nestApp api --command deploy --aws-profile dg-dev",
     "resource": "nest g resource",
     "prisma:migrate": "prisma migrate dev --schema apps/core-app/prisma/schema.prisma",
     "prisma:update": "npx prisma generate",

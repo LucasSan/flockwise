@@ -11,6 +11,8 @@ import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { Permission } from '../auth/decorators/permission.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { User } from './entities/user.entity';
 
 @Controller('users')
 export class UsersController {
@@ -18,7 +20,8 @@ export class UsersController {
 
   @Post()
   @Permission('users:create')
-  create(@Body() createUserDto: CreateUserDto) {
+  create(@Body() createUserDto: CreateUserDto, @CurrentUser() user: User) {
+    createUserDto.organizationId = user.organizationId;
     return this.usersService.create(createUserDto);
   }
 
