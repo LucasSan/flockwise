@@ -7,6 +7,7 @@ import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import { CreateEvaluationDto } from './dto/create-evaluation.dto';
 import { UpdateEvaluationDto } from './dto/update-evaluation.dto';
+import { Evaluation, EvaluationItemCompetences } from '@prisma/client';
 
 @Injectable()
 export class EvaluationsService {
@@ -17,7 +18,7 @@ export class EvaluationsService {
     private readonly itemCompetences: ItemCompetencesService,
     private readonly evaluationItemCompetences: EvaluationItemCompetencesService,
   ) {}
-  async create(createEvaluationDto: CreateEvaluationDto) {
+  async create(createEvaluationDto: CreateEvaluationDto): Promise<Evaluation> {
     const evaluation = await this.prisma.evaluation.create({
       data: createEvaluationDto,
     });
@@ -26,7 +27,7 @@ export class EvaluationsService {
 
     // Get all competences by user id.
     const competencesByRoleId = await this.competences.findCompetenceByRoleId(
-      user.roleId,
+      user.profileHeader.roleId,
     );
 
     const model: EvaluationItemCompetence[] = [];
@@ -49,25 +50,30 @@ export class EvaluationsService {
     return evaluation;
   }
 
-  async findAll() {
+  async findAll(): Promise<Array<Evaluation>> {
     const evaluations = await this.prisma.evaluation.findMany();
     return evaluations;
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<Evaluation> {
     const evaluation = await this.prisma.evaluation.findFirst({
       where: { id },
     });
     return evaluation;
   }
 
-  async findItemCompetencesByEvaluationId(id: number) {
+  async findItemCompetencesByEvaluationId(
+    id: number,
+  ): Promise<Array<EvaluationItemCompetences>> {
     const evaluationItemCompetences =
       await this.evaluationItemCompetences.findByEvaluationId(id);
     return evaluationItemCompetences;
   }
 
-  async update(id: number, updateEvaluationDto: UpdateEvaluationDto) {
+  async update(
+    id: number,
+    updateEvaluationDto: UpdateEvaluationDto,
+  ): Promise<Evaluation> {
     const evaluation = await this.prisma.evaluation.update({
       where: { id },
       data: updateEvaluationDto,
@@ -75,7 +81,7 @@ export class EvaluationsService {
     return evaluation;
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<Evaluation> {
     const evaluation = await this.prisma.evaluation.delete({
       where: { id },
     });

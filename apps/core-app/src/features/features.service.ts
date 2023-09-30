@@ -2,31 +2,34 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { CreateFeatureDto } from './dto/create-feature.dto';
 import { UpdateFeatureDto } from './dto/update-feature.dto';
+import { Feature } from '@prisma/client';
 
 @Injectable()
 export class FeaturesService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createFeatureDto: CreateFeatureDto) {
-    console.log('createFeatureDto: ', createFeatureDto);
+  async create(createFeatureDto: CreateFeatureDto): Promise<Feature> {
     const feature = await this.prisma.feature.create({
       data: createFeatureDto,
     });
     return feature;
   }
 
-  async findAll() {
+  async findAll(): Promise<Array<Feature>> {
     const features = await this.prisma.feature.findMany();
     return features;
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<Feature> {
     const feature = await this.prisma.feature.findFirst({
       where: { id },
     });
     return feature;
   }
 
-  async update(id: number, updateFeatureDto: UpdateFeatureDto) {
+  async update(
+    id: number,
+    updateFeatureDto: UpdateFeatureDto,
+  ): Promise<Feature> {
     const feature = await this.prisma.feature.update({
       where: { id },
       data: updateFeatureDto,
@@ -34,7 +37,7 @@ export class FeaturesService {
     return feature;
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<Feature> {
     const feature = await this.prisma.feature.delete({
       where: { id },
     });

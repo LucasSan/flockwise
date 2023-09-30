@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { CreateUserPerfilDto } from './dto/create-user-perfil.dto';
 import { UpdateUserPerfilDto } from './dto/update-user-perfil.dto';
+import { UserPerfil } from '@prisma/client';
 
 @Injectable()
 export class UserPerfilsService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createUserPerfilDto: CreateUserPerfilDto) {
+  async create(createUserPerfilDto: CreateUserPerfilDto): Promise<UserPerfil> {
     const userPerfil = await this.prisma.userPerfil.create({
       data: createUserPerfilDto,
     });
@@ -110,7 +111,10 @@ export class UserPerfilsService {
     return { features: arrResponse };
   }
 
-  async update(id: number, updateUserPerfilDto: UpdateUserPerfilDto) {
+  async update(
+    id: number,
+    updateUserPerfilDto: UpdateUserPerfilDto,
+  ): Promise<UserPerfil> {
     const userPerfil = await this.prisma.userPerfil.update({
       where: { id },
       data: updateUserPerfilDto,
@@ -118,7 +122,7 @@ export class UserPerfilsService {
     return userPerfil;
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<UserPerfil> {
     const userPerfil = await this.prisma.userPerfil.delete({
       where: { id },
     });

@@ -2,18 +2,21 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { CreatePerfilPermissionDto } from './dto/create-perfil-permission.dto';
 import { UpdatePerfilPermissionDto } from './dto/update-perfil-permission.dto';
+import { PerfilPermissions } from '@prisma/client';
 
 @Injectable()
 export class PerfilPermissionsService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createPerfilPermissionDto: CreatePerfilPermissionDto) {
+  async create(
+    createPerfilPermissionDto: CreatePerfilPermissionDto,
+  ): Promise<PerfilPermissions> {
     const perfilPermission = await this.prisma.perfilPermissions.create({
       data: createPerfilPermissionDto,
     });
     return perfilPermission;
   }
 
-  async findAll(id) {
+  async findAll(id: number) {
     const permissions = await this.prisma.feature.findMany({
       include: {
         permissionFeature: {
@@ -48,7 +51,7 @@ export class PerfilPermissionsService {
     return response;
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<PerfilPermissions> {
     const permission = await this.prisma.perfilPermissions.findFirst({
       where: {
         id,
@@ -98,7 +101,7 @@ export class PerfilPermissionsService {
     return response;
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<PerfilPermissions> {
     const permission = await this.prisma.perfilPermissions.delete({
       where: {
         id,

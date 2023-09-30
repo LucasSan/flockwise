@@ -9,7 +9,7 @@ export class ScoreService {
     itemCompeteceId: number,
     scoreRangeId: number,
     evaluationType: string,
-  ) {
+  ): Promise<number> {
     const scoreRange = await this.prisma.scoreRange.findFirst({
       where: { id: scoreRangeId },
     });
@@ -28,7 +28,17 @@ export class ScoreService {
     return 0;
   }
 
-  async generatePartialTotalScore(evaluationCycleId: number, userId: number) {
+  async generatePartialTotalScore(
+    evaluationCycleId: number,
+    userId: number,
+  ): Promise<{
+    totalAuto: number;
+    totalLeader: number;
+    totalPair: number;
+    weightAuto: number;
+    weightLeader: number;
+    weightPair: number;
+  }> {
     let totalAuto = 0;
     let totalLeader = 0;
     let totalPair = 0;
@@ -70,7 +80,7 @@ export class ScoreService {
     };
   }
 
-  async sumTotals(evaluationId: number) {
+  async sumTotals(evaluationId: number): Promise<number> {
     const evaluationItemCompetences =
       await this.prisma.evaluationItemCompetences.findMany({
         where: { evaluationId },

@@ -3,11 +3,26 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from '../prisma.service';
 import * as bcrypt from 'bcrypt';
+import { Roles, User } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createUserDto: CreateUserDto) {
+  async create(createUserDto: CreateUserDto): Promise<{
+    id: number;
+    name: string;
+    email: string;
+    emailVerified: Date;
+    image: string;
+    organizationId: number;
+    departmentId: number;
+    roleId: number;
+    isActive: boolean;
+    startCompanyAt: Date;
+    perfilId: number;
+    createdAt: Date;
+    updatedAt: Date;
+  }> {
     const user = await this.prisma.user.create({
       data: {
         ...createUserDto,
@@ -115,6 +130,7 @@ export class UsersService {
         fullName: user.name,
         joiningDate: user.startCompanyAt,
         designation: user.Roles.name,
+        roleId: user.Roles.id,
         profileImg: user.image,
         designationIcon: 'mdi:invert-colors',
         coverImg: '/images/pages/profile-banner.png',
@@ -165,7 +181,11 @@ export class UsersService {
     return model;
   }
 
-  async findOneByEmail(email: string) {
+  async findOneByEmail(email: string): Promise<
+    User & {
+      Roles: Roles;
+    }
+  > {
     const user = await this.prisma.user.findFirst({
       where: { email },
       include: {
@@ -197,7 +217,7 @@ export class UsersService {
     return user;
   }
 
-  async update(id: number, updateUserDto: UpdateUserDto) {
+  async update(id: number, updateUserDto: UpdateUserDto): Promise<User> {
     const { leaderId, pairId, evaluationCycleId, ...data } = updateUserDto;
     if (data) {
       await this.prisma.user.update({
@@ -227,7 +247,7 @@ export class UsersService {
     return user;
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<User> {
     const user = await this.prisma.user.delete({ where: { id } });
     return user;
   }

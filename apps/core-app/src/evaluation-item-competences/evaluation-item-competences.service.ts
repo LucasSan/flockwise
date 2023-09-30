@@ -5,6 +5,7 @@ import { ScoreService } from '../score/score.service';
 import { User } from '../users/entities/user.entity';
 import { CreateEvaluationItemCompetenceDto } from './dto/create-evaluation-item-competence.dto';
 import { UpdateEvaluationItemCompetenceDto } from './dto/update-evaluation-item-competence.dto';
+import { EvaluationItemCompetences } from '@prisma/client';
 
 @Injectable()
 export class EvaluationItemCompetencesService {
@@ -23,13 +24,13 @@ export class EvaluationItemCompetencesService {
     return evaluationItemCompetence;
   }
 
-  async findAll() {
+  async findAll(): Promise<Array<EvaluationItemCompetences>> {
     const evaluationItemCompetences =
       await this.prisma.evaluationItemCompetences.findMany();
     return evaluationItemCompetences;
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<EvaluationItemCompetences> {
     const evaluationItemCompetence =
       await this.prisma.evaluationItemCompetences.findFirst({
         where: { id },
@@ -37,7 +38,9 @@ export class EvaluationItemCompetencesService {
     return evaluationItemCompetence;
   }
 
-  async findByEvaluationId(id: number) {
+  async findByEvaluationId(
+    id: number,
+  ): Promise<Array<EvaluationItemCompetences>> {
     const evaluationItemCompetence =
       await this.prisma.evaluationItemCompetences.findMany({
         where: { evaluationId: id },
@@ -142,7 +145,7 @@ export class EvaluationItemCompetencesService {
     return evaluationItemCompetence;
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<EvaluationItemCompetences> {
     const evaluationItemCompetence =
       await this.prisma.evaluationItemCompetences.delete({
         where: { id },
@@ -155,7 +158,7 @@ export class EvaluationItemCompetencesService {
     userId: number,
     evaluationTypeId: number,
     itemCompetenceId: number,
-  ) {
+  ): Promise<number> {
     const pairEvaluationDetail = await this.prisma.evaluation.findMany({
       where: {
         evaluationCycleId,

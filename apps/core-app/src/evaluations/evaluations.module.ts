@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { EvaluationsService } from './evaluations.service';
-import { EvaluationsController } from './evaluations.controller';
+import { EvaluationsController } from './EvaluationsController';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import { CompetencesService } from '../competences/competences.service';

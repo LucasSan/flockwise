@@ -3,18 +3,19 @@ import { PrismaService } from '../prisma.service';
 import { User } from '../users/entities/user.entity';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
+import { Competences, Roles } from '@prisma/client';
 
 @Injectable()
 export class RolesService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createRoleDto: CreateRoleDto) {
+  async create(createRoleDto: CreateRoleDto): Promise<Roles> {
     const role = await this.prisma.roles.create({
       data: createRoleDto,
     });
     return role;
   }
 
-  async findAll(user: User) {
+  async findAll(user: User): Promise<Array<Roles>> {
     const roles = await this.prisma.roles.findMany({
       where: {
         id: user.roleId,
@@ -23,12 +24,12 @@ export class RolesService {
     return roles;
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<Roles> {
     const role = await this.prisma.roles.findFirst({ where: { id } });
     return role;
   }
 
-  async update(id: number, updateRoleDto: UpdateRoleDto) {
+  async update(id: number, updateRoleDto: UpdateRoleDto): Promise<Roles> {
     const role = await this.prisma.roles.update({
       where: { id },
       data: updateRoleDto,
@@ -36,12 +37,14 @@ export class RolesService {
     return role;
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<Roles> {
     const role = await this.prisma.roles.delete({ where: { id } });
     return role;
   }
 
-  async findCompetencesByRole(id: number) {
+  async findCompetencesByRole(
+    id: number,
+  ): Promise<Array<Roles & { competences: Array<Competences> }>> {
     const competences = await this.prisma.roles.findMany({
       where: {
         competences: {

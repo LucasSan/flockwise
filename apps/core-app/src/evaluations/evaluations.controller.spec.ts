@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { EvaluationsController } from './evaluations.controller';
+import { EvaluationsController } from './EvaluationsController';
 import { EvaluationsService } from './evaluations.service';
 
 describe('EvaluationsController', () => {

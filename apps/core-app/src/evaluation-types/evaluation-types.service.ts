@@ -3,11 +3,15 @@ import { PrismaService } from '../prisma.service';
 import { User } from '../users/entities/user.entity';
 import { CreateEvaluationTypeDto } from './dto/create-evaluation-type.dto';
 import { UpdateEvaluationTypeDto } from './dto/update-evaluation-type.dto';
+import { EvaluationType } from '@prisma/client';
 
 @Injectable()
 export class EvaluationTypesService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createEvaluationTypeDto: CreateEvaluationTypeDto, user: User) {
+  async create(
+    createEvaluationTypeDto: CreateEvaluationTypeDto,
+    user: User,
+  ): Promise<EvaluationType> {
     const evaluationType = await this.prisma.evaluationType.create({
       data: {
         ...createEvaluationTypeDto,
@@ -17,7 +21,7 @@ export class EvaluationTypesService {
     return evaluationType;
   }
 
-  async findAll(user: User) {
+  async findAll(user: User): Promise<Array<EvaluationType>> {
     const evaluationTypes = await this.prisma.evaluationType.findMany({
       where: {
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
@@ -26,7 +30,7 @@ export class EvaluationTypesService {
     return evaluationTypes;
   }
 
-  async findOne(id: number, user: User) {
+  async findOne(id: number, user: User): Promise<EvaluationType> {
     const evaluationType = await this.prisma.evaluationType.findFirst({
       where: {
         id,
@@ -40,7 +44,7 @@ export class EvaluationTypesService {
     id: number,
     updateEvaluationTypeDto: UpdateEvaluationTypeDto,
     user: User,
-  ) {
+  ): Promise<EvaluationType> {
     const evaluationType = await this.prisma.evaluationType.update({
       where: {
         id,
@@ -51,7 +55,7 @@ export class EvaluationTypesService {
     return evaluationType;
   }
 
-  async remove(id: number, user: User) {
+  async remove(id: number, user: User): Promise<EvaluationType> {
     const evaluationType = await this.prisma.evaluationType.delete({
       where: {
         id,
