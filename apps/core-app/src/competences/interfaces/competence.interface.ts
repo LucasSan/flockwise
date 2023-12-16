@@ -4,4 +4,5 @@ export interface ICompetenceResponse {
   id: number;
   name: string;
   role: IRoleResponse;
+  itemCompetences: Array<any>;
 }

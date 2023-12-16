@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { CompetenceDto } from '../dto/competence.dto';
 import { Competences, Prisma } from '@prisma/client';
-import { ItemCompetence } from '../../item-competences/entities/item-competence.entity';
 import { CompetencesRepository } from '../repository/competences.repository';
+import { ICompetenceResponse } from '../interfaces/competence.interface';
 
 @Injectable()
 export class CompetencesService {
@@ -12,24 +12,18 @@ export class CompetencesService {
     return this.competencesRepository.create(data);
   }
 
-  async findAll(): Promise<
-    Array<{ id: number; name: string; roleId: number; roleName: string }>
-  > {
-    const competences = await this.competencesRepository.findAll();
-    return competences.map((competence) => {
-      return {
-        id: competence.id,
-        name: competence.name,
-        roleId: 1,
-        roleName: 'competence.Roles.name',
-      };
-    });
+  async findAll(
+    where: Prisma.CompetencesWhereInput,
+  ): Promise<Array<ICompetenceResponse>> {
+    const competences = await this.competencesRepository.findAll(where);
+    return competences.map(this.formatCompetence);
   }
 
   async findOne(
     where: Prisma.CompetencesWhereUniqueInput,
-  ): Promise<Competences> {
-    return this.competencesRepository.findOne(where);
+  ): Promise<ICompetenceResponse> {
+    const competence = await this.competencesRepository.findOne(where);
+    return this.formatCompetence(competence);
   }
 
   async update(
@@ -43,25 +37,15 @@ export class CompetencesService {
     await this.competencesRepository.delete(where);
   }
 
-  async findCompetenceByRoleId(
-    where: Prisma.CompetencesWhereInput,
-  ): Promise<Array<Competences>> {
-    return this.competencesRepository.findCompetenceByRoleId(where);
+  formatCompetence(competence): ICompetenceResponse {
+    return {
+      id: competence.id,
+      name: competence.name,
+      role: {
+        id: competence?.roles?.id,
+        name: competence?.roles?.name,
+      },
+      itemCompetences: competence?.itemCompetences || [],
+    };
   }
-
-  async findItemCompetencesByCompetenceId(
-    id: number,
-  ): Promise<Array<Competences & { itemCompetences: Array<ItemCompetence> }>> {
-    return this.competencesRepository.findItemCompetencesByCompetenceId(id);
-  }
-
-  // formatCompetence(competence: Competences): ICompetenceResponse {
-  //   return {
-  //     id: competence.id,
-  //     name: competence.name,
-  //     role: competence.
-  //     roleId: competence.roles.id,
-  //     roleName: competence.roles.name,
-  //   };
-  // }
 }

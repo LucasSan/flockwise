@@ -1,67 +1,73 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma.service';
-import { User } from '../users/entities/user.entity';
-import { CreateDepartmentDto } from './dto/create-department.dto';
-import { UpdateDepartmentDto } from './dto/update-department.dto';
-import { Department } from '@prisma/client';
+import { PrismaService } from '../../prisma.service';
+import { User } from '../../users/entities/user.entity';
+import { DepartmentDto } from '../dto/department.dto';
+import { Department, Prisma } from '@prisma/client';
 
 @Injectable()
-export class DepartmentsService {
+export class DepartmentsRepository {
   constructor(private readonly prisma: PrismaService) {}
   async create(
-    createDepartmentDto: CreateDepartmentDto,
+    data: DepartmentDto,
     user: User,
   ): Promise<Department> {
-    const role = await this.prisma.department.create({
+    return this.prisma.department.create({
       data: {
-        ...createDepartmentDto,
+        ...data,
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
     });
-    return role;
   }
 
-  async findAll(user: User): Promise<Array<Department>> {
+  async findAll(
+    where: Prisma.DepartmentWhereInput,
+    user: User,
+  ): Promise<Array<Department>> {
     const departments = await this.prisma.department.findMany({
       where: {
+        ...where,
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
     });
     return departments;
   }
 
-  async findOne(id: number, user: User): Promise<Department> {
-    const department = await this.prisma.department.findFirst({
+  async findOne(
+    where: Prisma.DepartmentWhereUniqueInput,
+    user: User,
+  ): Promise<Department> {
+    return this.prisma.department.findFirst({
       where: {
-        id,
+        ...where,
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
     });
-    return department;
   }
 
   async update(
-    id: number,
-    updateDepartmentDto: UpdateDepartmentDto,
+    where: Prisma.DepartmentWhereUniqueInput,
+    data: DepartmentDto,
     user: User,
   ): Promise<Department> {
     const department = await this.prisma.department.update({
       where: {
-        id,
+        ...where,
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
-      data: updateDepartmentDto,
+      data,
     });
     return department;
   }
 
-  async remove(id: number, user: User): Promise<Department> {
-    const department = await this.prisma.department.delete({
+  async delete(
+    where: Prisma.DepartmentWhereUniqueInput,
+    user: User,
+  ): Promise<void> {
+    await this.prisma.department.delete({
       where: {
-        id,
+        ...where,
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
     });
-    return department;
   }
 }

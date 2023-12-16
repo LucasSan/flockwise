@@ -1,4 +1,4 @@
-export class CreateDepartmentDto {
+export class DepartmentDto {
   name: string;
   level: string;
   organizationId: number;

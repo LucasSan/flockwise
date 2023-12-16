@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { DepartmentsService } from './departments.service';
-import { DepartmentsController } from './departments.controller';
+import { DepartmentsService } from './services/departments.service';
+import { DepartmentsController } from './controller/departments.controller';
 import { PrismaService } from '../prisma.service';
+import { DepartmentsRepository } from './repository/departments.repository';
 
 @Module({
   controllers: [DepartmentsController],
-  providers: [DepartmentsService, PrismaService],
+  providers: [DepartmentsService, PrismaService, DepartmentsRepository],
 })
 export class DepartmentsModule {}

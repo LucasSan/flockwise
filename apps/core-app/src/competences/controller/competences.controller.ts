@@ -27,7 +27,7 @@ export class CompetencesController {
   @Get()
   @Permission('competences:list')
   async findAll() {
-    return this.competencesService.findAll();
+    return this.competencesService.findAll({});
   }
 
   @Get(':id')
@@ -57,6 +57,6 @@ export class CompetencesController {
   async findItemCompetencesByCompetenceId(
     @Param('id', ParseIntPipe) id: number,
   ) {
-    return this.competencesService.findItemCompetencesByCompetenceId(id);
+    return this.competencesService.findOne({ id });
   }
 }

@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { CompetenceDto } from '../dto/competence.dto';
 import { PrismaService } from '../../prisma.service';
 import { Competences, Prisma } from '@prisma/client';
-import { ItemCompetence } from '../../item-competences/entities/item-competence.entity';
 
 @Injectable()
 export class CompetencesRepository {
@@ -13,10 +12,12 @@ export class CompetencesRepository {
     });
   }
 
-  async findAll(): Promise<Array<Competences>> {
+  async findAll(where: Prisma.CompetencesWhereInput) {
     return this.prisma.competences.findMany({
+      where,
       include: {
         roles: true,
+        itemCompetences: true,
       },
     });
   }
@@ -28,6 +29,7 @@ export class CompetencesRepository {
       where,
       include: {
         roles: true,
+        itemCompetences: true,
       },
     });
   }
@@ -36,43 +38,13 @@ export class CompetencesRepository {
     where: Prisma.CompetencesWhereUniqueInput,
     data: CompetenceDto,
   ): Promise<Competences> {
-    const competence = await this.prisma.competences.update({
+    return this.prisma.competences.update({
       where,
       data,
     });
-    return competence;
   }
 
   async delete(where: Prisma.CompetencesWhereUniqueInput): Promise<void> {
     await this.prisma.competences.delete({ where });
-  }
-
-  async findCompetenceByRoleId(
-    where: Prisma.CompetencesWhereInput,
-  ): Promise<Array<Competences>> {
-    return this.prisma.competences.findMany({
-      where,
-    });
-  }
-
-  async findItemCompetencesByCompetenceId(
-    id: number,
-  ): Promise<Array<Competences & { itemCompetences: Array<ItemCompetence> }>> {
-    return this.prisma.competences.findMany({
-      where: {
-        itemCompetences: {
-          some: {
-            competenceId: id,
-          },
-        },
-      },
-      include: {
-        itemCompetences: {
-          where: {
-            competenceId: id,
-          },
-        },
-      },
-    });
   }
 }
