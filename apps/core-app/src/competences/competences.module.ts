@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { CompetencesService } from './competences.service';
-import { CompetencesController } from './competences.controller';
+import { CompetencesService } from './services/competences.service';
+import { CompetencesController } from './controller/competences.controller';
 import { PrismaService } from '../prisma.service';
+import { CompetencesRepository } from './repository/competences.repository';
 
 @Module({
   controllers: [CompetencesController],
-  providers: [CompetencesService, PrismaService],
+  providers: [CompetencesService, PrismaService, CompetencesRepository],
 })
 export class CompetencesModule {}

@@ -1,4 +1,4 @@
-export class CreateCompetenceDto {
+export class CompetenceDto {
   name: string;
   roleId: number;
 }

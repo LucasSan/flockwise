@@ -1,8 +1,0 @@
-service: 'talent-knowledge-serverless'
-useDotenv: true # Remove if not in use
-plugins:
-  - serverless-nest-monorepo
-provider:
-  name: aws
-  runtime: nodejs14.x
-frameworkVersion: '3'

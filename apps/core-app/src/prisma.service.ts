@@ -45,7 +45,7 @@ export class PrismaService
   }
 
   async enableShutdownHooks(app: INestApplication) {
-    this.$on('beforeExit', async () => {
+    this.$on('error', async () => {
       await app.close();
     });
   }

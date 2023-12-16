@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CompetencesController } from './competences.controller';
-import { CompetencesService } from './competences.service';
+import { CompetencesService } from '../services/competences.service';
 
 describe('CompetencesController', () => {
   let controller: CompetencesController;

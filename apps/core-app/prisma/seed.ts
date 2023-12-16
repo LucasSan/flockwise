@@ -3,7 +3,7 @@ import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 async function main() {
-  await prisma.idpStatus.deleteMany();
+  await prisma.iDPStatus.deleteMany();
   await prisma.userScore.deleteMany();
   await prisma.evaluationItemCompetences.deleteMany();
   await prisma.evaluation.deleteMany();
@@ -18,7 +18,7 @@ async function main() {
   await prisma.evaluationCycle.deleteMany();
   await prisma.organization.deleteMany();
 
-  await prisma.idpStatus.createMany({
+  await prisma.iDPStatus.createMany({
     data: [
       {
         name: 'Todo',

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CompetencesService } from '../competences/competences.service';
+import { CompetencesService } from '../competences/services/competences.service';
 import { EvaluationItemCompetence } from '../evaluation-item-competences/entities/evaluation-item-competence.entity';
 import { EvaluationItemCompetencesService } from '../evaluation-item-competences/evaluation-item-competences.service';
 import { ItemCompetencesService } from '../item-competences/item-competences.service';
@@ -26,9 +26,10 @@ export class EvaluationsService {
     const user = await this.users.findOne(createEvaluationDto.userId);
 
     // Get all competences by user id.
-    const competencesByRoleId = await this.competences.findCompetenceByRoleId(
-      user.profileHeader.roleId,
-    );
+    // const competencesByRoleId = await this.competences.findCompetenceByRoleId(
+    //   user.profileHeader.roleId,
+    // );
+    const competencesByRoleId = [];
 
     const model: EvaluationItemCompetence[] = [];
     for (const competence of competencesByRoleId) {
