@@ -1,0 +1,31 @@
+import { Injectable } from '@nestjs/common';
+import { FeatureDto } from '../dto/feature.dto';
+import { Feature, Prisma } from '@prisma/client';
+import { FeaturesRepository } from '../repository/features.repository';
+
+@Injectable()
+export class FeaturesService {
+  constructor(private readonly featureRepository: FeaturesRepository) {}
+  async create(data: FeatureDto): Promise<Feature> {
+    return this.featureRepository.create(data);
+  }
+
+  async findAll(where: Prisma.FeatureWhereInput): Promise<Array<Feature>> {
+    return this.featureRepository.findAll(where);
+  }
+
+  async findOne(where: Prisma.FeatureWhereUniqueInput): Promise<Feature> {
+    return this.featureRepository.findOne(where);
+  }
+
+  async update(
+    where: Prisma.FeatureWhereUniqueInput,
+    data: FeatureDto,
+  ): Promise<Feature> {
+    return this.featureRepository.update(where, data);
+  }
+
+  async delete(where: Prisma.FeatureWhereUniqueInput): Promise<void> {
+    await this.featureRepository.delete(where);
+  }
+}

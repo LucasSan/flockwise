@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { EvaluationTypesService } from './evaluation-types.service';
-import { EvaluationTypesController } from './evaluation-types.controller';
+import { EvaluationTypesService } from './services/evaluation-types.service';
+import { EvaluationTypesController } from './controller/evaluation-types.controller';
 import { PrismaService } from '../prisma.service';
+import { EvaluationTypesRepository } from './repository/evaluation-type.repository';
 
 @Module({
   controllers: [EvaluationTypesController],
-  providers: [EvaluationTypesService, PrismaService],
+  providers: [EvaluationTypesService, PrismaService, EvaluationTypesRepository],
 })
 export class EvaluationTypesModule {}

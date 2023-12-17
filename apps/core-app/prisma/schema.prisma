@@ -202,7 +202,7 @@ model ScoreRange {
 
 model EvaluationType {
   id             Int  @id @default(autoincrement())
-  name           String
+  name           EvaluationTypeEnum
   organizationId Int?
   weight         Int?
   createdAt      DateTime @default(now())
@@ -288,4 +288,10 @@ model PerfilPermissions {
   updatedAt               DateTime @updatedAt @default(now())
   userPerfil              UserPerfil @relation(fields: [perfilId], references: [id])
   permissionFeature       PermissionFeature @relation(fields: [permissionFeatureId], references: [id])
+}
+
+enum EvaluationTypeEnum {
+  AUTO
+  LEADER
+  PAIR
 }

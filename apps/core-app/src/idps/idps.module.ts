@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { IdpsService } from './idps.service';
-import { IdpsController } from './idps.controller';
+import { IdpService } from './services/idps.service';
+import { IdpsController } from './controller/idps.controller';
 import { PrismaService } from '../prisma.service';
+import { IdpRepository } from './repository/idps.repository';
 
 @Module({
   controllers: [IdpsController],
-  providers: [IdpsService, PrismaService],
+  providers: [IdpService, PrismaService, IdpRepository],
 })
 export class IdpsModule {}

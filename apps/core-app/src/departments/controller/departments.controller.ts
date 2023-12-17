@@ -20,25 +20,28 @@ export class DepartmentsController {
 
   @Post()
   @Permission('departments:create')
-  create(@Body() body: DepartmentDto, @CurrentUser() user: User) {
+  async create(@Body() body: DepartmentDto, @CurrentUser() user: User) {
     return this.departmentsService.create(body, user);
   }
 
   @Get()
   @Permission('departments:list')
-  findAll(@CurrentUser() user: User) {
+  async findAll(@CurrentUser() user: User) {
     return this.departmentsService.findAll({}, user);
   }
 
   @Get(':id')
   @Permission('departments:list')
-  findOne(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: User) {
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: User,
+  ) {
     return this.departmentsService.findOne({ id }, user);
   }
 
   @Patch(':id')
   @Permission('departments:update')
-  update(
+  async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: DepartmentDto,
     @CurrentUser() user: User,
@@ -48,7 +51,10 @@ export class DepartmentsController {
 
   @Delete(':id')
   @Permission('departments:delete')
-  delete(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: User) {
+  async delete(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: User,
+  ) {
     return this.departmentsService.delete({ id }, user);
   }
 }

@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { FeaturesService } from './features.service';
-import { FeaturesController } from './features.controller';
+import { FeaturesService } from './services/features.service';
+import { FeaturesController } from './controller/features.controller';
 import { PrismaService } from '../prisma.service';
+import { FeaturesRepository } from './repository/features.repository';
 
 @Module({
   controllers: [FeaturesController],
-  providers: [FeaturesService, PrismaService],
+  providers: [FeaturesService, PrismaService, FeaturesRepository],
 })
 export class FeaturesModule {}
