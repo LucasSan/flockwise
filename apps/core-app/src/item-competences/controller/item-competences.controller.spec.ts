@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ItemCompetencesController } from './item-competences.controller';
-import { ItemCompetencesService } from './item-competences.service';
+import { ItemCompetencesService } from '../services/item-competences.service';
 
 describe('ItemCompetencesController', () => {
   let controller: ItemCompetencesController;
@@ -11,7 +11,9 @@ describe('ItemCompetencesController', () => {
       providers: [ItemCompetencesService],
     }).compile();
 
-    controller = module.get<ItemCompetencesController>(ItemCompetencesController);
+    controller = module.get<ItemCompetencesController>(
+      ItemCompetencesController,
+    );
   });
 
   it('should be defined', () => {

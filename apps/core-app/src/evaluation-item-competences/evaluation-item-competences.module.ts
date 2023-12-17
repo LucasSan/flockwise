@@ -3,7 +3,7 @@ import { EvaluationItemCompetencesService } from './services/evaluation-item-com
 import { EvaluationItemCompetencesController } from './controller/evaluation-item-competences.controller';
 import { PrismaService } from '../prisma.service';
 import { ScoreService } from '../score/score.service';
-import { ItemCompetencesService } from '../item-competences/item-competences.service';
+import { ItemCompetencesService } from '../item-competences/services/item-competences.service';
 import { EvaluationTypesService } from '../evaluation-types/services/evaluation-types.service';
 import { EvaluationItemCompetencesRepository } from './repository/evaluation-item-competences.repository';
 

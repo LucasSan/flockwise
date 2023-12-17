@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EvaluationItemCompetencesService } from '../../evaluation-item-competences/services/evaluation-item-competences.service';
-import { ItemCompetencesService } from '../../item-competences/item-competences.service';
+import { ItemCompetencesService } from '../../item-competences/services/item-competences.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
 import { Evaluation, EvaluationItemCompetences, Prisma } from '@prisma/client';
 import { EvaluationsRepository } from '../repository/evaluations.repository';
