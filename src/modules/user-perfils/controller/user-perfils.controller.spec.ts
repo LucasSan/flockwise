@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UserPerfilsController } from './user-perfils.controller';
-import { UserPerfilsService } from './user-perfils.service';
+import { UserPerfilsService } from '../services/user-perfils.service';
 
 describe('UserPerfilsController', () => {
   let controller: UserPerfilsController;

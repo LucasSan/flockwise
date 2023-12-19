@@ -1,4 +1,4 @@
-import { Role } from '../../roles/entities/role.entity';
+import { Roles } from '@prisma/client';
 
 export class User {
   name: string;
@@ -10,5 +10,5 @@ export class User {
   roleId: number;
   perfilId: number;
   permissions: string[];
-  Roles: Role;
+  Roles: Roles;
 }

@@ -7,10 +7,10 @@ import {
   Param,
   Delete,
 } from '@nestjs/common';
-import { UserPerfilsService } from './user-perfils.service';
-import { CreateUserPerfilDto } from './dto/create-user-perfil.dto';
-import { UpdateUserPerfilDto } from './dto/update-user-perfil.dto';
-import { Permission } from '../../auth/decorators/permission.decorator';
+import { UserPerfilsService } from '../services/user-perfils.service';
+import { CreateUserPerfilDto } from '../dto/create-user-perfil.dto';
+import { UpdateUserPerfilDto } from '../dto/update-user-perfil.dto';
+import { Permission } from '../../../auth/decorators/permission.decorator';
 
 @Controller('user-perfils')
 export class UserPerfilsController {

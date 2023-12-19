@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ScoreRangesController } from './score-ranges.controller';
-import { ScoreRangesService } from './score-ranges.service';
+import { ScoreRangesService } from '../services/score-ranges.service';
 
 describe('ScoreRangesController', () => {
   let controller: ScoreRangesController;

@@ -1,0 +1,51 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseIntPipe,
+} from '@nestjs/common';
+import { ScoreRangesService } from '../services/score-ranges.service';
+import { ScoreRangeDto } from '../dto/score-range.dto';
+import { Permission } from '../../../auth/decorators/permission.decorator';
+
+@Controller('score-ranges')
+export class ScoreRangesController {
+  constructor(private readonly scoreRangesService: ScoreRangesService) {}
+
+  @Post()
+  @Permission('score-ranges:create')
+  async create(@Body() body: ScoreRangeDto) {
+    return this.scoreRangesService.create(body);
+  }
+
+  @Get()
+  @Permission('score-ranges:list')
+  async findAll() {
+    return this.scoreRangesService.findAll({});
+  }
+
+  @Get(':id')
+  @Permission('score-ranges:list')
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.scoreRangesService.findOne({ id });
+  }
+
+  @Patch(':id')
+  @Permission('score-ranges:update')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: ScoreRangeDto,
+  ) {
+    return this.scoreRangesService.update({ id }, body);
+  }
+
+  @Delete(':id')
+  @Permission('score-ranges:delete')
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    await this.scoreRangesService.delete({ id });
+  }
+}

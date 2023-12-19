@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { UserPerfilsService } from './user-perfils.service';
-import { UserPerfilsController } from './user-perfils.controller';
+import { UserPerfilsService } from './services/user-perfils.service';
+import { UserPerfilsController } from './controller/user-perfils.controller';
 import { PrismaService } from '@database/prisma.service';
 
 @Module({

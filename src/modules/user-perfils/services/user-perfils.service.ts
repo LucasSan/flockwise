@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CreateUserPerfilDto } from './dto/create-user-perfil.dto';
-import { UpdateUserPerfilDto } from './dto/update-user-perfil.dto';
+import { CreateUserPerfilDto } from '../dto/create-user-perfil.dto';
+import { UpdateUserPerfilDto } from '../dto/update-user-perfil.dto';
 import { UserPerfil } from '@prisma/client';
 import { PrismaService } from '@database/prisma.service';
 

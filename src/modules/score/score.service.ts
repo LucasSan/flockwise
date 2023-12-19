@@ -17,13 +17,13 @@ export class ScoreService {
     const itemCompetenceDetail = await this.prisma.itemCompetences.findFirst({
       where: { id: itemCompeteceId },
     });
-    if (evaluationType === 'Auto') {
+    if (evaluationType === EvaluationTypeEnum.AUTO) {
       return (scoreRange.score * itemCompetenceDetail.autoWeight) / 100;
     }
-    if (evaluationType === 'Leader') {
+    if (evaluationType === EvaluationTypeEnum.LEADER) {
       return (scoreRange.score * itemCompetenceDetail.leaderWeight) / 100;
     }
-    if (evaluationType === 'Pair') {
+    if (evaluationType === EvaluationTypeEnum.PAIR) {
       return (scoreRange.score * itemCompetenceDetail.pairsWeight) / 100;
     }
     return 0;
