@@ -1,0 +1,37 @@
+import { Injectable } from '@nestjs/common';
+import { OrganizationDto } from '../dto/organization.dto';
+import { Organization, Prisma } from '@prisma/client';
+import { OrganizationRepository } from '../repository/organization.repository';
+
+@Injectable()
+export class OrganizationService {
+  constructor(
+    private readonly organizationRepository: OrganizationRepository,
+  ) {}
+  async create(data: OrganizationDto): Promise<Organization> {
+    return this.organizationRepository.create(data);
+  }
+
+  async findAll(
+    where: Prisma.OrganizationWhereInput,
+  ): Promise<Array<Organization>> {
+    return this.organizationRepository.findAll(where);
+  }
+
+  async findOne(
+    where: Prisma.OrganizationWhereUniqueInput,
+  ): Promise<Organization> {
+    return this.organizationRepository.findOne(where);
+  }
+
+  async update(
+    where: Prisma.OrganizationWhereUniqueInput,
+    data: OrganizationDto,
+  ): Promise<Organization> {
+    return this.organizationRepository.update(where, data);
+  }
+
+  async delete(where: Prisma.OrganizationWhereUniqueInput): Promise<void> {
+    await this.organizationRepository.delete(where);
+  }
+}

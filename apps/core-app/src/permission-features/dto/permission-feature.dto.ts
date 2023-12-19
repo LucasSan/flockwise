@@ -1,4 +1,4 @@
-export class PermissionFeature {
+export class PermissionFeatureDto {
   permissionId: number;
   featureId: number;
 }

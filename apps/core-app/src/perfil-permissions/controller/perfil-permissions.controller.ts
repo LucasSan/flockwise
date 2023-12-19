@@ -1,0 +1,54 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseIntPipe,
+} from '@nestjs/common';
+import { PerfilPermissionsService } from '../services/perfil-permissions.service';
+import { CreatePerfilPermissionDto } from '../dto/create-perfil-permission.dto';
+import { UpdatePerfilPermissionDto } from '../dto/update-perfil-permission.dto';
+import { Permission } from '../../auth/decorators/permission.decorator';
+
+@Controller('perfil-permissions')
+export class PerfilPermissionsController {
+  constructor(
+    private readonly perfilPermissionsService: PerfilPermissionsService,
+  ) {}
+
+  @Post()
+  @Permission('perfil-permissions:create')
+  async create(@Body() body: CreatePerfilPermissionDto) {
+    return this.perfilPermissionsService.create(body);
+  }
+
+  @Get()
+  @Permission('perfil-permissions:list')
+  async findAll(@Param('id', ParseIntPipe) id: number) {
+    return this.perfilPermissionsService.findAll({ id });
+  }
+
+  @Get(':id')
+  @Permission('perfil-permissions:list')
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.perfilPermissionsService.findOne({ id });
+  }
+
+  @Patch(':id')
+  @Permission('perfil-permissions:update')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdatePerfilPermissionDto[],
+  ) {
+    return this.perfilPermissionsService.update({ id }, body);
+  }
+
+  @Delete(':id')
+  @Permission('perfil-permissions:delete')
+  async delete(@Param('id', ParseIntPipe) id: number) {
+    await this.perfilPermissionsService.delete({ id });
+  }
+}

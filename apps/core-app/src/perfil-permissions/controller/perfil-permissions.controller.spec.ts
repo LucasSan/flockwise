@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PerfilPermissionsController } from './perfil-permissions.controller';
-import { PerfilPermissionsService } from './perfil-permissions.service';
+import { PerfilPermissionsService } from '../services/perfil-permissions.service';
 
 describe('PerfilPermissionsController', () => {
   let controller: PerfilPermissionsController;

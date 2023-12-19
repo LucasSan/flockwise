@@ -1,10 +1,15 @@
 import { Module } from '@nestjs/common';
-import { PermissionFeaturesService } from './permission-features.service';
-import { PermissionFeaturesController } from './permission-features.controller';
+import { PermissionFeaturesService } from './services/permission-features.service';
+import { PermissionFeaturesController } from './controller/permission-features.controller';
 import { PrismaService } from '../prisma.service';
+import { PermissionFeaturesRepository } from './repository/permission-features.repository';
 
 @Module({
   controllers: [PermissionFeaturesController],
-  providers: [PermissionFeaturesService, PrismaService],
+  providers: [
+    PermissionFeaturesService,
+    PrismaService,
+    PermissionFeaturesRepository,
+  ],
 })
 export class PermissionFeaturesModule {}
