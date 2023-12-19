@@ -1,0 +1,62 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpCode,
+  ParseIntPipe,
+} from '@nestjs/common';
+import { Permission } from '../../../auth/decorators/permission.decorator';
+import { CompetencesService } from '../services/competences.service';
+import { CompetenceDto } from '../dto/competence.dto';
+import { Competences } from '@prisma/client';
+
+@Controller('competences')
+export class CompetencesController {
+  constructor(private readonly competencesService: CompetencesService) {}
+
+  @Post()
+  @Permission('competences:create')
+  async create(@Body() body: CompetenceDto): Promise<Competences> {
+    return this.competencesService.create(body);
+  }
+
+  @Get()
+  @Permission('competences:list')
+  async findAll() {
+    return this.competencesService.findAll({});
+  }
+
+  @Get(':id')
+  @Permission('competences:list')
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.competencesService.findOne({ id });
+  }
+
+  @Patch(':id')
+  @Permission('competences:update')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: CompetenceDto,
+  ) {
+    return this.competencesService.update({ id }, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @Permission('competences:delete')
+  async delete(@Param('id', ParseIntPipe) id: number) {
+    return this.competencesService.delete({ id });
+  }
+
+  @Get(':id/item-competences')
+  @Permission('competences:list')
+  async findItemCompetencesByCompetenceId(
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.competencesService.findOne({ id });
+  }
+}
