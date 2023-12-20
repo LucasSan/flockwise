@@ -6,10 +6,10 @@ import {
   Patch,
   Param,
   Delete,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { UserPerfilsService } from '../services/user-perfils.service';
-import { CreateUserPerfilDto } from '../dto/create-user-perfil.dto';
-import { UpdateUserPerfilDto } from '../dto/update-user-perfil.dto';
+import { UserPerfilDto } from '../dto/user-perfil.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 
 @Controller('user-perfils')
@@ -18,34 +18,34 @@ export class UserPerfilsController {
 
   @Post()
   @Permission('user-perfils:create')
-  create(@Body() createUserPerfilDto: CreateUserPerfilDto) {
-    return this.userPerfilsService.create(createUserPerfilDto);
+  async create(@Body() body: UserPerfilDto) {
+    return this.userPerfilsService.create(body);
   }
 
   @Get()
   @Permission('user-perfils:list')
-  findAll() {
+  async findAll() {
     return this.userPerfilsService.findAll();
   }
 
   @Get(':id')
   @Permission('user-perfils:list')
-  findOne(@Param('id') id: string) {
-    return this.userPerfilsService.findOne(+id);
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.userPerfilsService.findOne(id);
   }
 
   @Patch(':id')
   @Permission('user-perfils:update')
-  update(
-    @Param('id') id: string,
-    @Body() updateUserPerfilDto: UpdateUserPerfilDto,
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UserPerfilDto,
   ) {
-    return this.userPerfilsService.update(+id, updateUserPerfilDto);
+    return this.userPerfilsService.update({ id }, body);
   }
 
   @Delete(':id')
   @Permission('user-perfils:delete')
-  remove(@Param('id') id: string) {
-    return this.userPerfilsService.remove(+id);
+  async delete(@Param('id', ParseIntPipe) id: number) {
+    await this.userPerfilsService.delete({ id });
   }
 }

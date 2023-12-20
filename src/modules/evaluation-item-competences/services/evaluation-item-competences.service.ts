@@ -10,6 +10,7 @@ import { EvaluationsRepository } from '@modules/evaluations/repository/evaluatio
 import { ScoreService } from '@modules/score/score.service';
 import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
 import { User } from '@modules/users/entities/user.entity';
+import { IEvaluationItemCompetence } from '../interfaces/evaluation-item-competence.interface';
 
 @Injectable()
 export class EvaluationItemCompetencesService {
@@ -37,7 +38,7 @@ export class EvaluationItemCompetencesService {
 
   async update(
     where: Prisma.EvaluationItemCompetencesWhereUniqueInput,
-    data: EvaluationItemCompetenceDto,
+    data: IEvaluationItemCompetence,
     user: User,
   ) {
     let evaluationItemCompetence;

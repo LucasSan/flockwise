@@ -1,34 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { CreateUserDto } from '../dto/create-user.dto';
+import { UpdateUserDto } from '../dto/update-user.dto';
 import * as bcrypt from 'bcrypt';
-import { Roles, User } from '@prisma/client';
+import { Prisma, User } from '@prisma/client';
 import { PrismaService } from '@database/prisma.service';
 
 @Injectable()
-export class UsersService {
+export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createUserDto: CreateUserDto): Promise<{
-    id: number;
-    name: string;
-    email: string;
-    emailVerified: Date;
-    image: string;
-    organizationId: number;
-    departmentId: number;
-    roleId: number;
-    isActive: boolean;
-    startCompanyAt: Date;
-    perfilId: number;
-    createdAt: Date;
-    updatedAt: Date;
-  }> {
+  async create(data: CreateUserDto) {
     const user = await this.prisma.user.create({
       data: {
-        ...createUserDto,
-        password: await bcrypt.hash(createUserDto.password, 10),
+        ...data,
+        password: await bcrypt.hash(data.password, 10),
       },
     });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, ...result } = user;
     return result;
   }
@@ -107,9 +94,9 @@ export class UsersService {
     return model;
   }
 
-  async findOne(id: number) {
-    const user = await this.prisma.user.findFirst({
-      where: { id },
+  async findOne(where: Prisma.UserWhereUniqueInput) {
+    const user = await this.prisma.user.findUnique({
+      where,
       include: {
         Roles: true,
         userLeaders: {
@@ -181,23 +168,18 @@ export class UsersService {
     return model;
   }
 
-  async findOneByEmail(email: string): Promise<
-    User & {
-      Roles: Roles;
-    }
-  > {
-    const user = await this.prisma.user.findFirst({
-      where: { email },
+  async findOneByEmail(where: Prisma.UserWhereInput) {
+    return this.prisma.user.findFirst({
+      where,
       include: {
         Roles: true,
       },
     });
-    return user;
   }
 
-  async getPermissionsByUserId(id: number) {
-    const user = await this.prisma.user.findFirst({
-      where: { id },
+  async getPermissionsByUserId(where: Prisma.UserWhereUniqueInput) {
+    return this.prisma.user.findFirst({
+      where,
       include: {
         UserPerfil: {
           include: {
@@ -214,15 +196,17 @@ export class UsersService {
         },
       },
     });
-    return user;
   }
 
-  async update(id: number, updateUserDto: UpdateUserDto): Promise<User> {
-    const { leaderId, pairId, evaluationCycleId, ...data } = updateUserDto;
+  async update(
+    where: Prisma.UserWhereUniqueInput,
+    body: UpdateUserDto,
+  ): Promise<User> {
+    const { leaderId, pairId, evaluationCycleId, ...data } = body;
     if (data) {
       await this.prisma.user.update({
-        where: { id },
-        data: data,
+        where,
+        data,
       });
     }
     if (leaderId) {
@@ -230,7 +214,7 @@ export class UsersService {
         data: {
           evaluationCycleId,
           leaderId,
-          userId: id,
+          userId: where.id,
         },
       });
     }
@@ -239,16 +223,14 @@ export class UsersService {
         data: {
           evaluationCycleId,
           pairId,
-          userId: id,
+          userId: where.id,
         },
       });
     }
-    const user = await this.prisma.user.findFirst({ where: { id } });
-    return user;
+    return this.prisma.user.findUnique({ where });
   }
 
-  async remove(id: number): Promise<User> {
-    const user = await this.prisma.user.delete({ where: { id } });
-    return user;
+  async delete(where: Prisma.UserWhereUniqueInput): Promise<void> {
+    await this.prisma.user.delete({ where });
   }
 }

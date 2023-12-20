@@ -33,7 +33,7 @@ export class EvaluationItemCompetencesController {
 
   @Delete(':id')
   @Permission('evaluation-item-competences:delete')
-  async delete(@Param('id', ParseIntPipe) id: number) {
-    return this.evaluationItemCompetencesService.delete({ id });
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.evaluationItemCompetencesService.delete({ id });
   }
 }

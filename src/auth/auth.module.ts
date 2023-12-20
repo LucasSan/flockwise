@@ -3,12 +3,13 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { PrismaService } from '@database/prisma.service';
 import { UsersModule } from '../modules/users/users.module';
-import { UsersService } from '../modules/users/users.service';
+import { UsersService } from '../modules/users/services/users.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { LoginValidationMiddleware } from './middlewares/login-validation.middleware';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
+import { UsersRepository } from '@modules/users/repository/users.repository';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { LocalStrategy } from './strategies/local.strategy';
     LocalStrategy,
     JwtStrategy,
     UsersService,
+    UsersRepository,
     PrismaService,
   ],
 })

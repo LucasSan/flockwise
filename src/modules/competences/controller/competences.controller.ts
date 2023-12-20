@@ -13,6 +13,7 @@ import { Permission } from '../../../auth/decorators/permission.decorator';
 import { CompetencesService } from '../services/competences.service';
 import { CompetenceDto } from '../dto/competence.dto';
 import { Competences } from '@prisma/client';
+import { ICompetenceResponse } from '../interfaces/competence.interface';
 
 @Controller('competences')
 export class CompetencesController {
@@ -26,13 +27,15 @@ export class CompetencesController {
 
   @Get()
   @Permission('competences:list')
-  async findAll() {
+  async findAll(): Promise<Array<ICompetenceResponse>> {
     return this.competencesService.findAll({});
   }
 
   @Get(':id')
   @Permission('competences:list')
-  async findOne(@Param('id', ParseIntPipe) id: number) {
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<ICompetenceResponse> {
     return this.competencesService.findOne({ id });
   }
 
@@ -41,14 +44,14 @@ export class CompetencesController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: CompetenceDto,
-  ) {
+  ): Promise<Competences> {
     return this.competencesService.update({ id }, body);
   }
 
   @Delete(':id')
   @HttpCode(204)
   @Permission('competences:delete')
-  async delete(@Param('id', ParseIntPipe) id: number) {
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.competencesService.delete({ id });
   }
 
@@ -56,7 +59,7 @@ export class CompetencesController {
   @Permission('competences:list')
   async findItemCompetencesByCompetenceId(
     @Param('id', ParseIntPipe) id: number,
-  ) {
+  ): Promise<ICompetenceResponse> {
     return this.competencesService.findOne({ id });
   }
 }

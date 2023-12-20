@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { User } from '../modules/users/entities/user.entity';
-import { UsersService } from '../modules/users/users.service';
+import { UsersService } from '../modules/users/services/users.service';
 
 @Injectable()
 export class AuthService {
@@ -29,15 +29,15 @@ export class AuthService {
   }
 
   async validateUser(email: string, password: string) {
-    const user = await this.userService.findOneByEmail(email);
+    const user = await this.userService.findOneByEmail({ email });
 
     if (user) {
       const isPasswordValid = await bcrypt.compare(password, user.password);
 
       if (isPasswordValid) {
-        const permissions = await this.userService.getPermissionsByUserId(
-          user.id,
-        );
+        const permissions = await this.userService.getPermissionsByUserId({
+          id: user.id,
+        });
         const listPermissions = permissions.UserPerfil.perfilPermissions.map(
           (perfilPermission) =>
             perfilPermission.permissionFeature.permission.name,

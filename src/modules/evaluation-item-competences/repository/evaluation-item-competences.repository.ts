@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { EvaluationItemCompetenceDto } from '../dto/evaluation-item-competence.dto';
 import { EvaluationItemCompetences, Prisma } from '@prisma/client';
+import { IEvaluationItemCompetence } from '../interfaces/evaluation-item-competence.interface';
 
 @Injectable()
 export class EvaluationItemCompetencesRepository {
@@ -30,7 +31,7 @@ export class EvaluationItemCompetencesRepository {
 
   async update(
     where: Prisma.EvaluationItemCompetencesWhereInput,
-    data: EvaluationItemCompetenceDto,
+    data: IEvaluationItemCompetence,
   ) {
     return this.prisma.evaluationItemCompetences.updateMany({
       where,

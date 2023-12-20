@@ -9,6 +9,18 @@ import 'dotenv/config';
 import { ConfigService } from '@nestjs/config';
 import { initializeConfigurations } from './config/configuration';
 import { PrismaService } from './database/prisma.service';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+
+function buildDocs(app: NestFastifyApplication): void {
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Talent API')
+    .setDescription('Talent API')
+    .setVersion('1.0')
+    .build();
+
+  const doc = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('docs', app, doc);
+}
 
 function setGlobalPipes(app: NestFastifyApplication): void {
   app.useGlobalPipes(new ValidationPipe({ transform: true }));
@@ -24,6 +36,7 @@ async function bootstrap() {
     new FastifyAdapter(),
   );
 
+  buildDocs(app);
   setGlobalPipes(app);
 
   const prismaService = app.get(PrismaService);

@@ -53,7 +53,7 @@ export class EvaluationsController {
 
   @Delete(':id')
   @Permission('evaluations:delete')
-  async delete(@Param('id', ParseIntPipe) id: number) {
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.evaluationsService.delete({ id });
   }
 }

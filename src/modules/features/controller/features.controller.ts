@@ -45,7 +45,7 @@ export class FeaturesController {
 
   @Delete(':id')
   @Permission('features:delete')
-  async delete(@Param('id', ParseIntPipe) id: number) {
-    return this.featuresService.delete({ id });
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.featuresService.delete({ id });
   }
 }

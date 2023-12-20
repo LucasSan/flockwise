@@ -56,7 +56,7 @@ export class EvaluationTypesController {
   async delete(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,
-  ) {
+  ): Promise<void> {
     await this.evaluationTypesService.delete({ id }, user);
   }
 }

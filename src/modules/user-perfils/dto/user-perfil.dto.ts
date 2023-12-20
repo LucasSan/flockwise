@@ -1,4 +1,4 @@
-export class UserPerfil {
+export class UserPerfilDto {
   name: string;
   organizationId: number;
 }
