@@ -1,17 +1,13 @@
-import { NestFactory } from '@nestjs/core';
+import { NestApplication, NestFactory } from '@nestjs/core';
 import { CoreAppModule } from './core-app.module';
 import { ValidationPipe } from '@nestjs/common';
-import {
-  FastifyAdapter,
-  NestFastifyApplication,
-} from '@nestjs/platform-fastify';
 import 'dotenv/config';
 import { ConfigService } from '@nestjs/config';
 import { initializeConfigurations } from './config/configuration';
 import { PrismaService } from './database/prisma.service';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-function buildDocs(app: NestFastifyApplication): void {
+function buildDocs(app: NestApplication): void {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Talent API')
     .setDescription('Talent API')
@@ -22,7 +18,7 @@ function buildDocs(app: NestFastifyApplication): void {
   SwaggerModule.setup('docs', app, doc);
 }
 
-function setGlobalPipes(app: NestFastifyApplication): void {
+function setGlobalPipes(app: NestApplication): void {
   app.useGlobalPipes(new ValidationPipe({ transform: true }));
 }
 
@@ -31,10 +27,7 @@ async function bootstrap() {
     console.log(`About to exit with code: ${code}`);
   });
 
-  const app = await NestFactory.create<NestFastifyApplication>(
-    CoreAppModule,
-    new FastifyAdapter(),
-  );
+  const app = await NestFactory.create<NestApplication>(CoreAppModule);
 
   buildDocs(app);
   setGlobalPipes(app);

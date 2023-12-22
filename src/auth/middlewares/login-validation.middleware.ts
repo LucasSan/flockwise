@@ -3,7 +3,7 @@ import {
   Injectable,
   NestMiddleware,
 } from '@nestjs/common';
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Response, Request } from 'express';
 import { LoginRequestBody } from '../models/LoginRequestBody';
 import { validate } from 'class-validator';
 
