@@ -7,12 +7,14 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
 import { EvaluationCyclesService } from '../services/evaluation-cycles.service';
 import { EvaluationCycleDto } from '../dto/evaluation-cycle.dto';
 import { User } from '../../users/entities/user.entity';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 
 @Controller('evaluation-cycles')
 export class EvaluationCyclesController {
@@ -51,9 +53,11 @@ export class EvaluationCyclesController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
   @Permission('evaluation-cycles:delete')
-  async delete(@Param('id', ParseIntPipe) id: number) {
-    return this.evaluationCyclesService.delete({ id });
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.evaluationCyclesService.delete({ id });
   }
 
   @Get(':id/evaluations')

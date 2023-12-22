@@ -7,10 +7,12 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
 import { IdpService } from '../services/idps.service';
 import { IdpDto } from '../dto/idp.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 
 @Controller('idps')
 export class IdpsController {
@@ -41,8 +43,10 @@ export class IdpsController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
   @Permission('idps:delete')
-  async delete(@Param('id', ParseIntPipe) id: number) {
-    return this.idpService.delete({ id });
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.idpService.delete({ id });
   }
 }

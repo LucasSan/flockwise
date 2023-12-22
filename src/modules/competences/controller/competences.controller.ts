@@ -14,6 +14,7 @@ import { CompetencesService } from '../services/competences.service';
 import { CompetenceDto } from '../dto/competence.dto';
 import { Competences } from '@prisma/client';
 import { ICompetenceResponse } from '../interfaces/competence.interface';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 
 @Controller('competences')
 export class CompetencesController {
@@ -50,9 +51,10 @@ export class CompetencesController {
 
   @Delete(':id')
   @HttpCode(204)
+  @ApiNoContentResponse()
   @Permission('competences:delete')
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.competencesService.delete({ id });
+    await this.competencesService.delete({ id });
   }
 
   @Get(':id/item-competences')

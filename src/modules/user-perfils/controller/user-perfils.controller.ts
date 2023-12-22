@@ -7,12 +7,14 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
 import { UserPerfilsService } from '../services/user-perfils.service';
 import { UserPerfilDto } from '../dto/user-perfil.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 
 @Controller('user-perfils')
 export class UserPerfilsController {
@@ -46,8 +48,10 @@ export class UserPerfilsController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
   @Permission('user-perfils:delete')
-  async delete(@Param('id', ParseIntPipe) id: number) {
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.userPerfilsService.delete({ id });
   }
 }

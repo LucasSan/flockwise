@@ -7,10 +7,12 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
 import { PermissionFeaturesService } from '../services/permission-features.service';
 import { PermissionFeatureDto } from '../dto/permission-feature.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 
 @Controller('permission-features')
 export class PermissionFeaturesController {
@@ -46,8 +48,10 @@ export class PermissionFeaturesController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
   @Permission('permission-features:delete')
-  async delete(@Param('id', ParseIntPipe) id: number) {
-    return this.permissionFeaturesService.delete({ id });
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.permissionFeaturesService.delete({ id });
   }
 }

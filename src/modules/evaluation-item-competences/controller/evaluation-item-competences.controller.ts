@@ -1,6 +1,14 @@
-import { Controller, Get, Param, Delete, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Delete,
+  ParseIntPipe,
+  HttpCode,
+} from '@nestjs/common';
 import { EvaluationItemCompetencesService } from '../services/evaluation-item-competences.service';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 
 @Controller('evaluation-item-competences')
 export class EvaluationItemCompetencesController {
@@ -32,6 +40,8 @@ export class EvaluationItemCompetencesController {
   // }
 
   @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
   @Permission('evaluation-item-competences:delete')
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.evaluationItemCompetencesService.delete({ id });

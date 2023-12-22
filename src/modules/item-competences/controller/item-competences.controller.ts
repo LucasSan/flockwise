@@ -7,10 +7,12 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
 import { ItemCompetencesService } from '../services/item-competences.service';
 import { ItemCompetenceDto } from '../dto/item-competence.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 
 @Controller('item-competences')
 export class ItemCompetencesController {
@@ -20,25 +22,25 @@ export class ItemCompetencesController {
 
   @Post()
   @Permission('competences:create')
-  create(@Body() body: ItemCompetenceDto) {
+  async create(@Body() body: ItemCompetenceDto) {
     return this.itemCompetencesService.create(body);
   }
 
   @Get()
   @Permission('competences:list')
-  findAll() {
+  async findAll() {
     return this.itemCompetencesService.findAll({});
   }
 
   @Get(':id')
   @Permission('competences:list')
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.itemCompetencesService.findOne({ id });
   }
 
   @Patch(':id')
   @Permission('competences:update')
-  update(
+  async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: ItemCompetenceDto,
   ) {
@@ -46,8 +48,10 @@ export class ItemCompetencesController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
   @Permission('competences:delete')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.itemCompetencesService.delete({ id });
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.itemCompetencesService.delete({ id });
   }
 }

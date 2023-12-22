@@ -7,12 +7,14 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { User } from '../../users/entities/user.entity';
 import { DepartmentsService } from '../services/departments.service';
 import { DepartmentDto } from '../dto/department.dto';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 
 @Controller('departments')
 export class DepartmentsController {
@@ -50,11 +52,13 @@ export class DepartmentsController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
   @Permission('departments:delete')
   async delete(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,
-  ) {
-    return this.departmentsService.delete({ id }, user);
+  ): Promise<void> {
+    await this.departmentsService.delete({ id }, user);
   }
 }

@@ -7,12 +7,14 @@ import {
   Param,
   Delete,
   ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
 import { ScoreRangesService } from '../services/score-ranges.service';
 import { ScoreRangeDto } from '../dto/score-range.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
+import { ApiNoContentResponse } from '@nestjs/swagger';
 
 @Controller('score-ranges')
 export class ScoreRangesController {
@@ -46,8 +48,10 @@ export class ScoreRangesController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
   @Permission('score-ranges:delete')
-  async remove(@Param('id', ParseIntPipe) id: number) {
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.scoreRangesService.delete({ id });
   }
 }
