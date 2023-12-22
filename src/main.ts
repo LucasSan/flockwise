@@ -39,6 +39,7 @@ async function bootstrap() {
   const serviceConfig = configService.get(
     'common.serviceEndpoints.mastery.internal',
   );
+  app.enableCors();
   await app.listen(serviceConfig.port, '0.0.0.0');
 }
 
