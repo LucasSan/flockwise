@@ -2,12 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { UserPerfilDto } from '../dto/user-perfil.dto';
 import { Prisma, UserPerfil } from '@prisma/client';
 import { UserPerfilsRepository } from '../repository/user-perfils.repository';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class UserPerfilsService {
   constructor(private readonly userPerfilsRepository: UserPerfilsRepository) {}
-  async create(data: UserPerfilDto): Promise<UserPerfil> {
-    return this.userPerfilsRepository.create(data);
+  async create(data: UserPerfilDto, user: User): Promise<UserPerfil> {
+    return this.userPerfilsRepository.create(data, user);
   }
 
   async findAll() {

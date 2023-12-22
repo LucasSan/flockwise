@@ -11,6 +11,8 @@ import {
 import { UserPerfilsService } from '../services/user-perfils.service';
 import { UserPerfilDto } from '../dto/user-perfil.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { User } from '@modules/users/entities/user.entity';
 
 @Controller('user-perfils')
 export class UserPerfilsController {
@@ -18,8 +20,8 @@ export class UserPerfilsController {
 
   @Post()
   @Permission('user-perfils:create')
-  async create(@Body() body: UserPerfilDto) {
-    return this.userPerfilsService.create(body);
+  async create(@Body() body: UserPerfilDto, @CurrentUser() user: User) {
+    return this.userPerfilsService.create(body, user);
   }
 
   @Get()

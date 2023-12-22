@@ -22,8 +22,7 @@ export class UsersController {
   @Post()
   @Permission('users:create')
   async create(@Body() body: CreateUserDto, @CurrentUser() user: User) {
-    body.organizationId = user.organizationId;
-    return this.usersService.create(body);
+    return this.usersService.create(body, user);
   }
 
   @Get()

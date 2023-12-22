@@ -2,12 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { ScoreRangeDto } from '../dto/score-range.dto';
 import { Prisma, ScoreRange } from '@prisma/client';
 import { ScoreRangesRepository } from '../repository/score-ranges.repository';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class ScoreRangesService {
   constructor(private readonly scoreRangesRepository: ScoreRangesRepository) {}
-  async create(data: ScoreRangeDto): Promise<ScoreRange> {
-    return this.scoreRangesRepository.create(data);
+  async create(data: ScoreRangeDto, user: User): Promise<ScoreRange> {
+    return this.scoreRangesRepository.create(data, user);
   }
 
   async findAll(

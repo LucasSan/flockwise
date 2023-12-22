@@ -2,21 +2,23 @@ import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import * as bcrypt from 'bcrypt';
-import { Prisma, User } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '@database/prisma.service';
+import { User } from '../entities/user.entity';
 
 @Injectable()
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
-  async create(data: CreateUserDto) {
-    const user = await this.prisma.user.create({
+  async create(data: CreateUserDto, user: User) {
+    const model = await this.prisma.user.create({
       data: {
         ...data,
+        organizationId: user.organizationId,
         password: await bcrypt.hash(data.password, 10),
       },
     });
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { password, ...result } = user;
+    const { password, ...result } = model;
     return result;
   }
 
@@ -198,10 +200,7 @@ export class UsersRepository {
     });
   }
 
-  async update(
-    where: Prisma.UserWhereUniqueInput,
-    body: UpdateUserDto,
-  ): Promise<User> {
+  async update(where: Prisma.UserWhereUniqueInput, body: UpdateUserDto) {
     const { leaderId, pairId, evaluationCycleId, ...data } = body;
     if (data) {
       await this.prisma.user.update({

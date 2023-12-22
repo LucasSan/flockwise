@@ -11,6 +11,8 @@ import {
 import { ScoreRangesService } from '../services/score-ranges.service';
 import { ScoreRangeDto } from '../dto/score-range.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { User } from '@modules/users/entities/user.entity';
 
 @Controller('score-ranges')
 export class ScoreRangesController {
@@ -18,8 +20,8 @@ export class ScoreRangesController {
 
   @Post()
   @Permission('score-ranges:create')
-  async create(@Body() body: ScoreRangeDto) {
-    return this.scoreRangesService.create(body);
+  async create(@Body() body: ScoreRangeDto, @CurrentUser() user: User) {
+    return this.scoreRangesService.create(body, user);
   }
 
   @Get()

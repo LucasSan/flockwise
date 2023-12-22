@@ -1,14 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
-import { Prisma, User } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { UsersRepository } from '../repository/users.repository';
+import { User } from '../entities/user.entity';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
-  async create(data: CreateUserDto) {
-    return this.usersRepository.create(data);
+  async create(data: CreateUserDto, user: User) {
+    return this.usersRepository.create(data, user);
   }
 
   async findAll() {
@@ -27,10 +28,7 @@ export class UsersService {
     return this.usersRepository.getPermissionsByUserId(where);
   }
 
-  async update(
-    where: Prisma.UserWhereUniqueInput,
-    data: UpdateUserDto,
-  ): Promise<User> {
+  async update(where: Prisma.UserWhereUniqueInput, data: UpdateUserDto) {
     return this.usersRepository.update(where, data);
   }
 

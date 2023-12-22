@@ -1,7 +1,52 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
+
 export class ItemCompetenceDto {
-  name: string;
-  competenceId: number;
-  autoWeight?: number;
-  leaderWeight?: number;
-  pairsWeight?: number;
+  @ApiProperty({
+    type: String,
+    description: 'Item Competence Name',
+    nullable: false,
+    required: true,
+  })
+  @IsString()
+  readonly name: string;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Competence Id',
+    nullable: false,
+    required: true,
+  })
+  @IsNumber()
+  readonly competenceId: number;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Auto Weight',
+    nullable: true,
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
+  readonly autoWeight?: number;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Leader Weight',
+    nullable: true,
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
+  readonly leaderWeight?: number;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Pairs Weight',
+    nullable: true,
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
+  readonly pairsWeight?: number;
 }
