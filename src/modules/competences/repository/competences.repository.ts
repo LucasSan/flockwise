@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CompetenceDto } from '../dto/competence.dto';
 import { PrismaService } from '@database/prisma.service';
 import { Competences, Prisma } from '@prisma/client';
+import { CompetenceResponseDto } from '../dto/competenceReponse.dto';
 
 @Injectable()
 export class CompetencesRepository {
@@ -12,24 +13,56 @@ export class CompetencesRepository {
     });
   }
 
-  async findAll(where: Prisma.CompetencesWhereInput) {
+  async findAll(
+    where: Prisma.CompetencesWhereInput,
+  ): Promise<Array<CompetenceResponseDto>> {
     return this.prisma.competences.findMany({
       where,
-      include: {
-        roles: true,
-        itemCompetences: true,
+      select: {
+        id: true,
+        name: true,
+        roles: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        itemCompetences: {
+          select: {
+            id: true,
+            name: true,
+            autoWeight: true,
+            leaderWeight: true,
+            pairsWeight: true,
+          },
+        },
       },
     });
   }
 
   async findOne(
     where: Prisma.CompetencesWhereUniqueInput,
-  ): Promise<Competences> {
+  ): Promise<CompetenceResponseDto | null> {
     return this.prisma.competences.findUnique({
       where,
-      include: {
-        roles: true,
-        itemCompetences: true,
+      select: {
+        id: true,
+        name: true,
+        roles: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        itemCompetences: {
+          select: {
+            id: true,
+            name: true,
+            autoWeight: true,
+            leaderWeight: true,
+            pairsWeight: true,
+          },
+        },
       },
     });
   }

@@ -3,6 +3,7 @@ import { PrismaService } from '@database/prisma.service';
 import { User } from '../../users/entities/user.entity';
 import { EvaluationCycleDto } from '../dto/evaluation-cycle.dto';
 import { Evaluation, EvaluationCycle, Prisma } from '@prisma/client';
+import { EvaluationCycleResponseDto } from '../dto/evaluation-cycleResponse.dto';
 
 @Injectable()
 export class EvaluationCyclesRepository {
@@ -17,8 +18,15 @@ export class EvaluationCyclesRepository {
     });
   }
 
-  async findAll(user: User): Promise<Array<EvaluationCycle>> {
+  async findAll(user: User): Promise<Array<EvaluationCycleResponseDto>> {
     return this.prisma.evaluationCycle.findMany({
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        cycleStartAt: true,
+        cycleEndAt: true,
+      },
       where: {
         organizationId: user.organizationId,
       },
@@ -28,8 +36,15 @@ export class EvaluationCyclesRepository {
   async findOne(
     where: Prisma.EvaluationCycleWhereUniqueInput,
     user: User,
-  ): Promise<EvaluationCycle> {
-    return this.prisma.evaluationCycle.findFirst({
+  ): Promise<EvaluationCycleResponseDto | null> {
+    return this.prisma.evaluationCycle.findUnique({
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        cycleStartAt: true,
+        cycleEndAt: true,
+      },
       where: {
         ...where,
         organizationId: user.organizationId,
@@ -58,7 +73,7 @@ export class EvaluationCyclesRepository {
     user: User,
   ): Promise<Array<Evaluation>> {
     return this.prisma.evaluationCycle
-      .findFirst({
+      .findUnique({
         where: {
           ...where,
           organizationId: user.organizationId,

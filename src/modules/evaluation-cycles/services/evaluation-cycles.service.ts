@@ -3,6 +3,7 @@ import { User } from '../../users/entities/user.entity';
 import { EvaluationCycleDto } from '../dto/evaluation-cycle.dto';
 import { Evaluation, EvaluationCycle, Prisma } from '@prisma/client';
 import { EvaluationCyclesRepository } from '../repository/evaluation-cycle.repository';
+import { EvaluationCycleResponseDto } from '../dto/evaluation-cycleResponse.dto';
 
 @Injectable()
 export class EvaluationCyclesService {
@@ -14,14 +15,14 @@ export class EvaluationCyclesService {
     return this.evaluationCycleRepository.create(data, user);
   }
 
-  async findAll(user: User): Promise<Array<EvaluationCycle>> {
+  async findAll(user: User): Promise<Array<EvaluationCycleResponseDto>> {
     return this.evaluationCycleRepository.findAll(user);
   }
 
   async findOne(
     where: Prisma.EvaluationCycleWhereUniqueInput,
     user: User,
-  ): Promise<EvaluationCycle> {
+  ): Promise<EvaluationCycleResponseDto | null> {
     return this.evaluationCycleRepository.findOne(where, user);
   }
 

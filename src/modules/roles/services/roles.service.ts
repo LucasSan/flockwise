@@ -3,6 +3,7 @@ import { User } from '../../users/entities/user.entity';
 import { RoleDto } from '../dto/role.dto';
 import { Competences, Prisma, Roles } from '@prisma/client';
 import { RolesRepository } from '../repository/roles.repository';
+import { RoleResponseDto } from '../dto/roleResponse.dto';
 
 @Injectable()
 export class RolesService {
@@ -11,11 +12,13 @@ export class RolesService {
     return this.rolesRepository.create(data);
   }
 
-  async findAll(user: User): Promise<Array<Roles>> {
+  async findAll(user: User): Promise<Array<RoleResponseDto>> {
     return this.rolesRepository.findAll(user);
   }
 
-  async findOne(where: Prisma.RolesWhereUniqueInput): Promise<Roles> {
+  async findOne(
+    where: Prisma.RolesWhereUniqueInput,
+  ): Promise<RoleResponseDto | null> {
     return this.rolesRepository.findOne(where);
   }
 

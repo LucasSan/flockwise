@@ -8,13 +8,19 @@ import {
   Delete,
   ParseIntPipe,
   HttpCode,
+  NotFoundException,
 } from '@nestjs/common';
 import { EvaluationCyclesService } from '../services/evaluation-cycles.service';
 import { EvaluationCycleDto } from '../dto/evaluation-cycle.dto';
 import { User } from '../../users/entities/user.entity';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
 import { Permission } from '../../../auth/decorators/permission.decorator';
-import { ApiNoContentResponse } from '@nestjs/swagger';
+import {
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiResponse,
+} from '@nestjs/swagger';
+import { EvaluationCycleResponseDto } from '../dto/evaluation-cycleResponse.dto';
 
 @Controller('evaluation-cycles')
 export class EvaluationCyclesController {
@@ -23,33 +29,66 @@ export class EvaluationCyclesController {
   ) {}
 
   @Post()
+  @ApiResponse({
+    status: 201,
+    description: 'Create Evaluation Cycle',
+    type: EvaluationCycleResponseDto,
+  })
   @Permission('evaluation-cycles:create')
-  async create(@Body() body: EvaluationCycleDto, @CurrentUser() user: User) {
-    return this.evaluationCyclesService.create(body, user);
+  async create(
+    @Body() body: EvaluationCycleDto,
+    @CurrentUser() user: User,
+  ): Promise<EvaluationCycleResponseDto> {
+    const result = await this.evaluationCyclesService.create(body, user);
+    return this.evaluationCyclesService.findOne({ id: result.id }, user);
   }
 
   @Get()
+  @ApiResponse({
+    status: 200,
+    description: 'List Evaluation Cycle',
+    type: [EvaluationCycleResponseDto],
+  })
   @Permission('evaluation-cycles:list')
-  async findAll(@CurrentUser() user: User) {
+  async findAll(
+    @CurrentUser() user: User,
+  ): Promise<Array<EvaluationCycleResponseDto>> {
     return this.evaluationCyclesService.findAll(user);
   }
 
   @Get(':id')
+  @ApiResponse({
+    status: 200,
+    description: 'Evaluation Cycle by Id',
+    type: EvaluationCycleResponseDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'Evaluation Cycle not found!',
+  })
   @Permission('evaluation-cycles:list')
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,
-  ) {
-    return this.evaluationCyclesService.findOne({ id }, user);
+  ): Promise<EvaluationCycleResponseDto> {
+    const result = await this.evaluationCyclesService.findOne({ id }, user);
+    if (!result) throw new NotFoundException('Evaluation Cycle not found!');
+    return result;
   }
 
   @Patch(':id')
+  @ApiResponse({
+    status: 200,
+    description: 'Update Evaluation Cycle by Id',
+    type: EvaluationCycleResponseDto,
+  })
   @Permission('evaluation-cycles:update')
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: EvaluationCycleDto,
-  ) {
-    return this.evaluationCyclesService.update({ id }, body);
+    @CurrentUser() user: User,
+  ): Promise<EvaluationCycleResponseDto> {
+    await this.evaluationCyclesService.update({ id }, body);
+    return this.evaluationCyclesService.findOne({ id }, user);
   }
 
   @Delete(':id')

@@ -4,7 +4,7 @@ import { IsNumber, IsString } from 'class-validator';
 export class CompetenceDto {
   @ApiProperty({
     type: String,
-    description: 'Name of the competence',
+    description: 'Competence Name',
     nullable: false,
     required: true,
   })
@@ -13,7 +13,7 @@ export class CompetenceDto {
 
   @ApiProperty({
     type: Number,
-    description: 'Id of the role',
+    description: 'Role Id',
     nullable: false,
     required: true,
   })

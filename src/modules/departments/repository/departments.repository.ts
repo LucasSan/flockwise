@@ -3,6 +3,7 @@ import { PrismaService } from '@database/prisma.service';
 import { User } from '../../users/entities/user.entity';
 import { DepartmentDto } from '../dto/department.dto';
 import { Department, Prisma } from '@prisma/client';
+import { DepartmentResponseDto } from '../dto/departmentResponse.dto';
 
 @Injectable()
 export class DepartmentsRepository {
@@ -19,21 +20,30 @@ export class DepartmentsRepository {
   async findAll(
     where: Prisma.DepartmentWhereInput,
     user: User,
-  ): Promise<Array<Department>> {
-    const departments = await this.prisma.department.findMany({
+  ): Promise<Array<DepartmentResponseDto>> {
+    return this.prisma.department.findMany({
+      select: {
+        id: true,
+        name: true,
+        level: true,
+      },
       where: {
         ...where,
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
     });
-    return departments;
   }
 
   async findOne(
     where: Prisma.DepartmentWhereUniqueInput,
     user: User,
-  ): Promise<Department> {
-    return this.prisma.department.findFirst({
+  ): Promise<DepartmentResponseDto | null> {
+    return this.prisma.department.findUnique({
+      select: {
+        id: true,
+        name: true,
+        level: true,
+      },
       where: {
         ...where,
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
@@ -46,14 +56,13 @@ export class DepartmentsRepository {
     data: DepartmentDto,
     user: User,
   ): Promise<Department> {
-    const department = await this.prisma.department.update({
+    return this.prisma.department.update({
       where: {
         ...where,
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
       data,
     });
-    return department;
   }
 
   async delete(

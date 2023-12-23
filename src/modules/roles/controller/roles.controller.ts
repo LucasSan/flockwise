@@ -8,40 +8,78 @@ import {
   Delete,
   ParseIntPipe,
   HttpCode,
+  NotFoundException,
 } from '@nestjs/common';
 import { RolesService } from '../services/roles.service';
 import { RoleDto } from '../dto/role.dto';
 import { User } from '../../users/entities/user.entity';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
 import { Permission } from '../../../auth/decorators/permission.decorator';
-import { ApiNoContentResponse } from '@nestjs/swagger';
+import {
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiResponse,
+} from '@nestjs/swagger';
+import { RoleResponseDto } from '../dto/roleResponse.dto';
 
 @Controller('roles')
 export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
 
   @Post()
+  @ApiResponse({
+    status: 201,
+    description: 'Create Role',
+    type: RoleResponseDto,
+  })
   @Permission('roles:create')
-  async create(@Body() body: RoleDto) {
-    return this.rolesService.create(body);
+  async create(@Body() body: RoleDto): Promise<RoleResponseDto> {
+    const result = await this.rolesService.create(body);
+    return this.rolesService.findOne({ id: result.id });
   }
 
   @Get()
+  @ApiResponse({
+    status: 200,
+    description: 'List Roles',
+    type: [RoleResponseDto],
+  })
   @Permission('roles:list')
-  async findAll(@CurrentUser() user: User) {
+  async findAll(@CurrentUser() user: User): Promise<Array<RoleResponseDto>> {
     return this.rolesService.findAll(user);
   }
 
   @Get(':id')
+  @ApiResponse({
+    status: 200,
+    description: 'Role by Id',
+    type: RoleResponseDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'Role not found!',
+  })
   @Permission('roles:list')
-  async findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.rolesService.findOne({ id });
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<RoleResponseDto> {
+    const result = await this.rolesService.findOne({ id });
+    if (!result) throw new NotFoundException('Role not found!');
+    return result;
   }
 
   @Patch(':id')
+  @ApiResponse({
+    status: 200,
+    description: 'Update Role by Id',
+    type: RoleResponseDto,
+  })
   @Permission('roles:update')
-  async update(@Param('id', ParseIntPipe) id: number, @Body() body: RoleDto) {
-    return this.rolesService.update({ id }, body);
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: RoleDto,
+  ): Promise<RoleResponseDto> {
+    await this.rolesService.update({ id }, body);
+    return this.rolesService.findOne({ id });
   }
 
   @Delete(':id')

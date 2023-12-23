@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ItemCompetenceDto } from '../dto/item-competence.dto';
 import { ItemCompetences, Prisma } from '@prisma/client';
 import { ItemCompetencesRepository } from '../repository/item-competences.repository';
+import { ItemCompetenceResponseDto } from '../dto/item-competenceResponse.dto';
 
 @Injectable()
 export class ItemCompetencesService {
@@ -14,13 +15,13 @@ export class ItemCompetencesService {
 
   async findAll(
     where: Prisma.ItemCompetencesWhereInput,
-  ): Promise<Array<ItemCompetences>> {
+  ): Promise<Array<ItemCompetenceResponseDto>> {
     return this.itemCompetencesRepository.findAll(where);
   }
 
   async findOne(
     where: Prisma.ItemCompetencesWhereUniqueInput,
-  ): Promise<ItemCompetences> {
+  ): Promise<ItemCompetenceResponseDto | null> {
     return this.itemCompetencesRepository.findOne(where);
   }
 
@@ -37,7 +38,7 @@ export class ItemCompetencesService {
 
   async findItemCompetencesByCompetenceId(
     where: Prisma.ItemCompetencesWhereInput,
-  ): Promise<Array<ItemCompetences>> {
+  ): Promise<Array<ItemCompetenceResponseDto>> {
     return this.findAll(where);
   }
 }

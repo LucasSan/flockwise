@@ -17,19 +17,19 @@ export class EvaluationItemCompetencesController {
   ) {}
 
   @Get()
-  @Permission('evaluation-item-competences:list')
+  @Permission('competences:list')
   async findAll() {
     return this.evaluationItemCompetencesService.findAll({});
   }
 
   @Get(':id')
-  @Permission('evaluation-item-competences:list')
+  @Permission('competences:list')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.evaluationItemCompetencesService.findOne({ id });
   }
 
   // @Patch(':id')
-  // @Permission('evaluation-item-competences:update')
+  // @Permission('competence:update')
   // async update(
   //   @Param('id', ParseIntPipe) id: number,
   //   @Body()
@@ -42,7 +42,7 @@ export class EvaluationItemCompetencesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('evaluation-item-competences:delete')
+  @Permission('competences:delete')
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.evaluationItemCompetencesService.delete({ id });
   }

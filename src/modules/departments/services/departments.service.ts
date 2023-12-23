@@ -3,6 +3,7 @@ import { User } from '../../users/entities/user.entity';
 import { DepartmentDto } from '../dto/department.dto';
 import { Department, Prisma } from '@prisma/client';
 import { DepartmentsRepository } from '../repository/departments.repository';
+import { DepartmentResponseDto } from '../dto/departmentResponse.dto';
 
 @Injectable()
 export class DepartmentsService {
@@ -14,14 +15,14 @@ export class DepartmentsService {
   async findAll(
     where: Prisma.DepartmentWhereInput,
     user: User,
-  ): Promise<Array<Department>> {
+  ): Promise<Array<DepartmentResponseDto>> {
     return this.departmentRepository.findAll(where, user);
   }
 
   async findOne(
     where: Prisma.DepartmentWhereUniqueInput,
     user: User,
-  ): Promise<Department> {
+  ): Promise<DepartmentResponseDto | null> {
     return this.departmentRepository.findOne(where, user);
   }
 
