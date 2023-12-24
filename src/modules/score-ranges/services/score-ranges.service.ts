@@ -3,6 +3,7 @@ import { ScoreRangeDto } from '../dto/score-range.dto';
 import { Prisma, ScoreRange } from '@prisma/client';
 import { ScoreRangesRepository } from '../repository/score-ranges.repository';
 import { User } from '@modules/users/entities/user.entity';
+import { ScoreRangeResponseDto } from '../dto/score-rangeResponse.dto';
 
 @Injectable()
 export class ScoreRangesService {
@@ -13,11 +14,13 @@ export class ScoreRangesService {
 
   async findAll(
     where: Prisma.ScoreRangeWhereInput,
-  ): Promise<Array<ScoreRange>> {
+  ): Promise<Array<ScoreRangeResponseDto>> {
     return this.scoreRangesRepository.findAll(where);
   }
 
-  async findOne(where: Prisma.ScoreRangeWhereUniqueInput): Promise<ScoreRange> {
+  async findOne(
+    where: Prisma.ScoreRangeWhereUniqueInput,
+  ): Promise<ScoreRangeResponseDto> {
     return this.scoreRangesRepository.findOne(where);
   }
 

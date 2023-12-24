@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PermissionDto } from '../dto/permission.dto';
 import { Permissions, Prisma } from '@prisma/client';
 import { PermissionsRepository } from '../repository/permissions.repository';
+import { PermissionResponseDto } from '../dto/permissionResponse.dto';
 
 @Injectable()
 export class PermissionsService {
@@ -10,31 +11,35 @@ export class PermissionsService {
     return this.permissionsRepository.create(data);
   }
 
-  async findAll(where: Prisma.FeatureWhereInput) {
+  async findAll(
+    where: Prisma.PermissionsWhereInput,
+  ): Promise<Array<PermissionResponseDto>> {
     const permissions = await this.permissionsRepository.findAll(where);
-    return this.transformPermissions(permissions);
+    return permissions.map(this.transformPermissions);
   }
 
-  private transformPermissions(permissions) {
-    const response = [];
-    for (const permission of permissions) {
-      for (const feature of permission.permissionFeature) {
-        response.push({
-          id: permission.id,
-          name: permission.name,
-          isActive: permission.isActive,
-          permission: feature.permission.name,
-          permissionId: feature.permission.id,
-        });
-      }
+  private transformPermissions(permission): PermissionResponseDto {
+    const response: PermissionResponseDto = {
+      id: permission.id,
+      name: permission.name,
+      features: [],
+    };
+    for (const feature of permission.permissionFeature) {
+      response.features.push({
+        id: feature.feature.id,
+        name: feature.feature.name,
+        isActive: feature.feature.isActive,
+      });
     }
     return response;
   }
 
   async findOne(
     where: Prisma.PermissionsWhereUniqueInput,
-  ): Promise<Permissions> {
-    return this.permissionsRepository.findOne(where);
+  ): Promise<PermissionResponseDto | null> {
+    const result = await this.permissionsRepository.findOne(where);
+    if (!result) return null;
+    return this.transformPermissions(result);
   }
 
   async update(

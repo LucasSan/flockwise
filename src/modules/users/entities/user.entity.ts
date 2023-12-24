@@ -10,5 +10,5 @@ export class User {
   roleId: number;
   perfilId: number;
   permissions: string[];
-  Roles: Roles;
+  roles: Roles;
 }

@@ -4,6 +4,7 @@ import { UpdateUserDto } from '../dto/update-user.dto';
 import { Prisma } from '@prisma/client';
 import { UsersRepository } from '../repository/users.repository';
 import { User } from '../entities/user.entity';
+import { UserResponseDto } from '../dto/userResponse.dto';
 
 @Injectable()
 export class UsersService {
@@ -12,12 +13,17 @@ export class UsersService {
     return this.usersRepository.create(data, user);
   }
 
-  async findAll() {
-    return this.usersRepository.findAll();
+  async findAll(): Promise<Array<UserResponseDto>> {
+    const result = await this.usersRepository.findAll();
+    return result.map((user) => this.formatUser(user));
   }
 
-  async findOne(where: Prisma.UserWhereUniqueInput) {
-    return this.usersRepository.findOne(where);
+  async findOne(
+    where: Prisma.UserWhereUniqueInput,
+  ): Promise<UserResponseDto | null> {
+    const result = await this.usersRepository.findOne(where);
+    if (!result) return null;
+    return this.formatUser(result);
   }
 
   async findOneByEmail(where: Prisma.UserWhereInput) {
@@ -34,5 +40,61 @@ export class UsersService {
 
   async delete(where: Prisma.UserWhereUniqueInput): Promise<void> {
     await this.usersRepository.delete(where);
+  }
+
+  formatUser(user): UserResponseDto {
+    return {
+      id: user.id,
+      profileHeader: {
+        fullName: user.name,
+        joiningDate: user.startCompanyAt,
+        designation: user.Roles.name,
+        profileImg: user.image,
+        designationIcon: 'mdi:invert-colors',
+        coverImg: '/images/pages/profile-banner.png',
+      },
+      about: [
+        {
+          property: 'Name',
+          value: user.name,
+          icon: 'mdi:account-outline',
+        },
+        {
+          property: 'Status',
+          value: user.isActive ? 'active' : 'inactive',
+          icon: 'mdi:check',
+        },
+        {
+          property: 'Role',
+          value: user.Roles.name,
+          icon: 'mdi:star-outline',
+        },
+      ],
+      contacts: [
+        {
+          property: 'Email',
+          value: user.email,
+          icon: 'mdi:email-outline',
+        },
+      ],
+      teams: [
+        ...user.userLeaders.map((userLeader) => {
+          return {
+            id: userLeader.leader.id,
+            fullName: userLeader.leader.name,
+            profileImg: userLeader.leader.image,
+            type: 'Leader',
+          };
+        }),
+        ...user.userPairs.map((userPair) => {
+          return {
+            id: userPair.pair.id,
+            fullName: userPair.pair.name,
+            profileImg: userPair.pair.image,
+            type: 'Pair',
+          };
+        }),
+      ],
+    };
   }
 }

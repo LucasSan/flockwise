@@ -16,7 +16,7 @@ export class AuthService {
       email: user.email,
       name: user.name,
       organizationId: user.organizationId,
-      role: user.Roles.name,
+      role: user.roles.name,
       departmentId: user.departmentId,
       perfilId: user.perfilId,
       permissions: user.permissions,

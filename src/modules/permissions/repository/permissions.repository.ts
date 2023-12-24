@@ -12,23 +12,44 @@ export class PermissionsRepository {
     });
   }
 
-  async findAll(where: Prisma.FeatureWhereInput) {
-    return this.prisma.feature.findMany({
-      where,
-      include: {
+  async findAll(where: Prisma.PermissionsWhereInput) {
+    return this.prisma.permissions.findMany({
+      select: {
+        id: true,
+        name: true,
         permissionFeature: {
-          include: {
-            permission: true,
+          select: {
+            feature: {
+              select: {
+                id: true,
+                name: true,
+                isActive: true,
+              },
+            },
           },
         },
       },
+      where,
     });
   }
 
-  async findOne(
-    where: Prisma.PermissionsWhereUniqueInput,
-  ): Promise<Permissions> {
+  async findOne(where: Prisma.PermissionsWhereUniqueInput) {
     return this.prisma.permissions.findUnique({
+      select: {
+        id: true,
+        name: true,
+        permissionFeature: {
+          select: {
+            feature: {
+              select: {
+                id: true,
+                name: true,
+                isActive: true,
+              },
+            },
+          },
+        },
+      },
       where,
     });
   }

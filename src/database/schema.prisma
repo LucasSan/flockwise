@@ -42,7 +42,7 @@ model User {
   evaluationsEvaluator     Evaluation[] @relation(name: "evaluator")
   Organization             Organization @relation(fields: [organizationId], references: [id])
   Department               Department @relation(fields: [departmentId], references: [id])
-  Roles                    Roles @relation(fields: [roleId], references: [id])
+  roles                    Roles @relation(fields: [roleId], references: [id])
   UserPerfil               UserPerfil? @relation(fields: [perfilId], references: [id])
 }
 

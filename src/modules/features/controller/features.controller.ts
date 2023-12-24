@@ -26,7 +26,7 @@ export class FeaturesController {
 
   @Post()
   @ApiResponse({
-    status: 200,
+    status: 201,
     description: 'Create Feature',
     type: FeatureResponseDto,
   })
