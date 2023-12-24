@@ -8,41 +8,76 @@ import {
   Delete,
   ParseIntPipe,
   HttpCode,
+  NotFoundException,
 } from '@nestjs/common';
 import { FeaturesService } from '../services/features.service';
 import { FeatureDto } from '../dto/feature.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
-import { ApiNoContentResponse } from '@nestjs/swagger';
+import {
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiResponse,
+} from '@nestjs/swagger';
+import { FeatureResponseDto } from '../dto/featureResponse.dto';
 
 @Controller('features')
 export class FeaturesController {
   constructor(private readonly featuresService: FeaturesService) {}
 
   @Post()
+  @ApiResponse({
+    status: 200,
+    description: 'Create Feature',
+    type: FeatureResponseDto,
+  })
   @Permission('features:create')
-  async create(@Body() body: FeatureDto) {
-    return this.featuresService.create(body);
+  async create(@Body() body: FeatureDto): Promise<FeatureResponseDto> {
+    const result = await this.featuresService.create(body);
+    return this.featuresService.findOne({ id: result.id });
   }
 
   @Get()
+  @ApiResponse({
+    status: 200,
+    description: 'List Features',
+    type: [FeatureResponseDto],
+  })
   @Permission('features:list')
-  async findAll() {
+  async findAll(): Promise<Array<FeatureResponseDto>> {
     return this.featuresService.findAll({});
   }
 
   @Get(':id')
+  @ApiResponse({
+    status: 200,
+    description: 'Feature by Id',
+    type: FeatureResponseDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'Feature not found!',
+  })
   @Permission('features:list')
-  async findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.featuresService.findOne({ id });
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<FeatureResponseDto> {
+    const result = await this.featuresService.findOne({ id });
+    if (!result) throw new NotFoundException('Feature not found!');
+    return result;
   }
 
   @Patch(':id')
+  @ApiResponse({
+    status: 200,
+    description: 'Update Feature by Id',
+    type: FeatureResponseDto,
+  })
   @Permission('features:update')
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: FeatureDto,
-  ) {
-    return this.featuresService.update({ id }, body);
+  ): Promise<FeatureResponseDto> {
+    await this.featuresService.update({ id }, body);
+    return this.featuresService.findOne({ id });
   }
 
   @Delete(':id')

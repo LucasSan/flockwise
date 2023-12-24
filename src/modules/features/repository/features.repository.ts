@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { FeatureDto } from '../dto/feature.dto';
 import { Feature, Prisma } from '@prisma/client';
+import { FeatureResponseDto } from '../dto/featureResponse.dto';
 
 @Injectable()
 export class FeaturesRepository {
@@ -12,14 +13,28 @@ export class FeaturesRepository {
     });
   }
 
-  async findAll(where: Prisma.FeatureWhereInput): Promise<Array<Feature>> {
+  async findAll(
+    where: Prisma.FeatureWhereInput,
+  ): Promise<Array<FeatureResponseDto>> {
     return this.prisma.feature.findMany({
+      select: {
+        id: true,
+        name: true,
+        isActive: true,
+      },
       where,
     });
   }
 
-  async findOne(where: Prisma.FeatureWhereUniqueInput): Promise<Feature> {
+  async findOne(
+    where: Prisma.FeatureWhereUniqueInput,
+  ): Promise<FeatureResponseDto | null> {
     return this.prisma.feature.findUnique({
+      select: {
+        id: true,
+        name: true,
+        isActive: true,
+      },
       where,
     });
   }

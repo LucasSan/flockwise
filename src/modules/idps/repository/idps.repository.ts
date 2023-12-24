@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { IdpDto } from '../dto/idp.dto';
 import { Prisma, UserIDP } from '@prisma/client';
+import { IdpResponseDto } from '../dto/idpResponse.dto';
 
 @Injectable()
 export class IdpRepository {
@@ -12,12 +13,32 @@ export class IdpRepository {
     });
   }
 
-  async findAll(where: Prisma.UserIDPWhereInput): Promise<Array<UserIDP>> {
-    return this.prisma.userIDP.findMany({ where });
+  async findAll(
+    where: Prisma.UserIDPWhereInput,
+  ): Promise<Array<IdpResponseDto>> {
+    return this.prisma.userIDP.findMany({
+      select: {
+        id: true,
+        description: true,
+        progress: true,
+        startDate: true,
+        endDate: true,
+      },
+      where,
+    });
   }
 
-  async findOne(where: Prisma.UserIDPWhereUniqueInput): Promise<UserIDP> {
+  async findOne(
+    where: Prisma.UserIDPWhereUniqueInput,
+  ): Promise<IdpResponseDto | null> {
     return this.prisma.userIDP.findUnique({
+      select: {
+        id: true,
+        description: true,
+        progress: true,
+        startDate: true,
+        endDate: true,
+      },
       where,
     });
   }
