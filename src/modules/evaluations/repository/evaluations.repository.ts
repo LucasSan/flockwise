@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
 import { Evaluation, Prisma } from '@prisma/client';
+import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
 
 @Injectable()
 export class EvaluationsRepository {
@@ -12,16 +13,72 @@ export class EvaluationsRepository {
     });
   }
 
-  async findAll(
-    where: Prisma.EvaluationWhereInput,
-  ): Promise<Array<Evaluation>> {
+  async findAll(where: Prisma.EvaluationWhereInput) {
     return this.prisma.evaluation.findMany({
+      select: {
+        id: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        evaluationType: {
+          select: {
+            id: true,
+            name: true,
+            weight: true,
+          },
+        },
+        userEvaluator: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        evaluationCycle: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
       where,
     });
   }
 
-  async findOne(where: Prisma.EvaluationWhereUniqueInput): Promise<Evaluation> {
-    return this.prisma.evaluation.findFirst({
+  async findOne(
+    where: Prisma.EvaluationWhereUniqueInput,
+  ): Promise<EvaluationResponseDto | null> {
+    return this.prisma.evaluation.findUnique({
+      select: {
+        id: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        evaluationType: {
+          select: {
+            id: true,
+            name: true,
+            weight: true,
+          },
+        },
+        userEvaluator: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        evaluationCycle: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
       where,
     });
   }

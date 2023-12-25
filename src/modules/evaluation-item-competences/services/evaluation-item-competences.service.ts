@@ -47,15 +47,19 @@ export class EvaluationItemCompetencesService {
     const evaluationDetail = await this.evaluationRepository.findOne({
       id: evaluationItemCompetenceDetail.evaluationId,
     });
-    const { evaluationTypeId, evaluationCycleId, userId } = evaluationDetail;
+    const {
+      evaluationType,
+      evaluationCycle,
+      user: userEvaluated,
+    } = evaluationDetail;
     const evaluationTypeDetail = await this.evaluationTypesRepository.findOne(
-      { id: evaluationTypeId },
+      { id: evaluationType.id },
       user,
     );
     if (evaluationTypeDetail.name === EvaluationTypeEnum.PAIR) {
       const avgPairScore = await this.getAvgPairScoreByItemCompetenceId(
-        evaluationCycleId,
-        userId,
+        evaluationCycle.id,
+        userEvaluated.id,
         evaluationTypeDetail.id,
         evaluationItemCompetenceDetail.itemCompetenceId,
       );
@@ -65,8 +69,8 @@ export class EvaluationItemCompetencesService {
         evaluationTypeDetail.name,
       );
       const pairEvaluations = await this.evaluationRepository.findAll({
-        evaluationCycleId: evaluationCycleId,
-        userId: userId,
+        evaluationCycleId: evaluationCycle.id,
+        userId: userEvaluated.id,
         evaluationTypeId: evaluationTypeDetail.id,
       });
 
@@ -100,12 +104,12 @@ export class EvaluationItemCompetencesService {
     }
 
     const partialFinalScore = await this.scoreService.generatePartialTotalScore(
-      evaluationCycleId,
-      userId,
+      evaluationCycle.id,
+      userEvaluated.id,
     );
     await this.scoreService.generateFinalScorePerEvaluationType(
-      evaluationCycleId,
-      userId,
+      evaluationCycle.id,
+      userEvaluated.id,
       partialFinalScore,
     );
     return evaluationItemCompetence;

@@ -4,6 +4,7 @@ import { Evaluation, EvaluationItemCompetences, Prisma } from '@prisma/client';
 import { EvaluationsRepository } from '../repository/evaluations.repository';
 import { ItemCompetencesRepository } from '@modules/item-competences/repository/item-competences.repository';
 import { EvaluationItemCompetencesRepository } from '@modules/evaluation-item-competences/repository/evaluation-item-competences.repository';
+import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
 
 @Injectable()
 export class EvaluationsService {
@@ -45,11 +46,13 @@ export class EvaluationsService {
 
   async findAll(
     where: Prisma.EvaluationWhereInput,
-  ): Promise<Array<Evaluation>> {
+  ): Promise<Array<EvaluationResponseDto>> {
     return this.evaluationRepository.findAll(where);
   }
 
-  async findOne(where: Prisma.EvaluationWhereUniqueInput): Promise<Evaluation> {
+  async findOne(
+    where: Prisma.EvaluationWhereUniqueInput,
+  ): Promise<EvaluationResponseDto | null> {
     return this.evaluationRepository.findOne(where);
   }
 

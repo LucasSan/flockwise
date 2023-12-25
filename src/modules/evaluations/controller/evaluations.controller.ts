@@ -8,11 +8,13 @@ import {
   Delete,
   ParseIntPipe,
   HttpCode,
+  NotFoundException,
 } from '@nestjs/common';
 import { EvaluationsService } from '../services/evaluations.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { ApiNoContentResponse } from '@nestjs/swagger';
+import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
 
 @Controller('evaluations')
 export class EvaluationsController {
@@ -26,14 +28,18 @@ export class EvaluationsController {
 
   @Get()
   @Permission('evaluations:list')
-  async findAll() {
+  async findAll(): Promise<Array<EvaluationResponseDto>> {
     return this.evaluationsService.findAll({});
   }
 
   @Get(':id')
   @Permission('evaluations:list')
-  async findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.evaluationsService.findOne({ id });
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<EvaluationResponseDto> {
+    const result = await this.evaluationsService.findOne({ id });
+    if (!result) throw new NotFoundException('Evaluation not found!');
+    return result;
   }
 
   @Get(':id/item-competences')
