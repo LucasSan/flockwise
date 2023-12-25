@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { OrganizationDto } from '../dto/organization.dto';
 import { Organization, Prisma } from '@prisma/client';
 import { OrganizationRepository } from '../repository/organization.repository';
+import { OrganizationResponseDto } from '../dto/organizationResponse.dto';
 
 @Injectable()
 export class OrganizationService {
@@ -14,13 +15,13 @@ export class OrganizationService {
 
   async findAll(
     where: Prisma.OrganizationWhereInput,
-  ): Promise<Array<Organization>> {
+  ): Promise<Array<OrganizationResponseDto>> {
     return this.organizationRepository.findAll(where);
   }
 
   async findOne(
     where: Prisma.OrganizationWhereUniqueInput,
-  ): Promise<Organization> {
+  ): Promise<OrganizationResponseDto | null> {
     return this.organizationRepository.findOne(where);
   }
 

@@ -13,7 +13,11 @@ import {
 import { EvaluationsService } from '../services/evaluations.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
-import { ApiNoContentResponse } from '@nestjs/swagger';
+import {
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
 
 @Controller('evaluations')
@@ -21,18 +25,37 @@ export class EvaluationsController {
   constructor(private readonly evaluationsService: EvaluationsService) {}
 
   @Post()
+  @ApiResponse({
+    status: 201,
+    description: 'Create Evaluation',
+    type: EvaluationResponseDto,
+  })
   @Permission('evaluations:create')
   async create(@Body() body: EvaluationDto) {
-    return this.evaluationsService.create(body);
+    const result = await this.evaluationsService.create(body);
+    return this.evaluationsService.findOne({ id: result.id });
   }
 
   @Get()
+  @ApiResponse({
+    status: 200,
+    description: 'List Evaluations',
+    type: [EvaluationResponseDto],
+  })
   @Permission('evaluations:list')
   async findAll(): Promise<Array<EvaluationResponseDto>> {
     return this.evaluationsService.findAll({});
   }
 
   @Get(':id')
+  @ApiResponse({
+    status: 200,
+    description: 'Evaluation by Id',
+    type: EvaluationResponseDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'Evaluation not found!',
+  })
   @Permission('evaluations:list')
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -51,12 +74,18 @@ export class EvaluationsController {
   }
 
   @Patch(':id')
+  @ApiResponse({
+    status: 200,
+    description: 'Update Evaluation by Id',
+    type: EvaluationResponseDto,
+  })
   @Permission('evaluations:update')
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: EvaluationDto,
   ) {
-    return this.evaluationsService.update({ id }, body);
+    await this.evaluationsService.update({ id }, body);
+    return this.evaluationsService.findOne({ id });
   }
 
   @Delete(':id')
