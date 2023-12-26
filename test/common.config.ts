@@ -11,9 +11,10 @@ const jestConfig: JestConfigWithTsJest = {
   },
   coverageDirectory: 'coverage',
   collectCoverageFrom: [
-    'src/*/.controller.(t|j)s',
-    'src/*/.service.(t|j)s',
-    'src/*/.guard.(t|j)s',
+    'src/modules/**/*.controller.ts',
+    'src/modules/**/*.service.ts',
+    'src/modules/**/*.repository.ts',
+    'src/auth/*/.guard.ts',
   ],
   coveragePathIgnorePatterns: [
     '<rootDir>/node_modules/',
