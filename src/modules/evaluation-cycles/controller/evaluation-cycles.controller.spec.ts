@@ -80,7 +80,7 @@ describe('EvaluationCycleController', () => {
     expect(service.findOne).toHaveBeenCalledTimes(1);
   });
 
-  it('should throw an error when a department is not found', async () => {
+  it('should throw an error when a evaluation cycle is not found', async () => {
     const id = 1;
     jest.spyOn(service, 'findOne').mockImplementation(() => {
       throw new NotFoundException();
