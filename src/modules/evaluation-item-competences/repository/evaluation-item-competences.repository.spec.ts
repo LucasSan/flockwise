@@ -73,13 +73,13 @@ describe('EvaluationItemCompetencesRepository', () => {
   });
 
   it('should find one evaluation item competence', async () => {
-    const evaluationCycle = mockFindOne();
+    const evaluationItemCompetence = mockFindOne();
     const where: Prisma.EvaluationItemCompetencesWhereUniqueInput = { id: 1 };
     jest
       .spyOn(prisma.evaluationItemCompetences, 'findUnique')
-      .mockResolvedValue(evaluationCycle);
+      .mockResolvedValue(evaluationItemCompetence);
 
-    expect(await repository.findOne(where)).toEqual(evaluationCycle);
+    expect(await repository.findOne(where)).toEqual(evaluationItemCompetence);
     expect(prisma.evaluationItemCompetences.findUnique).toHaveBeenCalledTimes(
       1,
     );
