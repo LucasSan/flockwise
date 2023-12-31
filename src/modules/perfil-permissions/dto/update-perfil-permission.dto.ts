@@ -14,5 +14,6 @@ export class UpdatePerfilPermissionDto extends PartialType(
   })
   @IsString()
   readonly name: string;
+
   readonly permission: string[];
 }

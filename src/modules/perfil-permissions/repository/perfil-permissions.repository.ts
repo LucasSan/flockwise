@@ -15,13 +15,11 @@ export class PerfilPermissionsRepository {
 
   async findAll(where: Prisma.PerfilPermissionsWhereInput) {
     return this.prisma.feature.findMany({
-      include: {
+      select: {
         permissionFeature: {
-          include: {
+          select: {
             permission: true,
-            perfilPermissions: {
-              where,
-            },
+            perfilPermissions: { where },
           },
         },
       },
@@ -31,7 +29,7 @@ export class PerfilPermissionsRepository {
   async findOne(
     where: Prisma.PerfilPermissionsWhereUniqueInput,
   ): Promise<PerfilPermissions> {
-    return this.prisma.perfilPermissions.findFirst({
+    return this.prisma.perfilPermissions.findUnique({
       where,
     });
   }

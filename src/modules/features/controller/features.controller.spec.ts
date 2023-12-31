@@ -51,11 +51,11 @@ describe('FeaturesController', () => {
     expect(service.create).toHaveBeenCalledTimes(1);
   });
 
-  it('should find all deparments', async () => {
-    const deparments = mockFindAllFeatures();
-    jest.spyOn(service, 'findAll').mockResolvedValue(deparments);
+  it('should find all features', async () => {
+    const features = mockFindAllFeatures();
+    jest.spyOn(service, 'findAll').mockResolvedValue(features);
 
-    expect(await controller.findAll()).toEqual(deparments);
+    expect(await controller.findAll()).toEqual(features);
     expect(service.findAll).toHaveBeenCalled();
   });
 

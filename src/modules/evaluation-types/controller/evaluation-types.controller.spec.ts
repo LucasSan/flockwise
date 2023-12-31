@@ -48,15 +48,15 @@ describe('EvaluationTypesController', () => {
       name: EvaluationTypeEnum.AUTO,
       weight: 1,
     };
-    const evaluationCycleResponseDto = mockFindOneEvaluationType();
-    const evaluationCycleResponseFindOne = mockFindOneEvaluationType();
-    jest.spyOn(service, 'create').mockResolvedValue(evaluationCycleResponseDto);
+    const evaluationTypeResponseDto = mockFindOneEvaluationType();
+    const evaluationTypeResponseFindOne = mockFindOneEvaluationType();
+    jest.spyOn(service, 'create').mockResolvedValue(evaluationTypeResponseDto);
     jest
       .spyOn(service, 'findOne')
-      .mockResolvedValue(evaluationCycleResponseFindOne);
+      .mockResolvedValue(evaluationTypeResponseFindOne);
 
     expect(await controller.create(evaluationTypeDto, currentUser)).toEqual(
-      evaluationCycleResponseFindOne,
+      evaluationTypeResponseFindOne,
     );
     expect(service.create).toHaveBeenCalledTimes(1);
   });
@@ -97,16 +97,16 @@ describe('EvaluationTypesController', () => {
       name: EvaluationTypeEnum.AUTO,
       weight: 1,
     };
-    const evaluationCycleResponseDto = mockFindOneEvaluationType();
-    const evaluationCycleResponseFindOne = mockFindOneEvaluationType();
+    const evaluationTypeResponseDto = mockFindOneEvaluationType();
+    const evaluationTypeResponseFindOne = mockFindOneEvaluationType();
     const id = 1;
-    jest.spyOn(service, 'update').mockResolvedValue(evaluationCycleResponseDto);
+    jest.spyOn(service, 'update').mockResolvedValue(evaluationTypeResponseDto);
     jest
       .spyOn(service, 'findOne')
-      .mockResolvedValue(evaluationCycleResponseFindOne);
+      .mockResolvedValue(evaluationTypeResponseFindOne);
 
     expect(await controller.update(id, evaluationTypeDto, currentUser)).toEqual(
-      evaluationCycleResponseFindOne,
+      evaluationTypeResponseFindOne,
     );
     expect(service.update).toHaveBeenCalledTimes(1);
   });
