@@ -72,7 +72,9 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 
 Nest is [MIT licensed](LICENSE).
 
-## Pra rodar o sistema
+## TODO
 
-- nvm use v14
-- serverless mono --nestApp core-app --command offline
+- send emails
+- database for tests
+- docker files
+- github action
