@@ -37,7 +37,8 @@ export class ScoreRangesController {
     @Body() body: ScoreRangeDto,
     @CurrentUser() user: User,
   ): Promise<ScoreRangeResponseDto> {
-    return this.scoreRangesService.create(body, user);
+    const result = await this.scoreRangesService.create(body, user);
+    return this.scoreRangesService.findOne({ id: result.id });
   }
 
   @Get()

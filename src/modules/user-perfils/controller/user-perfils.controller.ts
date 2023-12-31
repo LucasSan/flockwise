@@ -8,13 +8,14 @@ import {
   Delete,
   ParseIntPipe,
   HttpCode,
+  NotFoundException,
 } from '@nestjs/common';
 import { UserPerfilsService } from '../services/user-perfils.service';
 import { UserPerfilDto } from '../dto/user-perfil.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
-import { ApiNoContentResponse } from '@nestjs/swagger';
+import { ApiNoContentResponse, ApiNotFoundResponse } from '@nestjs/swagger';
 
 @Controller('user-perfils')
 export class UserPerfilsController {
@@ -33,9 +34,14 @@ export class UserPerfilsController {
   }
 
   @Get(':id')
+  @ApiNotFoundResponse({
+    description: 'User Perfil not found!',
+  })
   @Permission('user-perfils:list')
   async findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.userPerfilsService.findOne(id);
+    const result = await this.userPerfilsService.findOne({ id });
+    if (!result) throw new NotFoundException('User Perfil not found!');
+    return result;
   }
 
   @Patch(':id')
@@ -44,7 +50,8 @@ export class UserPerfilsController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UserPerfilDto,
   ) {
-    return this.userPerfilsService.update({ id }, body);
+    await this.userPerfilsService.update({ id }, body);
+    return this.userPerfilsService.findOne({ id });
   }
 
   @Delete(':id')

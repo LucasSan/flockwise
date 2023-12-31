@@ -9,12 +9,12 @@ export class ScoreService {
   async generatePartialScore(
     itemCompeteceId: number,
     scoreRangeId: number,
-    evaluationType: string,
+    evaluationType: EvaluationTypeEnum,
   ): Promise<number> {
-    const scoreRange = await this.prisma.scoreRange.findFirst({
+    const scoreRange = await this.prisma.scoreRange.findUnique({
       where: { id: scoreRangeId },
     });
-    const itemCompetenceDetail = await this.prisma.itemCompetences.findFirst({
+    const itemCompetenceDetail = await this.prisma.itemCompetences.findUnique({
       where: { id: itemCompeteceId },
     });
     if (evaluationType === EvaluationTypeEnum.AUTO) {
@@ -53,7 +53,7 @@ export class ScoreService {
       },
     });
     for (const evaluation of evaluations) {
-      const evaluationType = await this.prisma.evaluationType.findFirst({
+      const evaluationType = await this.prisma.evaluationType.findUnique({
         where: { id: evaluation.evaluationTypeId },
       });
 

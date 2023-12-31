@@ -74,7 +74,7 @@ export class UserPerfilsRepository {
     return transformed;
   }
 
-  async findOne(id: number) {
+  async findOne(where: Prisma.UserPerfilWhereUniqueInput) {
     const arrResponse = [];
     const features = await this.prisma.feature.findMany();
 
@@ -97,7 +97,7 @@ export class UserPerfilsRepository {
           const perfilPermissions =
             await this.prisma.perfilPermissions.findMany({
               where: {
-                perfilId: id,
+                perfilId: where.id,
                 permissionFeatureId: permissionFeature.id,
               },
             });

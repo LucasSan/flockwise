@@ -24,7 +24,8 @@ export class PerfilPermissionsController {
   @Post()
   @Permission('perfil-permissions:create')
   async create(@Body() body: CreatePerfilPermissionDto) {
-    return this.perfilPermissionsService.create(body);
+    const result = await this.perfilPermissionsService.create(body);
+    return this.perfilPermissionsService.findOne({ id: result.id });
   }
 
   @Get()
@@ -45,7 +46,8 @@ export class PerfilPermissionsController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdatePerfilPermissionDto[],
   ) {
-    return this.perfilPermissionsService.update({ id }, body);
+    await this.perfilPermissionsService.update({ id }, body);
+    return this.perfilPermissionsService.findOne({ id });
   }
 
   @Delete(':id')
