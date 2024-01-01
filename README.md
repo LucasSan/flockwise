@@ -74,7 +74,9 @@ Nest is [MIT licensed](LICENSE).
 
 ## TODO
 
+- create table to store mail templates for each type of email
+- queue to send emails
 - send emails
 - database for tests
-- docker files
+- docker files to ec2
 - github action

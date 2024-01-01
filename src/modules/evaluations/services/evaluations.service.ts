@@ -5,6 +5,8 @@ import { EvaluationsRepository } from '../repository/evaluations.repository';
 import { ItemCompetencesRepository } from '@modules/item-competences/repository/item-competences.repository';
 import { EvaluationItemCompetencesRepository } from '@modules/evaluation-item-competences/repository/evaluation-item-competences.repository';
 import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
+import { UsersRepository } from '@modules/users/repository/users.repository';
+import { CompetencesRepository } from '@modules/competences/repository/competences.repository';
 
 @Injectable()
 export class EvaluationsService {
@@ -12,17 +14,18 @@ export class EvaluationsService {
     private readonly evaluationRepository: EvaluationsRepository,
     private readonly itemCompetencesRepository: ItemCompetencesRepository,
     private readonly evaluationItemCompetencesRepository: EvaluationItemCompetencesRepository,
+    private readonly usersRepository: UsersRepository,
+    private readonly competencesRepository: CompetencesRepository,
   ) {}
   async create(data: EvaluationDto): Promise<Evaluation> {
     const evaluation = await this.evaluationRepository.create(data);
 
-    // const user = await this.users.findOne(createEvaluationDto.userId);
+    const user = await this.usersRepository.findOne({ id: data.userId });
 
     // Get all competences by user id.
-    // const competencesByRoleId = await this.competences.findCompetenceByRoleId(
-    //   user.profileHeader.roleId,
-    // );
-    const competencesByRoleId = [];
+    const competencesByRoleId = await this.competencesRepository.findAll({
+      roleId: user.roleId,
+    });
 
     const model = [];
     for (const competence of competencesByRoleId) {

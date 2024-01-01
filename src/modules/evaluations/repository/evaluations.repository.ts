@@ -42,6 +42,24 @@ export class EvaluationsRepository {
             name: true,
           },
         },
+        evaluationItemCompetences: {
+          select: {
+            id: true,
+            evaluationId: true,
+            itemCompetence: {
+              select: {
+                id: true,
+                name: true,
+                competence: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
       where,
     });
@@ -76,6 +94,24 @@ export class EvaluationsRepository {
           select: {
             id: true,
             name: true,
+          },
+        },
+        evaluationItemCompetences: {
+          select: {
+            id: true,
+            evaluationId: true,
+            itemCompetence: {
+              select: {
+                id: true,
+                name: true,
+                competence: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
+            },
           },
         },
       },
