@@ -25,6 +25,7 @@ import { UserPerfilsModule } from './modules/user-perfils/user-perfils.module';
 import { PrismaModule } from '@database/prisma.module';
 import { ConfigModule } from '@nestjs/config';
 import configuration from './config/configuration';
+import { MailerModule } from '@modules/mailer/mailer.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import configuration from './config/configuration';
     UserPerfilsModule,
     EvaluationItemCompetencesModule,
     EvaluationsModule,
+    MailerModule,
   ],
   controllers: [CoreAppController],
   providers: [
