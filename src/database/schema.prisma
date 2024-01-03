@@ -56,7 +56,8 @@ model Organization {
   evaluationCycles EvaluationCycle[]
   userPerfils      UserPerfil[]
   scoreRanges      ScoreRange[]
-  feature          Feature[] 
+  feature          Feature[]
+  messageTemplate  MessageTemplate[]
 }
 
 model UserLeader {
@@ -288,6 +289,27 @@ model PerfilPermissions {
   updatedAt               DateTime @updatedAt @default(now())
   userPerfil              UserPerfil @relation(fields: [perfilId], references: [id])
   permissionFeature       PermissionFeature @relation(fields: [permissionFeatureId], references: [id])
+}
+
+model MessageType {
+  id                Int  @id @default(autoincrement())
+  name              String
+  enabled           Boolean @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  messageTemplate   MessageTemplate[]
+}
+
+model MessageTemplate {
+  id                Int  @id @default(autoincrement())
+  organizationId    Int
+  messageTypeId     Int
+  message           String
+  subject           String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  messageType       MessageType @relation(fields: [messageTypeId], references: [id])
+  organization      Organization @relation(fields: [organizationId], references: [id])
 }
 
 enum EvaluationTypeEnum {

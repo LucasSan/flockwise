@@ -1,5 +1,5 @@
 {
-  "name": "talent-knowledge-serverless",
+  "name": "talent-knowledge",
   "version": "0.0.1",
   "description": "",
   "author": "",
@@ -8,7 +8,6 @@
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
-    "deploy": "serverless mono --nestApp api --command deploy --aws-profile dg-dev",
     "resource": "nest g resource",
     "prisma:migrate": "prisma migrate dev",
     "prisma:update": "npx prisma generate",
@@ -36,7 +35,6 @@
     "@nestjs/swagger": "^7.1.17",
     "@prisma/client": "^5.7.0",
     "@types/bcrypt": "^5.0.0",
-    "@vendia/serverless-express": "^4.10.1",
     "aws-lambda": "^1.0.7",
     "bcrypt": "^5.1.0",
     "class-transformer": "^0.5.1",
@@ -79,6 +77,6 @@
   },
   "prisma": {
     "schema": "src/database/schema.prisma",
-    "seed": "db/seed.ts"
+    "seed": "ts-node src/database/seed.ts"
   }
 }
