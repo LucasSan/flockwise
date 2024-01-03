@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
 import { Evaluation, Prisma } from '@prisma/client';
-import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
 
 @Injectable()
 export class EvaluationsRepository {
@@ -50,6 +49,9 @@ export class EvaluationsRepository {
               select: {
                 id: true,
                 name: true,
+                autoWeight: true,
+                leaderWeight: true,
+                pairsWeight: true,
                 competence: {
                   select: {
                     id: true,
@@ -65,9 +67,7 @@ export class EvaluationsRepository {
     });
   }
 
-  async findOne(
-    where: Prisma.EvaluationWhereUniqueInput,
-  ): Promise<EvaluationResponseDto | null> {
+  async findOne(where: Prisma.EvaluationWhereUniqueInput) {
     return this.prisma.evaluation.findUnique({
       select: {
         id: true,
@@ -104,6 +104,9 @@ export class EvaluationsRepository {
               select: {
                 id: true,
                 name: true,
+                autoWeight: true,
+                leaderWeight: true,
+                pairsWeight: true,
                 competence: {
                   select: {
                     id: true,

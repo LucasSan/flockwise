@@ -1,7 +1,8 @@
 import { EvaluationTypeResponseDto } from '@modules/evaluation-types/dto/evaluation-typeResponse.dto';
+import { ItemCompetenceResponseDto } from '@modules/item-competences/dto/item-competenceResponse.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsNumber, IsObject, IsString } from 'class-validator';
+import { IsArray, IsNumber, IsObject, IsString } from 'class-validator';
 
 export class GenericResponseDto {
   @ApiProperty({
@@ -21,6 +22,36 @@ export class GenericResponseDto {
   })
   @IsString()
   readonly name: string;
+}
+
+class EvaluationCompetences {
+  @ApiProperty({
+    type: Number,
+    description: 'Evaluation Id',
+    nullable: false,
+    required: true,
+  })
+  @IsNumber()
+  readonly id: number;
+
+  @ApiProperty({
+    type: String,
+    description: 'User Name',
+    nullable: false,
+    required: true,
+  })
+  @IsString()
+  readonly name: string;
+
+  @ApiProperty({
+    type: Array<ItemCompetenceResponseDto>,
+    description: 'Item Competences',
+    nullable: false,
+    required: true,
+  })
+  @IsArray()
+  @Type(() => ItemCompetenceResponseDto)
+  readonly itemCompetences: Array<ItemCompetenceResponseDto>;
 }
 
 export class EvaluationResponseDto {
@@ -72,4 +103,11 @@ export class EvaluationResponseDto {
   @IsObject()
   @Type(() => GenericResponseDto)
   readonly evaluationCycle: GenericResponseDto;
+
+  @ApiProperty({
+    description: 'Evaluation Item Competences Array',
+    nullable: false,
+    required: true,
+  })
+  readonly competence: Array<EvaluationCompetences>;
 }

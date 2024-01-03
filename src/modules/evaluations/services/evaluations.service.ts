@@ -4,9 +4,9 @@ import { Evaluation, EvaluationItemCompetences, Prisma } from '@prisma/client';
 import { EvaluationsRepository } from '../repository/evaluations.repository';
 import { ItemCompetencesRepository } from '@modules/item-competences/repository/item-competences.repository';
 import { EvaluationItemCompetencesRepository } from '@modules/evaluation-item-competences/repository/evaluation-item-competences.repository';
-import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
 import { UsersRepository } from '@modules/users/repository/users.repository';
 import { CompetencesRepository } from '@modules/competences/repository/competences.repository';
+import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
 
 @Injectable()
 export class EvaluationsService {
@@ -50,13 +50,15 @@ export class EvaluationsService {
   async findAll(
     where: Prisma.EvaluationWhereInput,
   ): Promise<Array<EvaluationResponseDto>> {
-    return this.evaluationRepository.findAll(where);
+    const result = await this.evaluationRepository.findAll(where);
+    return result.map(this.formatEvaluation);
   }
 
   async findOne(
     where: Prisma.EvaluationWhereUniqueInput,
-  ): Promise<EvaluationResponseDto | null> {
-    return this.evaluationRepository.findOne(where);
+  ): Promise<EvaluationResponseDto> {
+    const result = await this.evaluationRepository.findOne(where);
+    return this.formatEvaluation(result);
   }
 
   async findItemCompetencesByEvaluationId(
@@ -79,5 +81,34 @@ export class EvaluationsService {
     await this.evaluationItemCompetencesRepository.delete({
       evaluationId: where.id,
     });
+  }
+
+  formatEvaluation(element) {
+    if (!element) return null;
+    let result = [];
+    result = [];
+    for (let j = 0; j < element.evaluationItemCompetences.length; j++) {
+      const itemCompetenceModel = element.evaluationItemCompetences[j];
+      const competenceModel = itemCompetenceModel.itemCompetence.competence;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { competence, ...rest } = itemCompetenceModel;
+      const { itemCompetence } = rest;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { competence: excludeCompetenceModel, ...restItemCompetence } =
+        itemCompetence;
+      competenceModel.itemCompetences = [restItemCompetence];
+
+      const indexResult = result.findIndex(
+        (item) => item.id === competenceModel.id,
+      );
+      if (indexResult !== -1) {
+        result[indexResult].itemCompetences.push(restItemCompetence);
+      } else {
+        result.push(competenceModel);
+      }
+    }
+    delete element.evaluationItemCompetences;
+    element.competence = result;
+    return element;
   }
 }
