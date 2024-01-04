@@ -11,11 +11,18 @@ async function main() {
   await prisma.itemCompetences.deleteMany();
   await prisma.competences.deleteMany();
   await prisma.user.deleteMany();
-  await prisma.userPerfil.deleteMany();
+
   await prisma.roles.deleteMany();
   await prisma.department.deleteMany();
   await prisma.scoreRange.deleteMany();
   await prisma.evaluationCycle.deleteMany();
+
+  await prisma.perfilPermissions.deleteMany();
+  await prisma.permissionFeature.deleteMany();
+  await prisma.permissions.deleteMany();
+  await prisma.feature.deleteMany();
+
+  await prisma.userPerfil.deleteMany();
   await prisma.organization.deleteMany();
 
   await prisma.iDPStatus.createMany({
@@ -489,6 +496,11 @@ async function main() {
 
   const evaluations = await prisma.evaluation.findMany();
   const itemCompetences = await prisma.itemCompetences.findMany();
+  const scoreGood = await prisma.scoreRange.findFirst({
+    where: {
+      name: 'Good',
+    },
+  });
   for (const evaluation of evaluations) {
     for (const itemCompetence of itemCompetences) {
       let weight = 0;
@@ -504,8 +516,159 @@ async function main() {
         data: {
           evaluationId: evaluation.id,
           itemCompetenceId: itemCompetence.id,
-          scoreRangeId: 2,
+          scoreRangeId: scoreGood.id,
           partialScore: (3 * weight) / 100,
+        },
+      });
+    }
+  }
+
+  await prisma.feature.createMany({
+    data: [
+      {
+        name: 'Competences',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Departments',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Evaluations',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Evaluation Types',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Evaluation Cycles',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Features',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'idps',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'organization',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Perfil Permissions',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Permission Features',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Permissions',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Roles',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Score Ranges',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'User Perfils',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Users',
+        organizationId: organization.id,
+        isActive: true,
+      },
+    ],
+  });
+  const features = await prisma.feature.findMany({
+    where: {
+      organizationId: organization.id,
+    },
+  });
+  for (const feature of features) {
+    await prisma.permissions.createMany({
+      data: [
+        {
+          name: `${feature.name.toLowerCase().replace(' ', '-')}:create`,
+        },
+        {
+          name: `${feature.name.toLowerCase().replace(' ', '-')}:list`,
+        },
+        {
+          name: `${feature.name.toLowerCase().replace(' ', '-')}:update`,
+        },
+        {
+          name: `${feature.name.toLowerCase().replace(' ', '-')}:delete`,
+        },
+      ],
+    });
+  }
+
+  for (const feature of features) {
+    const permissionCreate = await prisma.permissions.findFirst({
+      where: {
+        name: `${feature.name.toLowerCase().replace(' ', '-')}:create`,
+      },
+    });
+    const permissionList = await prisma.permissions.findFirst({
+      where: {
+        name: `${feature.name.toLowerCase().replace(' ', '-')}:list`,
+      },
+    });
+    const permissionUpdate = await prisma.permissions.findFirst({
+      where: {
+        name: `${feature.name.toLowerCase().replace(' ', '-')}:update`,
+      },
+    });
+    const permissionDelete = await prisma.permissions.findFirst({
+      where: {
+        name: `${feature.name.toLowerCase().replace(' ', '-')}:delete`,
+      },
+    });
+    await prisma.permissionFeature.createMany({
+      data: [
+        { featureId: feature.id, permissionId: permissionCreate.id },
+        { featureId: feature.id, permissionId: permissionList.id },
+        { featureId: feature.id, permissionId: permissionUpdate.id },
+        { featureId: feature.id, permissionId: permissionDelete.id },
+      ],
+    });
+  }
+
+  const userPerfils = await prisma.userPerfil.findMany({
+    where: {
+      organizationId: organization.id,
+    },
+  });
+  const permissions = await prisma.permissionFeature.findMany();
+  for (const userPerfil of userPerfils) {
+    for (const permission of permissions) {
+      await prisma.perfilPermissions.create({
+        data: {
+          perfilId: userPerfil.id,
+          permissionFeatureId: permission.id,
         },
       });
     }

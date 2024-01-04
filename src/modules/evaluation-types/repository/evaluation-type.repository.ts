@@ -4,6 +4,10 @@ import { User } from '../../users/entities/user.entity';
 import { EvaluationTypeDto } from '../dto/evaluation-type.dto';
 import { EvaluationType, Prisma } from '@prisma/client';
 import { EvaluationTypeResponseDto } from '../dto/evaluation-typeResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class EvaluationTypesRepository {
@@ -17,8 +21,21 @@ export class EvaluationTypesRepository {
     });
   }
 
-  async findAll(user: User): Promise<Array<EvaluationTypeResponseDto>> {
-    return this.prisma.evaluationType.findMany({
+  async findAll(
+    user: User,
+    queryParams?: QueryParams,
+  ): Promise<PaginatedServiceResponse<EvaluationTypeResponseDto>> {
+    const { orderBy, pagination } = queryParams;
+
+    const countTotal = await this.prisma.evaluationCycle.count({
+      where: {
+        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+      },
+    });
+    const data = await this.prisma.evaluationType.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
+      orderBy,
       select: {
         id: true,
         name: true,
@@ -28,6 +45,11 @@ export class EvaluationTypesRepository {
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
     });
+
+    return {
+      data: data || [],
+      total: countTotal,
+    };
   }
 
   async findOne(

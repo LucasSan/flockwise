@@ -4,7 +4,10 @@ import { User } from '../../users/entities/user.entity';
 import { DepartmentDto } from '../dto/department.dto';
 import { Department, Prisma } from '@prisma/client';
 import { DepartmentResponseDto } from '../dto/departmentResponse.dto';
-import { QueryParams } from '@common/interfaces/reusable';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class DepartmentsRepository {
@@ -22,7 +25,7 @@ export class DepartmentsRepository {
     where: Prisma.DepartmentWhereInput,
     user: User,
     queryParams?: QueryParams,
-  ): Promise<{ data: Array<DepartmentResponseDto>; total: number }> {
+  ): Promise<PaginatedServiceResponse<DepartmentResponseDto>> {
     const { orderBy, pagination } = queryParams;
 
     const countTotal = await this.prisma.department.count({

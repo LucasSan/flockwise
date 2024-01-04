@@ -4,6 +4,10 @@ import { EvaluationTypeDto } from '../dto/evaluation-type.dto';
 import { EvaluationType, Prisma } from '@prisma/client';
 import { EvaluationTypesRepository } from '../repository/evaluation-type.repository';
 import { EvaluationTypeResponseDto } from '../dto/evaluation-typeResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class EvaluationTypesService {
@@ -14,8 +18,11 @@ export class EvaluationTypesService {
     return this.evaluationTypesRepository.create(data, user);
   }
 
-  async findAll(user: User): Promise<Array<EvaluationTypeResponseDto>> {
-    return this.evaluationTypesRepository.findAll(user);
+  async findAll(
+    user: User,
+    queryParams?: QueryParams,
+  ): Promise<PaginatedServiceResponse<EvaluationTypeResponseDto>> {
+    return this.evaluationTypesRepository.findAll(user, queryParams);
   }
 
   async findOne(
