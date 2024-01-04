@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EvaluationDto } from '../dto/evaluation.dto';
-import { Evaluation, EvaluationItemCompetences, Prisma } from '@prisma/client';
+import { Evaluation, Prisma } from '@prisma/client';
 import { EvaluationsRepository } from '../repository/evaluations.repository';
 import { ItemCompetencesRepository } from '@modules/item-competences/repository/item-competences.repository';
 import { EvaluationItemCompetencesRepository } from '@modules/evaluation-item-competences/repository/evaluation-item-competences.repository';
@@ -63,7 +63,7 @@ export class EvaluationsService {
 
   async findItemCompetencesByEvaluationId(
     where: Prisma.EvaluationWhereUniqueInput,
-  ): Promise<Array<EvaluationItemCompetences>> {
+  ) {
     return this.evaluationItemCompetencesRepository.findAll({
       evaluationId: where.id,
     });

@@ -1,3 +1,4 @@
+import { ScoreRangeDto } from '@modules/score-ranges/dto/score-range.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNumber, IsOptional, IsString } from 'class-validator';
 
@@ -49,4 +50,23 @@ export class ItemCompetenceResponseDto {
   @IsNumber()
   @IsOptional()
   readonly pairsWeight?: number;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Partial Score',
+    nullable: true,
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
+  public partialScore?: number;
+
+  @ApiProperty({
+    type: ScoreRangeDto,
+    description: 'Score Range',
+    nullable: true,
+    required: false,
+  })
+  @IsOptional()
+  public score?: ScoreRangeDto;
 }

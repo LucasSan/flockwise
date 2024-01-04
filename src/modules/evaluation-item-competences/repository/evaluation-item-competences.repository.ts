@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { EvaluationItemCompetenceDto } from '../dto/evaluation-item-competence.dto';
-import { EvaluationItemCompetences, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { IEvaluationItemCompetence } from '../interfaces/evaluation-item-competence.interface';
 
 @Injectable()
@@ -13,18 +13,40 @@ export class EvaluationItemCompetencesRepository {
     });
   }
 
-  async findAll(
-    where: Prisma.EvaluationItemCompetencesWhereInput,
-  ): Promise<Array<EvaluationItemCompetences>> {
+  async findAll(where: Prisma.EvaluationItemCompetencesWhereInput) {
     return this.prisma.evaluationItemCompetences.findMany({
+      select: {
+        id: true,
+        evaluationId: true,
+        itemCompetenceId: true,
+        partialScore: true,
+        scoreRange: {
+          select: {
+            id: true,
+            score: true,
+            name: true,
+          },
+        },
+      },
       where,
     });
   }
 
-  async findOne(
-    where: Prisma.EvaluationItemCompetencesWhereUniqueInput,
-  ): Promise<EvaluationItemCompetences> {
+  async findOne(where: Prisma.EvaluationItemCompetencesWhereUniqueInput) {
     return this.prisma.evaluationItemCompetences.findUnique({
+      select: {
+        id: true,
+        evaluationId: true,
+        itemCompetenceId: true,
+        partialScore: true,
+        scoreRange: {
+          select: {
+            id: true,
+            score: true,
+            name: true,
+          },
+        },
+      },
       where,
     });
   }

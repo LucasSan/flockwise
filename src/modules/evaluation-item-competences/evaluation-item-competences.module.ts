@@ -6,12 +6,21 @@ import { EvaluationItemCompetencesRepository } from './repository/evaluation-ite
 import { EvaluationsRepository } from '@modules/evaluations/repository/evaluations.repository';
 import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
 import { ScoreService } from '@modules/score/score.service';
+import { ItemCompetencesRepository } from '@modules/item-competences/repository/item-competences.repository';
+import { UsersRepository } from '@modules/users/repository/users.repository';
+import { CompetencesRepository } from '@modules/competences/repository/competences.repository';
+import { EvaluationsService } from '@modules/evaluations/services/evaluations.service';
 
 @Module({
   controllers: [EvaluationItemCompetencesController],
   providers: [
     EvaluationItemCompetencesService,
     EvaluationItemCompetencesRepository,
+    EvaluationsService,
+    ItemCompetencesRepository,
+    EvaluationItemCompetencesRepository,
+    UsersRepository,
+    CompetencesRepository,
     EvaluationsRepository,
     EvaluationTypesRepository,
     ScoreService,

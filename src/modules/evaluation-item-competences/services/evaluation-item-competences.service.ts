@@ -1,22 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { EvaluationItemCompetenceDto } from '../dto/evaluation-item-competence.dto';
-import {
-  EvaluationItemCompetences,
-  EvaluationTypeEnum,
-  Prisma,
-} from '@prisma/client';
+import { EvaluationTypeEnum, Prisma } from '@prisma/client';
 import { EvaluationItemCompetencesRepository } from '../repository/evaluation-item-competences.repository';
-import { EvaluationsRepository } from '@modules/evaluations/repository/evaluations.repository';
 import { ScoreService } from '@modules/score/score.service';
 import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
 import { User } from '@modules/users/entities/user.entity';
 import { IEvaluationItemCompetence } from '../interfaces/evaluation-item-competence.interface';
+import { EvaluationsService } from '@modules/evaluations/services/evaluations.service';
+import { EvaluationResponseDto } from '@modules/evaluations/dto/evaluationResponse.dto';
 
 @Injectable()
 export class EvaluationItemCompetencesService {
   constructor(
     private readonly evaluationItemCompetencesRepository: EvaluationItemCompetencesRepository,
-    private readonly evaluationRepository: EvaluationsRepository,
+    private readonly evaluationService: EvaluationsService,
     private readonly evaluationTypesRepository: EvaluationTypesRepository,
     private readonly scoreService: ScoreService,
   ) {}
@@ -24,15 +21,20 @@ export class EvaluationItemCompetencesService {
     return this.evaluationItemCompetencesRepository.createMany(data);
   }
 
-  async findAll(
-    where: Prisma.EvaluationItemCompetencesWhereInput,
-  ): Promise<Array<EvaluationItemCompetences>> {
-    return this.evaluationItemCompetencesRepository.findAll(where);
+  async findAll(where: Prisma.EvaluationItemCompetencesWhereInput) {
+    const evaluations: Array<EvaluationResponseDto> =
+      await this.evaluationService.findAll({});
+    where.evaluationId = { in: evaluations.map((evaluation) => evaluation.id) };
+    const items = await this.evaluationItemCompetencesRepository.findAll(where);
+    return evaluations.map((evaluation) => {
+      const itemsCompetence = items.filter(
+        (item) => item.evaluationId === evaluation.id,
+      );
+      return this.formatEvaluationItemCompetence(evaluation, itemsCompetence);
+    });
   }
 
-  async findOne(
-    where: Prisma.EvaluationItemCompetencesWhereUniqueInput,
-  ): Promise<EvaluationItemCompetences> {
+  async findOne(where: Prisma.EvaluationItemCompetencesWhereUniqueInput) {
     return this.evaluationItemCompetencesRepository.findOne(where);
   }
 
@@ -44,7 +46,7 @@ export class EvaluationItemCompetencesService {
     let evaluationItemCompetence;
     const evaluationItemCompetenceDetail =
       await this.evaluationItemCompetencesRepository.findOne(where);
-    const evaluationDetail = await this.evaluationRepository.findOne({
+    const evaluationDetail = await this.evaluationService.findOne({
       id: evaluationItemCompetenceDetail.evaluationId,
     });
     const {
@@ -68,7 +70,7 @@ export class EvaluationItemCompetencesService {
         avgPairScore,
         evaluationTypeDetail.name,
       );
-      const pairEvaluations = await this.evaluationRepository.findAll({
+      const pairEvaluations = await this.evaluationService.findAll({
         evaluationCycleId: evaluationCycle.id,
         userId: userEvaluated.id,
         evaluationTypeId: evaluationTypeDetail.id,
@@ -133,5 +135,24 @@ export class EvaluationItemCompetencesService {
       evaluationTypeId,
       itemCompetenceId,
     );
+  }
+
+  formatEvaluationItemCompetence(evaluation: EvaluationResponseDto, item) {
+    for (let i = 0; i < evaluation.competence.length; i++) {
+      for (
+        let j = 0;
+        j < evaluation.competence[i].itemCompetences.length;
+        j++
+      ) {
+        const itemCompetence = evaluation.competence[i].itemCompetences[j];
+        const itemCompetenceDetail = item.find(
+          (item) => item.itemCompetenceId === itemCompetence.id,
+        );
+        if (!itemCompetenceDetail) continue;
+        itemCompetence.partialScore = itemCompetenceDetail.partialScore;
+        itemCompetence.score = itemCompetenceDetail.scoreRange;
+      }
+    }
+    return evaluation;
   }
 }
