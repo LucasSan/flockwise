@@ -1,11 +1,14 @@
 export function mockFindAll() {
-  return [
-    {
-      id: 8,
-      name: 'Department',
-      level: '1.0.0.0',
-    },
-  ];
+  return {
+    data: [
+      {
+        id: 8,
+        name: 'Department',
+        level: '1.0.0.0',
+      },
+    ],
+    total: 1,
+  };
 }
 
 export function mockFindOne() {

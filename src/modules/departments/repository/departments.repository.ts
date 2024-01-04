@@ -4,6 +4,7 @@ import { User } from '../../users/entities/user.entity';
 import { DepartmentDto } from '../dto/department.dto';
 import { Department, Prisma } from '@prisma/client';
 import { DepartmentResponseDto } from '../dto/departmentResponse.dto';
+import { QueryParams } from '@common/interfaces/reusable';
 
 @Injectable()
 export class DepartmentsRepository {
@@ -20,18 +21,32 @@ export class DepartmentsRepository {
   async findAll(
     where: Prisma.DepartmentWhereInput,
     user: User,
-  ): Promise<Array<DepartmentResponseDto>> {
-    return this.prisma.department.findMany({
+    queryParams?: QueryParams,
+  ): Promise<{ data: Array<DepartmentResponseDto>; total: number }> {
+    const { orderBy, pagination } = queryParams;
+
+    const countTotal = await this.prisma.department.count({
+      where,
+    });
+    const data = await this.prisma.department.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
       select: {
         id: true,
         name: true,
         level: true,
       },
+      orderBy,
       where: {
         ...where,
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },
     });
+
+    return {
+      data: data || [],
+      total: countTotal,
+    };
   }
 
   async findOne(

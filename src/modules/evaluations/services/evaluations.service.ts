@@ -28,7 +28,7 @@ export class EvaluationsService {
     });
 
     const model = [];
-    for (const competence of competencesByRoleId) {
+    for (const competence of competencesByRoleId.data) {
       // Get all item competences by competence id.
       const itemCompetenceByCompetenceId =
         await this.itemCompetencesRepository.findAll({

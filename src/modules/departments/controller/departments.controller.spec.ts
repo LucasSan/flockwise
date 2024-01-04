@@ -10,6 +10,7 @@ import { DepartmentsService } from '../services/departments.service';
 import { DepartmentDto } from '../dto/department.dto';
 import { mockCurrentUser } from '@modules/users/mocks/users.service.mock';
 import { User } from '@modules/users/entities/user.entity';
+import { Pagination } from '@common/helpers/pagination';
 
 describe('DepartmentsController', () => {
   let controller: DepartmentsController;
@@ -61,7 +62,10 @@ describe('DepartmentsController', () => {
     const deparments = mockFindAll();
     jest.spyOn(service, 'findAll').mockResolvedValue(deparments);
 
-    expect(await controller.findAll(currentUser)).toEqual(deparments);
+    const pagination = new Pagination(0, 10);
+    expect(await controller.findAll(pagination, currentUser)).toEqual(
+      deparments,
+    );
     expect(service.findAll).toHaveBeenCalled();
   });
 

@@ -9,6 +9,7 @@ import {
   HttpCode,
   ParseIntPipe,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { CompetencesService } from '../services/competences.service';
@@ -19,6 +20,11 @@ import {
   ApiNotFoundResponse,
   ApiResponse,
 } from '@nestjs/swagger';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { Pagination, PaginationResponse } from '@common/helpers/pagination';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import { QueryParams } from '@common/interfaces/reusable';
+import { Prisma } from '@prisma/client';
 
 @Controller('competences')
 export class CompetencesController {
@@ -43,8 +49,15 @@ export class CompetencesController {
     type: [CompetenceResponseDto],
   })
   @Permission('competences:list')
-  async findAll(): Promise<Array<CompetenceResponseDto>> {
-    return this.competencesService.findAll({});
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginationResponse<CompetenceResponseDto>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.CompetencesOrderByWithRelationInput,
+    };
+    return this.competencesService.findAll({}, queryParams);
   }
 
   @Get(':id')

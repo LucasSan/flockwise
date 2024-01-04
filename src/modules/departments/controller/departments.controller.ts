@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
 import { Permission } from '../../../auth/decorators/permission.decorator';
@@ -21,6 +22,11 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { DepartmentResponseDto } from '../dto/departmentResponse.dto';
+import { Pagination, PaginationResponse } from '@common/helpers/pagination';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { QueryParams } from '@common/interfaces/reusable';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import { Prisma } from '@prisma/client';
 
 @Controller('departments')
 export class DepartmentsController {
@@ -46,9 +52,15 @@ export class DepartmentsController {
   })
   @Permission('departments:list')
   async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,
-  ): Promise<Array<DepartmentResponseDto>> {
-    return this.departmentsService.findAll({}, user);
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginationResponse<DepartmentResponseDto>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.DepartmentOrderByWithRelationInput,
+    };
+    return this.departmentsService.findAll({}, user, queryParams);
   }
 
   @Get(':id')

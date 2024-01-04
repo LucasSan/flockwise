@@ -5,10 +5,15 @@ import {
   Delete,
   ParseIntPipe,
   HttpCode,
+  Patch,
+  Body,
 } from '@nestjs/common';
 import { EvaluationItemCompetencesService } from '../services/evaluation-item-competences.service';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { ApiNoContentResponse } from '@nestjs/swagger';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { EvaluationItemCompetenceDto } from '../dto/evaluation-item-competence.dto';
+import { User } from '@modules/users/entities/user.entity';
 
 @Controller('evaluation-item-competences')
 export class EvaluationItemCompetencesController {
@@ -28,16 +33,16 @@ export class EvaluationItemCompetencesController {
     return this.evaluationItemCompetencesService.findOne({ id });
   }
 
-  // @Patch(':id')
-  // @Permission('competence:update')
-  // async update(
-  //   @Param('id', ParseIntPipe) id: number,
-  //   @Body()
-  //   body: EvaluationItemCompetenceDto,
-  //   @CurrentUser() user: User,
-  // ) {
-  //   return this.evaluationItemCompetencesService.update({ id }, body, user);
-  // }
+  @Patch(':id')
+  @Permission('competence:update')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body()
+    body: EvaluationItemCompetenceDto,
+    @CurrentUser() user: User,
+  ) {
+    return this.evaluationItemCompetencesService.update({ id }, body, user);
+  }
 
   @Delete(':id')
   @HttpCode(204)

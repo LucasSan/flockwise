@@ -4,6 +4,8 @@ import { DepartmentDto } from '../dto/department.dto';
 import { Department, Prisma } from '@prisma/client';
 import { DepartmentsRepository } from '../repository/departments.repository';
 import { DepartmentResponseDto } from '../dto/departmentResponse.dto';
+import { QueryParams } from '@common/interfaces/reusable';
+import { PaginationResponse } from '@common/helpers/pagination';
 
 @Injectable()
 export class DepartmentsService {
@@ -15,8 +17,9 @@ export class DepartmentsService {
   async findAll(
     where: Prisma.DepartmentWhereInput,
     user: User,
-  ): Promise<Array<DepartmentResponseDto>> {
-    return this.departmentRepository.findAll(where, user);
+    queryParams?: QueryParams,
+  ): Promise<PaginationResponse<DepartmentResponseDto>> {
+    return this.departmentRepository.findAll(where, user, queryParams);
   }
 
   async findOne(

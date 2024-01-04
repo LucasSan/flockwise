@@ -3,6 +3,8 @@ import { CompetenceDto } from '../dto/competence.dto';
 import { Competences, Prisma } from '@prisma/client';
 import { CompetencesRepository } from '../repository/competences.repository';
 import { CompetenceResponseDto } from '../dto/competenceReponse.dto';
+import { QueryParams } from '@common/interfaces/reusable';
+import { PaginationResponse } from '@common/helpers/pagination';
 
 @Injectable()
 export class CompetencesService {
@@ -14,8 +16,9 @@ export class CompetencesService {
 
   async findAll(
     where: Prisma.CompetencesWhereInput,
-  ): Promise<Array<CompetenceResponseDto>> {
-    return this.competencesRepository.findAll(where);
+    queryParams?: QueryParams,
+  ): Promise<PaginationResponse<CompetenceResponseDto>> {
+    return this.competencesRepository.findAll(where, queryParams);
   }
 
   async findOne(
