@@ -3,6 +3,7 @@ import { CreatePerfilPermissionDto } from '../dto/create-perfil-permission.dto';
 import { UpdatePerfilPermissionDto } from '../dto/update-perfil-permission.dto';
 import { Prisma } from '@prisma/client';
 import { PerfilPermissionsRepository } from '../repository/perfil-permissions.repository';
+import { QueryParams } from '@common/interfaces/reusable';
 
 @Injectable()
 export class PerfilPermissionsService {
@@ -14,8 +15,16 @@ export class PerfilPermissionsService {
     return this.findOne({ id: result.id });
   }
 
-  async findAll(where: Prisma.PerfilPermissionsWhereInput) {
-    const permissions = await this.perfilPermissions.findAll(where);
+  async findAll(
+    where: Prisma.PerfilPermissionsWhereInput,
+    queryParams?: QueryParams,
+  ) {
+    const { pagination } = queryParams;
+    const permissions = await this.perfilPermissions.findAll(
+      where,
+      queryParams,
+    );
+    pagination.setTotal(permissions.length);
     return permissions.map((permission) =>
       this.transfomerPermissions(permission),
     );

@@ -2,6 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { PermissionFeatureDto } from '../dto/permission-feature.dto';
 import { PermissionFeature, Prisma } from '@prisma/client';
 import { PermissionFeaturesRepository } from '../repository/permission-features.repository';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class PermissionFeaturesService {
@@ -14,8 +18,9 @@ export class PermissionFeaturesService {
 
   async findAll(
     where: Prisma.PermissionFeatureWhereInput,
-  ): Promise<Array<PermissionFeature>> {
-    return this.permissionFeaturesRepository.findAll(where);
+    queryParams: QueryParams,
+  ): Promise<PaginatedServiceResponse<PermissionFeature>> {
+    return this.permissionFeaturesRepository.findAll(where, queryParams);
   }
 
   async findOne(

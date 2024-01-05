@@ -3,6 +3,7 @@ import { PrismaService } from '@database/prisma.service';
 import { CreatePerfilPermissionDto } from '../dto/create-perfil-permission.dto';
 import { UpdatePerfilPermissionDto } from '../dto/update-perfil-permission.dto';
 import { PerfilPermissions, Prisma } from '@prisma/client';
+import { QueryParams } from '@common/interfaces/reusable';
 
 @Injectable()
 export class PerfilPermissionsRepository {
@@ -13,8 +14,16 @@ export class PerfilPermissionsRepository {
     });
   }
 
-  async findAll(where: Prisma.PerfilPermissionsWhereInput) {
+  async findAll(
+    where: Prisma.PerfilPermissionsWhereInput,
+    queryParams?: QueryParams,
+  ) {
+    const { orderBy, pagination } = queryParams;
+
     return this.prisma.feature.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
+      orderBy,
       select: {
         permissionFeature: {
           select: {

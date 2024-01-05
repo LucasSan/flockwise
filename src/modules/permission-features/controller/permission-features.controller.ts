@@ -8,11 +8,20 @@ import {
   Delete,
   ParseIntPipe,
   HttpCode,
+  Query,
 } from '@nestjs/common';
 import { PermissionFeaturesService } from '../services/permission-features.service';
 import { PermissionFeatureDto } from '../dto/permission-feature.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { ApiNoContentResponse } from '@nestjs/swagger';
+import { Pagination } from '@common/helpers/pagination';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
+import { PermissionFeature, Prisma } from '@prisma/client';
 
 @Controller('permission-features')
 export class PermissionFeaturesController {
@@ -28,8 +37,15 @@ export class PermissionFeaturesController {
 
   @Get()
   @Permission('permission-features:list')
-  async findAll() {
-    return this.permissionFeaturesService.findAll({});
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginatedServiceResponse<PermissionFeature>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.PermissionFeatureOrderByWithRelationInput,
+    };
+    return this.permissionFeaturesService.findAll({}, queryParams);
   }
 
   @Get(':id')
