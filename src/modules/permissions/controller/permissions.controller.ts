@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { PermissionsService } from '../services/permissions.service';
 import { PermissionDto } from '../dto/permission.dto';
@@ -19,6 +20,14 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { PermissionResponseDto } from '../dto/permissionResponse.dto';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import { Pagination } from '@common/helpers/pagination';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
+import { Prisma } from '@prisma/client';
 
 @Controller('permissions')
 export class PermissionsController {
@@ -43,8 +52,15 @@ export class PermissionsController {
     type: [PermissionResponseDto],
   })
   @Permission('permissions:list')
-  async findAll(): Promise<Array<PermissionResponseDto>> {
-    return this.permissionsService.findAll({});
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginatedServiceResponse<PermissionResponseDto>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.PermissionsOrderByWithRelationInput,
+    };
+    return this.permissionsService.findAll({}, queryParams);
   }
 
   @Get(':id')

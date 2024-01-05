@@ -4,6 +4,10 @@ import { User } from '../../users/entities/user.entity';
 import { RoleDto } from '../dto/role.dto';
 import { Competences, Prisma, Roles } from '@prisma/client';
 import { RoleResponseDto } from '../dto/roleResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class RolesRepository {
@@ -14,8 +18,21 @@ export class RolesRepository {
     });
   }
 
-  async findAll(user: User): Promise<Array<RoleResponseDto>> {
-    return this.prisma.roles.findMany({
+  async findAll(
+    user: User,
+    queryParams?: QueryParams,
+  ): Promise<PaginatedServiceResponse<RoleResponseDto>> {
+    const { orderBy, pagination } = queryParams;
+
+    const countTotal = await this.prisma.roles.count({
+      where: {
+        id: user.roleId,
+      },
+    });
+    const data = await this.prisma.roles.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
+      orderBy,
       select: {
         id: true,
         name: true,
@@ -24,6 +41,11 @@ export class RolesRepository {
         id: user.roleId,
       },
     });
+
+    return {
+      data: data || [],
+      total: countTotal,
+    };
   }
 
   async findOne(

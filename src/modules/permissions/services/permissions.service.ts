@@ -3,6 +3,10 @@ import { PermissionDto } from '../dto/permission.dto';
 import { Permissions, Prisma } from '@prisma/client';
 import { PermissionsRepository } from '../repository/permissions.repository';
 import { PermissionResponseDto } from '../dto/permissionResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class PermissionsService {
@@ -13,9 +17,17 @@ export class PermissionsService {
 
   async findAll(
     where: Prisma.PermissionsWhereInput,
-  ): Promise<Array<PermissionResponseDto>> {
-    const permissions = await this.permissionsRepository.findAll(where);
-    return permissions.map(this.transformPermissions);
+    queryParams?: QueryParams,
+  ): Promise<PaginatedServiceResponse<PermissionResponseDto>> {
+    const permissions = await this.permissionsRepository.findAll(
+      where,
+      queryParams,
+    );
+    const data = permissions.data.map(this.transformPermissions);
+    return {
+      data,
+      total: permissions.total,
+    };
   }
 
   private transformPermissions(permission): PermissionResponseDto {

@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { RolesService } from '../services/roles.service';
 import { RoleDto } from '../dto/role.dto';
@@ -21,6 +22,14 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { RoleResponseDto } from '../dto/roleResponse.dto';
+import { Pagination } from '@common/helpers/pagination';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import { Prisma } from '@prisma/client';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Controller('roles')
 export class RolesController {
@@ -45,8 +54,16 @@ export class RolesController {
     type: [RoleResponseDto],
   })
   @Permission('roles:list')
-  async findAll(@CurrentUser() user: User): Promise<Array<RoleResponseDto>> {
-    return this.rolesService.findAll(user);
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @CurrentUser() user: User,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginatedServiceResponse<RoleResponseDto>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.RolesOrderByWithRelationInput,
+    };
+    return this.rolesService.findAll(user, queryParams);
   }
 
   @Get(':id')
