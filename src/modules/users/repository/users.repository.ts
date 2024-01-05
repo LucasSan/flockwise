@@ -5,6 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@database/prisma.service';
 import { User } from '../entities/user.entity';
+import { QueryParams } from '@common/interfaces/reusable';
 
 @Injectable()
 export class UsersRepository {
@@ -22,8 +23,14 @@ export class UsersRepository {
     return result;
   }
 
-  async findAll() {
-    return this.prisma.user.findMany({
+  async findAll(queryParams?: QueryParams) {
+    const { orderBy, pagination } = queryParams;
+
+    const countTotal = await this.prisma.user.count();
+    const data = await this.prisma.user.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
+      orderBy,
       include: {
         roles: true,
         userLeaders: {
@@ -38,6 +45,11 @@ export class UsersRepository {
         },
       },
     });
+
+    return {
+      data: data || [],
+      total: countTotal,
+    };
   }
 
   async findOne(where: Prisma.UserWhereUniqueInput) {

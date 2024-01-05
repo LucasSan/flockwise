@@ -4,6 +4,10 @@ import { Prisma, ScoreRange } from '@prisma/client';
 import { ScoreRangesRepository } from '../repository/score-ranges.repository';
 import { User } from '@modules/users/entities/user.entity';
 import { ScoreRangeResponseDto } from '../dto/score-rangeResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class ScoreRangesService {
@@ -14,8 +18,9 @@ export class ScoreRangesService {
 
   async findAll(
     where: Prisma.ScoreRangeWhereInput,
-  ): Promise<Array<ScoreRangeResponseDto>> {
-    return this.scoreRangesRepository.findAll(where);
+    queryParams?: QueryParams,
+  ): Promise<PaginatedServiceResponse<ScoreRangeResponseDto>> {
+    return this.scoreRangesRepository.findAll(where, queryParams);
   }
 
   async findOne(

@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client';
 import { UsersRepository } from '../repository/users.repository';
 import { User } from '../entities/user.entity';
 import { UserResponseDto } from '../dto/userResponse.dto';
+import { QueryParams } from '@common/interfaces/reusable';
 
 @Injectable()
 export class UsersService {
@@ -13,9 +14,13 @@ export class UsersService {
     return this.usersRepository.create(data, user);
   }
 
-  async findAll(): Promise<Array<UserResponseDto>> {
-    const result = await this.usersRepository.findAll();
-    return result.map((user) => this.formatUser(user));
+  async findAll(queryParams?: QueryParams) {
+    const result = await this.usersRepository.findAll(queryParams);
+    const data = result.data.map((user) => this.formatUser(user));
+    return {
+      data,
+      total: result.total,
+    };
   }
 
   async findOne(
@@ -48,7 +53,7 @@ export class UsersService {
       profileHeader: {
         fullName: user.name,
         joiningDate: user.startCompanyAt,
-        designation: user.Roles.name,
+        designation: user.roles.name,
         profileImg: user.image,
         designationIcon: 'mdi:invert-colors',
         coverImg: '/images/pages/profile-banner.png',
@@ -66,7 +71,7 @@ export class UsersService {
         },
         {
           property: 'Role',
-          value: user.Roles.name,
+          value: user.roles.name,
           icon: 'mdi:star-outline',
         },
       ],

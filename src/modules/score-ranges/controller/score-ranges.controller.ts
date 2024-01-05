@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { ScoreRangesService } from '../services/score-ranges.service';
 import { ScoreRangeDto } from '../dto/score-range.dto';
@@ -21,6 +22,14 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { ScoreRangeResponseDto } from '../dto/score-rangeResponse.dto';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { Pagination } from '@common/helpers/pagination';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
+import { Prisma } from '@prisma/client';
 
 @Controller('score-ranges')
 export class ScoreRangesController {
@@ -48,8 +57,15 @@ export class ScoreRangesController {
     type: [ScoreRangeResponseDto],
   })
   @Permission('score-ranges:list')
-  async findAll(): Promise<Array<ScoreRangeResponseDto>> {
-    return this.scoreRangesService.findAll({});
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginatedServiceResponse<ScoreRangeResponseDto>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.ScoreRangeOrderByWithRelationInput,
+    };
+    return this.scoreRangesService.findAll({}, queryParams);
   }
 
   @Get(':id')

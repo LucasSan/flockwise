@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { UsersService } from '../services/users.service';
 import { CreateUserDto } from '../dto/create-user.dto';
@@ -22,6 +23,11 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { UserResponseDto } from '../dto/userResponse.dto';
+import { QueryParams } from '@common/interfaces/reusable';
+import { Pagination } from '@common/helpers/pagination';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import { Prisma } from '@prisma/client';
 
 @Controller('users')
 export class UsersController {
@@ -49,8 +55,15 @@ export class UsersController {
     type: [UserResponseDto],
   })
   @Permission('users:list')
-  async findAll(): Promise<Array<UserResponseDto>> {
-    return this.usersService.findAll();
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ) {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.UserOrderByWithRelationInput,
+    };
+    return this.usersService.findAll(queryParams);
   }
 
   @Get(':id')
