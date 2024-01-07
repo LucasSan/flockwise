@@ -74,7 +74,7 @@ Nest is [MIT licensed](LICENSE).
 
 ## TODO
 
-- pagination
+- fix tests
 - create table to store mail templates for each type of email
 - queue to send emails
 - send emails
