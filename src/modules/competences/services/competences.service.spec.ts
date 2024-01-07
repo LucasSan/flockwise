@@ -4,9 +4,9 @@ import { CompetencesRepository } from '../repository/competences.repository';
 import { CompetenceDto } from '../dto/competence.dto';
 import { Prisma } from '@prisma/client';
 import {
-  mockCreate,
-  mockFindAll,
-  mockFindOne,
+  mockCreateServiceCompetence,
+  mockFindAllServiceCompetences,
+  mockFindOneServiceCompetence,
 } from '../mocks/competences.service.mock';
 
 describe('CompetencesService', () => {
@@ -43,7 +43,7 @@ describe('CompetencesService', () => {
       name: 'Team Work',
       roleId: 1,
     };
-    const competence = mockCreate();
+    const competence = mockCreateServiceCompetence();
     jest.spyOn(repo, 'create').mockResolvedValue(competence);
 
     expect(await service.create(competenceDto)).toEqual(competence);
@@ -51,15 +51,15 @@ describe('CompetencesService', () => {
   });
 
   it('should find all competences', async () => {
-    const competences = mockFindAll();
+    const competences = mockFindAllServiceCompetences();
     jest.spyOn(repo, 'findAll').mockResolvedValue(competences);
 
     expect(await service.findAll({})).toEqual(competences);
-    expect(repo.findAll).toHaveBeenCalledWith({});
+    expect(repo.findAll).toHaveBeenCalledWith({}, undefined);
   });
 
   it('should find one competence', async () => {
-    const competence = mockFindOne();
+    const competence = mockFindOneServiceCompetence();
     const where: Prisma.CompetencesWhereUniqueInput = { id: 1 };
     jest.spyOn(repo, 'findOne').mockResolvedValue(competence);
 
@@ -72,7 +72,7 @@ describe('CompetencesService', () => {
       name: 'Team Work 2',
       roleId: 1,
     };
-    const competence = mockCreate();
+    const competence = mockCreateServiceCompetence();
     const where: Prisma.CompetencesWhereUniqueInput = { id: 1 };
     jest.spyOn(repo, 'update').mockResolvedValue(competence);
 

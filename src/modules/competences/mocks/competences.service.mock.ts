@@ -1,4 +1,4 @@
-export function mockFindAll() {
+export function mockFindAllServiceCompetences() {
   return {
     data: [
       {
@@ -23,7 +23,7 @@ export function mockFindAll() {
   };
 }
 
-export function mockFindOne() {
+export function mockFindOneServiceCompetence() {
   return {
     id: 1,
     name: 'Team Work',
@@ -43,7 +43,7 @@ export function mockFindOne() {
   };
 }
 
-export function mockCreate() {
+export function mockCreateServiceCompetence() {
   return {
     id: 1,
     name: 'Team Work',

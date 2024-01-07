@@ -26,6 +26,7 @@ describe('CompetencesRepository', () => {
               findUnique: jest.fn(),
               update: jest.fn(),
               delete: jest.fn(),
+              count: jest.fn(() => 1),
             },
           },
         },
@@ -59,7 +60,10 @@ describe('CompetencesRepository', () => {
     const where: Prisma.CompetencesWhereInput = { id: 1 };
     jest.spyOn(prisma.competences, 'findMany').mockResolvedValue(competences);
 
-    expect(await repository.findAll(where)).toEqual(competences);
+    expect(await repository.findAll(where)).toEqual({
+      data: competences,
+      total: 1,
+    });
     expect(prisma.competences.findMany).toHaveBeenCalledTimes(1);
   });
 

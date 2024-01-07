@@ -4,9 +4,9 @@ import { CompetencesService } from '../services/competences.service';
 import { CompetenceDto } from '../dto/competence.dto';
 import { NotFoundException } from '@nestjs/common';
 import {
-  mockCreate,
-  mockFindAll,
-  mockFindOne,
+  mockCreateServiceCompetence,
+  mockFindAllServiceCompetences,
+  mockFindOneServiceCompetence,
 } from '../mocks/competences.service.mock';
 import { Pagination } from '@common/helpers/pagination';
 
@@ -44,8 +44,8 @@ describe('CompetencesController', () => {
       name: 'Team Work',
       roleId: 1,
     };
-    const competenceResponseDto = mockCreate();
-    const competenceResponseFindOne = mockFindOne();
+    const competenceResponseDto = mockCreateServiceCompetence();
+    const competenceResponseFindOne = mockFindOneServiceCompetence();
     jest.spyOn(service, 'create').mockResolvedValue(competenceResponseDto);
     jest.spyOn(service, 'findOne').mockResolvedValue(competenceResponseFindOne);
 
@@ -56,7 +56,7 @@ describe('CompetencesController', () => {
   });
 
   it('should find all competences', async () => {
-    const competences = mockFindAll();
+    const competences = mockFindAllServiceCompetences();
     jest.spyOn(service, 'findAll').mockResolvedValue(competences);
 
     const pagination = new Pagination(0, 10);
@@ -66,7 +66,7 @@ describe('CompetencesController', () => {
   });
 
   it('should find one competence', async () => {
-    const competence = mockFindOne();
+    const competence = mockFindOneServiceCompetence();
     const id = 1;
     jest.spyOn(service, 'findOne').mockResolvedValue(competence);
 
@@ -93,8 +93,8 @@ describe('CompetencesController', () => {
       name: 'Team Work 2',
       roleId: 1,
     };
-    const competenceResponseDto = mockCreate();
-    const competenceResponseFindOne = mockFindOne();
+    const competenceResponseDto = mockCreateServiceCompetence();
+    const competenceResponseFindOne = mockFindOneServiceCompetence();
     const id = 1;
     jest.spyOn(service, 'update').mockResolvedValue(competenceResponseDto);
     jest.spyOn(service, 'findOne').mockResolvedValue(competenceResponseFindOne);

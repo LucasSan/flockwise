@@ -1,4 +1,4 @@
-export function mockFindAll() {
+export function mockFindAllServiceDepartments() {
   return {
     data: [
       {
@@ -11,7 +11,7 @@ export function mockFindAll() {
   };
 }
 
-export function mockFindOne() {
+export function mockFindOneServiceDepartments() {
   return {
     id: 8,
     name: 'Department',
@@ -19,7 +19,7 @@ export function mockFindOne() {
   };
 }
 
-export function mockCreate() {
+export function mockCreateServiceDepartments() {
   return {
     id: 1,
     name: 'Department 1',

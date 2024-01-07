@@ -4,9 +4,9 @@ import { DepartmentsRepository } from '../repository/departments.repository';
 import { DepartmentDto } from '../dto/department.dto';
 import { Prisma } from '@prisma/client';
 import {
-  mockCreate,
-  mockFindAll,
-  mockFindOne,
+  mockCreateServiceDepartments,
+  mockFindAllServiceDepartments,
+  mockFindOneServiceDepartments,
 } from '../mocks/departments.service.mock';
 import { mockCurrentUser } from '@modules/users/mocks/users.service.mock';
 import { User } from '@modules/users/entities/user.entity';
@@ -46,7 +46,7 @@ describe('DepartmentsService', () => {
       name: 'Department 1',
       level: '1',
     };
-    const department = mockCreate();
+    const department = mockCreateServiceDepartments();
     jest.spyOn(repo, 'create').mockResolvedValue(department);
 
     expect(await service.create(departmentDto, currentUser)).toEqual(
@@ -56,7 +56,7 @@ describe('DepartmentsService', () => {
   });
 
   it('should find all departments', async () => {
-    const departments = mockFindAll();
+    const departments = mockFindAllServiceDepartments();
     jest.spyOn(repo, 'findAll').mockResolvedValue(departments);
 
     expect(await service.findAll({}, currentUser)).toEqual(departments);
@@ -64,7 +64,7 @@ describe('DepartmentsService', () => {
   });
 
   it('should find one department', async () => {
-    const department = mockFindOne();
+    const department = mockFindOneServiceDepartments();
     const where: Prisma.DepartmentWhereUniqueInput = { id: 1 };
     jest.spyOn(repo, 'findOne').mockResolvedValue(department);
 
@@ -77,7 +77,7 @@ describe('DepartmentsService', () => {
       name: 'Department 1',
       level: '1.0.0.0',
     };
-    const department = mockCreate();
+    const department = mockCreateServiceDepartments();
     const where: Prisma.DepartmentWhereUniqueInput = { id: 1 };
     jest.spyOn(repo, 'update').mockResolvedValue(department);
 

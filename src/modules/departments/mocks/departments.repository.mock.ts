@@ -1,6 +1,6 @@
 import { Department } from '@prisma/client';
 
-export function mockFindAll() {
+export function mockFindAllRepositoryDepartments() {
   return [
     {
       id: 8,
@@ -13,7 +13,7 @@ export function mockFindAll() {
   ];
 }
 
-export function mockFindOne() {
+export function mockFindOneRepositoryDepartments() {
   return {
     id: 8,
     name: 'Department',
@@ -24,7 +24,7 @@ export function mockFindOne() {
   };
 }
 
-export function mockCreate(): Department {
+export function mockCreateRepositoryDepartments(): Department {
   return {
     id: 1,
     name: 'Team Work',
