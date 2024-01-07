@@ -22,7 +22,7 @@ export class RolesRepository {
     user: User,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<RoleResponseDto>> {
-    const { orderBy, pagination } = queryParams;
+    const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.roles.count({
       where: {

@@ -17,7 +17,7 @@ export class PermissionsRepository {
     where: Prisma.PermissionsWhereInput,
     queryParams?: QueryParams,
   ) {
-    const { orderBy, pagination } = queryParams;
+    const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.permissions.count({
       where,

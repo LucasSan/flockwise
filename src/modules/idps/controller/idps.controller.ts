@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { IdpService } from '../services/idps.service';
 import { IdpDto } from '../dto/idp.dto';
@@ -19,6 +20,14 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { IdpResponseDto } from '../dto/idpResponse.dto';
+import { Pagination } from '@common/helpers/pagination';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
+import { Prisma } from '@prisma/client';
 
 @Controller('idps')
 export class IdpsController {
@@ -43,8 +52,15 @@ export class IdpsController {
     type: [IdpResponseDto],
   })
   @Permission('idps:list')
-  async findAll(): Promise<Array<IdpResponseDto>> {
-    return this.idpService.findAll({});
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginatedServiceResponse<IdpResponseDto>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.UserIDPOrderByWithRelationInput,
+    };
+    return this.idpService.findAll({}, queryParams);
   }
 
   @Get(':id')

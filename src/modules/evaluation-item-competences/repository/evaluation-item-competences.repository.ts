@@ -3,6 +3,7 @@ import { PrismaService } from '@database/prisma.service';
 import { EvaluationItemCompetenceDto } from '../dto/evaluation-item-competence.dto';
 import { Prisma } from '@prisma/client';
 import { IEvaluationItemCompetence } from '../interfaces/evaluation-item-competence.interface';
+import { QueryParams } from '@common/interfaces/reusable';
 
 @Injectable()
 export class EvaluationItemCompetencesRepository {
@@ -13,8 +14,20 @@ export class EvaluationItemCompetencesRepository {
     });
   }
 
-  async findAll(where: Prisma.EvaluationItemCompetencesWhereInput) {
-    return this.prisma.evaluationItemCompetences.findMany({
+  async findAll(
+    where: Prisma.EvaluationItemCompetencesWhereInput,
+    queryParams?: QueryParams,
+  ) {
+    const { orderBy, pagination } = queryParams ?? {};
+
+    const countTotal = await this.prisma.evaluationItemCompetences.count({
+      where,
+    });
+    const data = await this.prisma.evaluationItemCompetences.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
+      where,
+      orderBy,
       select: {
         id: true,
         evaluationId: true,
@@ -28,8 +41,12 @@ export class EvaluationItemCompetencesRepository {
           },
         },
       },
-      where,
     });
+
+    return {
+      data: data || [],
+      total: countTotal,
+    };
   }
 
   async findOne(where: Prisma.EvaluationItemCompetencesWhereUniqueInput) {

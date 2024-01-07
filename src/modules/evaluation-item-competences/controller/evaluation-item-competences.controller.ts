@@ -7,6 +7,7 @@ import {
   HttpCode,
   Patch,
   Body,
+  Query,
 } from '@nestjs/common';
 import { EvaluationItemCompetencesService } from '../services/evaluation-item-competences.service';
 import { Permission } from '../../../auth/decorators/permission.decorator';
@@ -14,6 +15,11 @@ import { ApiNoContentResponse } from '@nestjs/swagger';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { EvaluationItemCompetenceDto } from '../dto/evaluation-item-competence.dto';
 import { User } from '@modules/users/entities/user.entity';
+import { Pagination } from '@common/helpers/pagination';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import { Prisma } from '@prisma/client';
+import { QueryParams } from '@common/interfaces/reusable';
 
 @Controller('evaluation-item-competences')
 export class EvaluationItemCompetencesController {
@@ -23,8 +29,15 @@ export class EvaluationItemCompetencesController {
 
   @Get()
   @Permission('competences:list')
-  async findAll() {
-    return this.evaluationItemCompetencesService.findAll({});
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ) {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.EvaluationItemCompetencesOrderByWithRelationInput,
+    };
+    return this.evaluationItemCompetencesService.findAll({}, queryParams);
   }
 
   @Get(':id')

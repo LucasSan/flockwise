@@ -18,7 +18,7 @@ export class PerfilPermissionsRepository {
     where: Prisma.PerfilPermissionsWhereInput,
     queryParams?: QueryParams,
   ) {
-    const { orderBy, pagination } = queryParams;
+    const { orderBy, pagination } = queryParams ?? {};
 
     return this.prisma.feature.findMany({
       take: pagination?.limit ? +pagination.limit : undefined,

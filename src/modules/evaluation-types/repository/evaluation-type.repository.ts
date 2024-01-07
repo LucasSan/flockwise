@@ -25,9 +25,9 @@ export class EvaluationTypesRepository {
     user: User,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<EvaluationTypeResponseDto>> {
-    const { orderBy, pagination } = queryParams;
+    const { orderBy, pagination } = queryParams ?? {};
 
-    const countTotal = await this.prisma.evaluationCycle.count({
+    const countTotal = await this.prisma.evaluationType.count({
       where: {
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
       },

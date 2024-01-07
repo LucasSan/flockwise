@@ -19,7 +19,7 @@ export class CompetencesRepository {
     where: Prisma.CompetencesWhereInput,
     queryParams?: QueryParams,
   ): Promise<PaginationResponse<CompetenceResponseDto>> {
-    const { orderBy, pagination } = queryParams;
+    const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.competences.count({
       where,

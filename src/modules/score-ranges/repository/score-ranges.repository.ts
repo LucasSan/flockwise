@@ -25,7 +25,7 @@ export class ScoreRangesRepository {
     where: Prisma.ScoreRangeWhereInput,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<ScoreRangeResponseDto>> {
-    const { orderBy, pagination } = queryParams;
+    const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.scoreRange.count({
       where,

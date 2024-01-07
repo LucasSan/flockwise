@@ -7,6 +7,10 @@ import { EvaluationItemCompetencesRepository } from '@modules/evaluation-item-co
 import { UsersRepository } from '@modules/users/repository/users.repository';
 import { CompetencesRepository } from '@modules/competences/repository/competences.repository';
 import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class EvaluationsService {
@@ -35,7 +39,7 @@ export class EvaluationsService {
           competenceId: competence.id,
         });
 
-      for (const itemCompetence of itemCompetenceByCompetenceId) {
+      for (const itemCompetence of itemCompetenceByCompetenceId.data) {
         model.push({
           evaluationId: evaluation.id,
           itemCompetenceId: itemCompetence.id,
@@ -49,9 +53,15 @@ export class EvaluationsService {
 
   async findAll(
     where: Prisma.EvaluationWhereInput,
-  ): Promise<Array<EvaluationResponseDto>> {
-    const result = await this.evaluationRepository.findAll(where);
-    return result.map(this.formatEvaluation);
+    queryParams?: QueryParams,
+  ): Promise<PaginatedServiceResponse<EvaluationResponseDto>> {
+    const result = await this.evaluationRepository.findAll(where, queryParams);
+    queryParams?.pagination.setTotal(result.total);
+    const dataFormated = result.data.map(this.formatEvaluation);
+    return {
+      data: dataFormated || [],
+      total: result.total,
+    };
   }
 
   async findOne(

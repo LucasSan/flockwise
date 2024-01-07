@@ -3,6 +3,8 @@ import { OrganizationDto } from '../dto/organization.dto';
 import { Organization, Prisma } from '@prisma/client';
 import { OrganizationRepository } from '../repository/organization.repository';
 import { OrganizationResponseDto } from '../dto/organizationResponse.dto';
+import { QueryParams } from '@common/interfaces/reusable';
+import { PaginationResponse } from '@common/helpers/pagination';
 
 @Injectable()
 export class OrganizationService {
@@ -15,8 +17,9 @@ export class OrganizationService {
 
   async findAll(
     where: Prisma.OrganizationWhereInput,
-  ): Promise<Array<OrganizationResponseDto>> {
-    return this.organizationRepository.findAll(where);
+    queryParams?: QueryParams,
+  ): Promise<PaginationResponse<OrganizationResponseDto>> {
+    return this.organizationRepository.findAll(where, queryParams);
   }
 
   async findOne(

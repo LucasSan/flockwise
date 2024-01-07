@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { ItemCompetencesService } from '../services/item-competences.service';
 import { ItemCompetenceDto } from '../dto/item-competence.dto';
@@ -19,6 +20,14 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { ItemCompetenceResponseDto } from '../dto/item-competenceResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
+import { Prisma } from '@prisma/client';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { Pagination } from '@common/helpers/pagination';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
 
 @Controller('item-competences')
 export class ItemCompetencesController {
@@ -47,8 +56,15 @@ export class ItemCompetencesController {
     type: [ItemCompetenceResponseDto],
   })
   @Permission('competences:list')
-  async findAll(): Promise<Array<ItemCompetenceResponseDto>> {
-    return this.itemCompetencesService.findAll({});
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginatedServiceResponse<ItemCompetenceResponseDto>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.ItemCompetencesOrderByWithRelationInput,
+    };
+    return this.itemCompetencesService.findAll({}, queryParams);
   }
 
   @Get(':id')

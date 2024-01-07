@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
 import { Evaluation, Prisma } from '@prisma/client';
+import { QueryParams } from '@common/interfaces/reusable';
 
 @Injectable()
 export class EvaluationsRepository {
@@ -12,8 +13,16 @@ export class EvaluationsRepository {
     });
   }
 
-  async findAll(where: Prisma.EvaluationWhereInput) {
-    return this.prisma.evaluation.findMany({
+  async findAll(where: Prisma.EvaluationWhereInput, queryParams?: QueryParams) {
+    const { orderBy, pagination } = queryParams ?? {};
+
+    const countTotal = await this.prisma.evaluation.count({
+      where,
+    });
+    const data = await this.prisma.evaluation.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
+      orderBy,
       select: {
         id: true,
         user: {
@@ -65,6 +74,11 @@ export class EvaluationsRepository {
       },
       where,
     });
+
+    return {
+      data: data || [],
+      total: countTotal,
+    };
   }
 
   async findOne(where: Prisma.EvaluationWhereUniqueInput) {

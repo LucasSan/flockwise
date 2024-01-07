@@ -24,7 +24,7 @@ export class UsersRepository {
   }
 
   async findAll(queryParams?: QueryParams) {
-    const { orderBy, pagination } = queryParams;
+    const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.user.count();
     const data = await this.prisma.user.findMany({

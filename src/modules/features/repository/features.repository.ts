@@ -3,6 +3,10 @@ import { PrismaService } from '@database/prisma.service';
 import { FeatureDto } from '../dto/feature.dto';
 import { Feature, Prisma } from '@prisma/client';
 import { FeatureResponseDto } from '../dto/featureResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class FeaturesRepository {
@@ -15,8 +19,17 @@ export class FeaturesRepository {
 
   async findAll(
     where: Prisma.FeatureWhereInput,
-  ): Promise<Array<FeatureResponseDto>> {
-    return this.prisma.feature.findMany({
+    queryParams?: QueryParams,
+  ): Promise<PaginatedServiceResponse<FeatureResponseDto>> {
+    const { orderBy, pagination } = queryParams ?? {};
+
+    const countTotal = await this.prisma.feature.count({
+      where,
+    });
+    const data = await this.prisma.feature.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
+      orderBy,
       select: {
         id: true,
         name: true,
@@ -24,6 +37,11 @@ export class FeaturesRepository {
       },
       where,
     });
+
+    return {
+      data: data || [],
+      total: countTotal,
+    };
   }
 
   async findOne(

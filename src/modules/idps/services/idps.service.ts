@@ -3,6 +3,10 @@ import { IdpDto } from '../dto/idp.dto';
 import { Prisma, UserIDP } from '@prisma/client';
 import { IdpRepository } from '../repository/idps.repository';
 import { IdpResponseDto } from '../dto/idpResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class IdpService {
@@ -13,8 +17,9 @@ export class IdpService {
 
   async findAll(
     where: Prisma.UserIDPWhereInput,
-  ): Promise<Array<IdpResponseDto>> {
-    return this.idpRepository.findAll(where);
+    queryParams?: QueryParams,
+  ): Promise<PaginatedServiceResponse<IdpResponseDto>> {
+    return this.idpRepository.findAll(where, queryParams);
   }
 
   async findOne(

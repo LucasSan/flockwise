@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { EvaluationsService } from '../services/evaluations.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
@@ -19,6 +20,14 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
+import { Prisma } from '@prisma/client';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import { Pagination } from '@common/helpers/pagination';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 
 @Controller('evaluations')
 export class EvaluationsController {
@@ -43,8 +52,15 @@ export class EvaluationsController {
     type: [EvaluationResponseDto],
   })
   @Permission('evaluations:list')
-  async findAll(): Promise<Array<EvaluationResponseDto>> {
-    return this.evaluationsService.findAll({});
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginatedServiceResponse<EvaluationResponseDto>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.EvaluationOrderByWithRelationInput,
+    };
+    return this.evaluationsService.findAll({}, queryParams);
   }
 
   @Get(':id')

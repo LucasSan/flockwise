@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { FeaturesService } from '../services/features.service';
 import { FeatureDto } from '../dto/feature.dto';
@@ -19,6 +20,14 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { FeatureResponseDto } from '../dto/featureResponse.dto';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { Pagination } from '@common/helpers/pagination';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
+import { Prisma } from '@prisma/client';
 
 @Controller('features')
 export class FeaturesController {
@@ -43,8 +52,15 @@ export class FeaturesController {
     type: [FeatureResponseDto],
   })
   @Permission('features:list')
-  async findAll(): Promise<Array<FeatureResponseDto>> {
-    return this.featuresService.findAll({});
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginatedServiceResponse<FeatureResponseDto>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.FeatureOrderByWithRelationInput,
+    };
+    return this.featuresService.findAll({}, queryParams);
   }
 
   @Get(':id')

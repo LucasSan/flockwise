@@ -3,6 +3,8 @@ import { OrganizationDto } from '../dto/organization.dto';
 import { PrismaService } from '@database/prisma.service';
 import { Organization, Prisma } from '@prisma/client';
 import { OrganizationResponseDto } from '../dto/organizationResponse.dto';
+import { QueryParams } from '@common/interfaces/reusable';
+import { PaginationResponse } from '@common/helpers/pagination';
 
 @Injectable()
 export class OrganizationRepository {
@@ -15,14 +17,28 @@ export class OrganizationRepository {
 
   async findAll(
     where: Prisma.OrganizationWhereInput,
-  ): Promise<Array<OrganizationResponseDto>> {
-    return this.prisma.organization.findMany({
+    queryParams?: QueryParams,
+  ): Promise<PaginationResponse<OrganizationResponseDto>> {
+    const { orderBy, pagination } = queryParams ?? {};
+
+    const countTotal = await this.prisma.organization.count({
+      where,
+    });
+    const data = await this.prisma.organization.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
+      orderBy,
       select: {
         id: true,
         name: true,
       },
       where,
     });
+
+    return {
+      data: data || [],
+      total: countTotal,
+    };
   }
 
   async findOne(

@@ -26,7 +26,7 @@ export class DepartmentsRepository {
     user: User,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<DepartmentResponseDto>> {
-    const { orderBy, pagination } = queryParams;
+    const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.department.count({
       where,

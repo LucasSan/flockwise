@@ -8,6 +8,10 @@ import { User } from '@modules/users/entities/user.entity';
 import { IEvaluationItemCompetence } from '../interfaces/evaluation-item-competence.interface';
 import { EvaluationsService } from '@modules/evaluations/services/evaluations.service';
 import { EvaluationResponseDto } from '@modules/evaluations/dto/evaluationResponse.dto';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Injectable()
 export class EvaluationItemCompetencesService {
@@ -21,17 +25,30 @@ export class EvaluationItemCompetencesService {
     return this.evaluationItemCompetencesRepository.createMany(data);
   }
 
-  async findAll(where: Prisma.EvaluationItemCompetencesWhereInput) {
-    const evaluations: Array<EvaluationResponseDto> =
+  async findAll(
+    where: Prisma.EvaluationItemCompetencesWhereInput,
+    queryParams?: QueryParams,
+  ) {
+    const evaluations: PaginatedServiceResponse<EvaluationResponseDto> =
       await this.evaluationService.findAll({});
-    where.evaluationId = { in: evaluations.map((evaluation) => evaluation.id) };
-    const items = await this.evaluationItemCompetencesRepository.findAll(where);
-    return evaluations.map((evaluation) => {
-      const itemsCompetence = items.filter(
+    where.evaluationId = {
+      in: evaluations.data.map((evaluation) => evaluation.id),
+    };
+    const items = await this.evaluationItemCompetencesRepository.findAll(
+      where,
+      queryParams,
+    );
+    const data = evaluations.data.map((evaluation) => {
+      const itemsCompetence = items.data.filter(
         (item) => item.evaluationId === evaluation.id,
       );
       return this.formatEvaluationItemCompetence(evaluation, itemsCompetence);
     });
+
+    return {
+      data,
+      total: data.length,
+    };
   }
 
   async findOne(where: Prisma.EvaluationItemCompetencesWhereUniqueInput) {
@@ -79,7 +96,7 @@ export class EvaluationItemCompetencesService {
       const evaluationItem =
         await this.evaluationItemCompetencesRepository.findAll({
           evaluationId: {
-            in: pairEvaluations.map((evaluation) => evaluation.id),
+            in: pairEvaluations.data.map((evaluation) => evaluation.id),
           },
           itemCompetenceId: evaluationItemCompetenceDetail.itemCompetenceId,
         });
@@ -87,7 +104,7 @@ export class EvaluationItemCompetencesService {
 
       evaluationItemCompetence =
         await this.evaluationItemCompetencesRepository.update(
-          { id: { in: evaluationItem.map((item) => item.id) } },
+          { id: { in: evaluationItem.data.map((item) => item.id) } },
           {
             evaluationId: data.evaluationId,
             itemCompetenceId: data.itemCompetenceId,

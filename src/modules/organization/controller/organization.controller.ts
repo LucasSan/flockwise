@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   HttpCode,
   NotFoundException,
+  Query,
 } from '@nestjs/common';
 import { OrganizationService } from '../services/organization.service';
 import { OrganizationDto } from '../dto/organization.dto';
@@ -19,6 +20,14 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { OrganizationResponseDto } from '../dto/organizationResponse.dto';
+import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { Pagination } from '@common/helpers/pagination';
+import { Prisma } from '@prisma/client';
+import {
+  PaginatedServiceResponse,
+  QueryParams,
+} from '@common/interfaces/reusable';
 
 @Controller('organization')
 export class OrganizationController {
@@ -45,8 +54,15 @@ export class OrganizationController {
     type: [OrganizationResponseDto],
   })
   @Permission('organization:list')
-  async findAll(): Promise<Array<OrganizationResponseDto>> {
-    return this.organizationService.findAll({});
+  async findAll(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ): Promise<PaginatedServiceResponse<OrganizationResponseDto>> {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.OrganizationOrderByWithRelationInput,
+    };
+    return this.organizationService.findAll({}, queryParams);
   }
 
   @Get(':id')

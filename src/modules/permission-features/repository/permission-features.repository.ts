@@ -20,7 +20,7 @@ export class PermissionFeaturesRepository {
     where: Prisma.PermissionFeatureWhereInput,
     queryParams: QueryParams,
   ): Promise<PaginatedServiceResponse<PermissionFeature>> {
-    const { orderBy, pagination } = queryParams;
+    const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.permissionFeature.count({
       where,
