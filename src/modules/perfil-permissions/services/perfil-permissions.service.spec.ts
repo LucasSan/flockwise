@@ -7,6 +7,7 @@ import {
   mockFindAllPerfilPermissions,
   mockFindOnePerfilPermission,
 } from '../mocks/perfil-permissions.service.mock';
+import { Pagination } from '@common/helpers/pagination';
 
 describe('PerfilPermissionsService', () => {
   let service: PerfilPermissionsService;
@@ -57,7 +58,9 @@ describe('PerfilPermissionsService', () => {
     const perfilPermissions = mockFindAllPerfilPermissions();
     jest.spyOn(repo, 'findAll').mockResolvedValue(perfilPermissions);
 
-    expect(await service.findAll({})).toEqual([
+    expect(
+      await service.findAll({}, { pagination: new Pagination(0, 10) }),
+    ).toEqual([
       {
         id: 1,
         name: undefined,

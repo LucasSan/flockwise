@@ -1,9 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import {
-  mockCreate,
-  mockFindAll,
-  mockFindOne,
+  mockCreateServiceDepartments,
+  mockFindAllServiceDepartments,
+  mockFindOneServiceDepartments,
 } from '../mocks/departments.service.mock';
 import { DepartmentsController } from './departments.controller';
 import { DepartmentsService } from '../services/departments.service';
@@ -47,8 +47,8 @@ describe('DepartmentsController', () => {
       name: 'Department 1',
       level: '1.0.0.0',
     };
-    const departmentResponseDto = mockCreate();
-    const departmentResponseFindOne = mockFindOne();
+    const departmentResponseDto = mockCreateServiceDepartments();
+    const departmentResponseFindOne = mockFindOneServiceDepartments();
     jest.spyOn(service, 'create').mockResolvedValue(departmentResponseDto);
     jest.spyOn(service, 'findOne').mockResolvedValue(departmentResponseFindOne);
 
@@ -59,7 +59,7 @@ describe('DepartmentsController', () => {
   });
 
   it('should find all deparments', async () => {
-    const deparments = mockFindAll();
+    const deparments = mockFindAllServiceDepartments();
     jest.spyOn(service, 'findAll').mockResolvedValue(deparments);
 
     const pagination = new Pagination(0, 10);
@@ -70,7 +70,7 @@ describe('DepartmentsController', () => {
   });
 
   it('should find one department', async () => {
-    const department = mockFindOne();
+    const department = mockFindOneServiceDepartments();
     const id = 1;
     jest.spyOn(service, 'findOne').mockResolvedValue(department);
 
@@ -97,8 +97,8 @@ describe('DepartmentsController', () => {
       name: 'Department 1',
       level: '1.0.0.0',
     };
-    const departmentResponseDto = mockCreate();
-    const departmentResponseFindOne = mockFindOne();
+    const departmentResponseDto = mockCreateServiceDepartments();
+    const departmentResponseFindOne = mockFindOneServiceDepartments();
     const id = 1;
     jest.spyOn(service, 'update').mockResolvedValue(departmentResponseDto);
     jest.spyOn(service, 'findOne').mockResolvedValue(departmentResponseFindOne);

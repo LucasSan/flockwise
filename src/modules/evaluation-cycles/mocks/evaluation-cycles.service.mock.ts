@@ -1,16 +1,19 @@
-export function mockFindAll() {
-  return [
-    {
-      id: 1,
-      name: 'Evaluation Cycle',
-      description: 'Description',
-      cycleStartAt: new Date(),
-      cycleEndAt: new Date(),
-    },
-  ];
+export function mockFindAllServiceEvaluationCycles() {
+  return {
+    data: [
+      {
+        id: 1,
+        name: 'Evaluation Cycle',
+        description: 'Description',
+        cycleStartAt: new Date(),
+        cycleEndAt: new Date(),
+      },
+    ],
+    total: 1,
+  };
 }
 
-export function mockFindOne() {
+export function mockFindOneServiceEvaluationCycle() {
   return {
     id: 1,
     name: 'Evaluation Cycle',
@@ -20,7 +23,7 @@ export function mockFindOne() {
   };
 }
 
-export function mockCreate() {
+export function mockCreateServiceEvaluationCycle() {
   return {
     id: 1,
     name: 'Evaluation Cycle',

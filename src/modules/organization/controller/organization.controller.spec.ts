@@ -7,6 +7,7 @@ import {
   mockFindAllOrganizations,
   mockFindOneOrganization,
 } from '../mocks/organization.repository.mock';
+import { Pagination } from '@common/helpers/pagination';
 
 describe('OrganizationController', () => {
   let controller: OrganizationController;
@@ -53,9 +54,14 @@ describe('OrganizationController', () => {
 
   it('should find all organizations', async () => {
     const organizations = mockFindAllOrganizations();
-    jest.spyOn(service, 'findAll').mockResolvedValue(organizations);
-
-    expect(await controller.findAll()).toEqual(organizations);
+    jest
+      .spyOn(service, 'findAll')
+      .mockResolvedValue({ data: organizations, total: 1 });
+    const pagination = new Pagination(0, 10);
+    expect(await controller.findAll(pagination)).toEqual({
+      data: organizations,
+      total: 1,
+    });
     expect(service.findAll).toHaveBeenCalled();
   });
 

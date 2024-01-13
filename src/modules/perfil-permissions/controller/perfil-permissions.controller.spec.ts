@@ -3,6 +3,7 @@ import { NotFoundException } from '@nestjs/common';
 import { PerfilPermissionsController } from './perfil-permissions.controller';
 import { PerfilPermissionsService } from '../services/perfil-permissions.service';
 import { CreatePerfilPermissionDto } from '../dto/create-perfil-permission.dto';
+import { Pagination, PaginationResponse } from '@common/helpers/pagination';
 
 describe('PerfilPermissionsController', () => {
   let controller: PerfilPermissionsController;
@@ -68,13 +69,29 @@ describe('PerfilPermissionsController', () => {
       },
     ]);
 
-    expect(await controller.findAll(1)).toEqual([
-      {
-        id: 1,
-        name: undefined,
-        permission: ['test'],
-      },
-    ]);
+    const pagination = new Pagination(0, 10);
+    pagination.formatResponse = jest.fn<PaginationResponse<any>, any[]>(() => {
+      return {
+        data: [
+          {
+            id: 1,
+            name: undefined,
+            permission: ['test'],
+          },
+        ],
+        total: 1,
+      };
+    });
+    expect(await controller.findAll(pagination, 1)).toEqual({
+      data: [
+        {
+          id: 1,
+          name: undefined,
+          permission: ['test'],
+        },
+      ],
+      total: 1,
+    });
     expect(service.findAll).toHaveBeenCalled();
   });
 

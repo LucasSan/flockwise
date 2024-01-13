@@ -10,6 +10,7 @@ import {
   mockFindAllEvaluationTypes,
   mockFindOneEvaluationType,
 } from '../mocks/evaluation-types.repository.mock';
+import { Pagination } from '@common/helpers/pagination';
 
 describe('EvaluationTypesController', () => {
   let controller: EvaluationTypesController;
@@ -63,9 +64,14 @@ describe('EvaluationTypesController', () => {
 
   it('should find all evaluation types', async () => {
     const evaluationTypes = mockFindAllEvaluationTypes();
-    jest.spyOn(service, 'findAll').mockResolvedValue(evaluationTypes);
-
-    expect(await controller.findAll(currentUser)).toEqual(evaluationTypes);
+    jest
+      .spyOn(service, 'findAll')
+      .mockResolvedValue({ data: evaluationTypes, total: 1 });
+    const pagination = new Pagination(0, 10);
+    expect(await controller.findAll(pagination, currentUser)).toEqual({
+      data: evaluationTypes,
+      total: 1,
+    });
     expect(service.findAll).toHaveBeenCalled();
   });
 

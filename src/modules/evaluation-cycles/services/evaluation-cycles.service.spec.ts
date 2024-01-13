@@ -2,9 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { EvaluationCyclesService } from './evaluation-cycles.service';
 import { Prisma } from '@prisma/client';
 import {
-  mockCreate,
-  mockFindAll,
-  mockFindOne,
+  mockCreateServiceEvaluationCycle,
+  mockFindAllServiceEvaluationCycles,
+  mockFindOneServiceEvaluationCycle,
 } from '../mocks/evaluation-cycles.service.mock';
 import { mockCurrentUser } from '@modules/users/mocks/users.service.mock';
 import { User } from '@modules/users/entities/user.entity';
@@ -48,7 +48,7 @@ describe('EvaluationCyclesService', () => {
       cycleStartAt: new Date(),
       cycleEndAt: new Date(),
     };
-    const evaluationCycle = mockCreate();
+    const evaluationCycle = mockCreateServiceEvaluationCycle();
     jest.spyOn(repo, 'create').mockResolvedValue(evaluationCycle);
 
     expect(await service.create(evaluationCycleDto, currentUser)).toEqual(
@@ -58,7 +58,7 @@ describe('EvaluationCyclesService', () => {
   });
 
   it('should find all evaluation cycles', async () => {
-    const evaluationCycles = mockFindAll();
+    const evaluationCycles = mockFindAllServiceEvaluationCycles();
     jest.spyOn(repo, 'findAll').mockResolvedValue(evaluationCycles);
 
     expect(await service.findAll(currentUser)).toEqual(evaluationCycles);
@@ -66,7 +66,7 @@ describe('EvaluationCyclesService', () => {
   });
 
   it('should find one evaluation cycle', async () => {
-    const evaluationCycle = mockFindOne();
+    const evaluationCycle = mockFindOneServiceEvaluationCycle();
     const where: Prisma.EvaluationCycleWhereUniqueInput = { id: 1 };
     jest.spyOn(repo, 'findOne').mockResolvedValue(evaluationCycle);
 
@@ -81,7 +81,7 @@ describe('EvaluationCyclesService', () => {
       cycleStartAt: new Date(),
       cycleEndAt: new Date(),
     };
-    const evaluationCycle = mockCreate();
+    const evaluationCycle = mockCreateServiceEvaluationCycle();
     const where: Prisma.EvaluationCycleWhereUniqueInput = { id: 1 };
     jest.spyOn(repo, 'update').mockResolvedValue(evaluationCycle);
 

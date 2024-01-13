@@ -7,6 +7,7 @@ import {
   mockFindAllUserIdps,
   mockFindOneUserIdp,
 } from '../mocks/idps.repository.mock';
+import { Pagination } from '@common/helpers/pagination';
 
 describe('IdpsController', () => {
   let controller: IdpsController;
@@ -60,9 +61,14 @@ describe('IdpsController', () => {
 
   it('should find all user individual development plans', async () => {
     const userIdp = mockFindAllUserIdps();
-    jest.spyOn(service, 'findAll').mockResolvedValue(userIdp);
-
-    expect(await controller.findAll()).toEqual(userIdp);
+    jest
+      .spyOn(service, 'findAll')
+      .mockResolvedValue({ data: userIdp, total: 1 });
+    const pagination = new Pagination(0, 10);
+    expect(await controller.findAll(pagination)).toEqual({
+      data: userIdp,
+      total: 1,
+    });
     expect(service.findAll).toHaveBeenCalled();
   });
 

@@ -27,6 +27,7 @@ describe('EvaluationTypesRepository', () => {
               findUnique: jest.fn(),
               update: jest.fn(),
               delete: jest.fn(),
+              count: jest.fn(() => 1),
             },
           },
         },
@@ -65,7 +66,10 @@ describe('EvaluationTypesRepository', () => {
       .spyOn(prisma.evaluationType, 'findMany')
       .mockResolvedValue(evaluationTypes);
 
-    expect(await repository.findAll(currentUser)).toEqual(evaluationTypes);
+    expect(await repository.findAll(currentUser)).toEqual({
+      data: evaluationTypes,
+      total: 1,
+    });
     expect(prisma.evaluationType.findMany).toHaveBeenCalledTimes(1);
   });
 

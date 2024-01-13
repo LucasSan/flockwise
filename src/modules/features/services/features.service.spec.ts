@@ -52,9 +52,9 @@ describe('FeaturesService', () => {
 
   it('should find all features', async () => {
     const features = mockFindAllFeatures();
-    jest.spyOn(repo, 'findAll').mockResolvedValue(features);
+    jest.spyOn(repo, 'findAll').mockResolvedValue({ data: features, total: 1 });
 
-    expect(await service.findAll({})).toEqual(features);
+    expect(await service.findAll({})).toEqual({ data: features, total: 1 });
     expect(repo.findAll).toHaveBeenCalledTimes(1);
   });
 

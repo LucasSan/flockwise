@@ -1,15 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import {
-  mockCreate,
-  mockFindAll,
-  mockFindOne,
+  mockCreateServiceEvaluationCycle,
+  mockFindAllServiceEvaluationCycles,
+  mockFindOneServiceEvaluationCycle,
 } from '../mocks/evaluation-cycles.service.mock';
 import { EvaluationCyclesController } from './evaluation-cycles.controller';
 import { EvaluationCyclesService } from '../services/evaluation-cycles.service';
 import { EvaluationCycleDto } from '../dto/evaluation-cycle.dto';
 import { mockCurrentUser } from '@modules/users/mocks/users.service.mock';
 import { User } from '@modules/users/entities/user.entity';
+import { Pagination } from '@common/helpers/pagination';
 
 describe('EvaluationCycleController', () => {
   let controller: EvaluationCyclesController;
@@ -50,8 +51,8 @@ describe('EvaluationCycleController', () => {
       cycleStartAt: new Date(),
       cycleEndAt: new Date(),
     };
-    const evaluationCycleResponseDto = mockCreate();
-    const evaluationCycleResponseFindOne = mockFindOne();
+    const evaluationCycleResponseDto = mockCreateServiceEvaluationCycle();
+    const evaluationCycleResponseFindOne = mockFindOneServiceEvaluationCycle();
     jest.spyOn(service, 'create').mockResolvedValue(evaluationCycleResponseDto);
     jest
       .spyOn(service, 'findOne')
@@ -64,15 +65,17 @@ describe('EvaluationCycleController', () => {
   });
 
   it('should find all evaluation cycles', async () => {
-    const evaluationCycles = mockFindAll();
+    const evaluationCycles = mockFindAllServiceEvaluationCycles();
     jest.spyOn(service, 'findAll').mockResolvedValue(evaluationCycles);
-
-    expect(await controller.findAll(currentUser)).toEqual(evaluationCycles);
+    const pagination = new Pagination(0, 10);
+    expect(await controller.findAll(pagination, currentUser)).toEqual(
+      evaluationCycles,
+    );
     expect(service.findAll).toHaveBeenCalled();
   });
 
   it('should find one evaluation cycle', async () => {
-    const evaluationCycle = mockFindOne();
+    const evaluationCycle = mockFindOneServiceEvaluationCycle();
     const id = 1;
     jest.spyOn(service, 'findOne').mockResolvedValue(evaluationCycle);
 
@@ -101,8 +104,8 @@ describe('EvaluationCycleController', () => {
       cycleStartAt: new Date(),
       cycleEndAt: new Date(),
     };
-    const evaluationCycleResponseDto = mockCreate();
-    const evaluationCycleResponseFindOne = mockFindOne();
+    const evaluationCycleResponseDto = mockCreateServiceEvaluationCycle();
+    const evaluationCycleResponseFindOne = mockFindOneServiceEvaluationCycle();
     const id = 1;
     jest.spyOn(service, 'update').mockResolvedValue(evaluationCycleResponseDto);
     jest

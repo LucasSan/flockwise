@@ -56,9 +56,14 @@ describe('EvaluationTypesService', () => {
 
   it('should find all evaluation types', async () => {
     const evaluationTypes = mockFindAllEvaluationTypes();
-    jest.spyOn(repo, 'findAll').mockResolvedValue(evaluationTypes);
+    jest
+      .spyOn(repo, 'findAll')
+      .mockResolvedValue({ data: evaluationTypes, total: 1 });
 
-    expect(await service.findAll(currentUser)).toEqual(evaluationTypes);
+    expect(await service.findAll(currentUser)).toEqual({
+      data: evaluationTypes,
+      total: 1,
+    });
     expect(repo.findAll).toHaveBeenCalledTimes(1);
   });
 

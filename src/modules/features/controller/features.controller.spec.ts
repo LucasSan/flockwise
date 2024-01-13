@@ -7,6 +7,7 @@ import {
   mockFindAllFeatures,
   mockFindOneFeature,
 } from '../mocks/features.repository.mock';
+import { Pagination } from '@common/helpers/pagination';
 
 describe('FeaturesController', () => {
   let controller: FeaturesController;
@@ -53,9 +54,14 @@ describe('FeaturesController', () => {
 
   it('should find all features', async () => {
     const features = mockFindAllFeatures();
-    jest.spyOn(service, 'findAll').mockResolvedValue(features);
-
-    expect(await controller.findAll()).toEqual(features);
+    jest
+      .spyOn(service, 'findAll')
+      .mockResolvedValue({ data: features, total: 1 });
+    const pagination = new Pagination(0, 10);
+    expect(await controller.findAll(pagination)).toEqual({
+      data: features,
+      total: 1,
+    });
     expect(service.findAll).toHaveBeenCalled();
   });
 

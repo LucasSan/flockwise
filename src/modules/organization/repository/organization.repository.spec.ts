@@ -25,6 +25,7 @@ describe('OrganizationRepository', () => {
               findUnique: jest.fn(),
               update: jest.fn(),
               delete: jest.fn(),
+              count: jest.fn(() => 1),
             },
           },
         },
@@ -57,7 +58,10 @@ describe('OrganizationRepository', () => {
     const where: Prisma.OrganizationWhereInput = { id: 1 };
     jest.spyOn(prisma.organization, 'findMany').mockResolvedValue(organization);
 
-    expect(await repository.findAll(where)).toEqual(organization);
+    expect(await repository.findAll(where)).toEqual({
+      data: organization,
+      total: 1,
+    });
     expect(prisma.organization.findMany).toHaveBeenCalledTimes(1);
   });
 

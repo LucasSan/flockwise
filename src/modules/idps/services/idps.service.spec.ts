@@ -58,9 +58,9 @@ describe('IdpService', () => {
 
   it('should find all user individual plans', async () => {
     const userIdps = mockFindAllUserIdps();
-    jest.spyOn(repo, 'findAll').mockResolvedValue(userIdps);
+    jest.spyOn(repo, 'findAll').mockResolvedValue({ data: userIdps, total: 1 });
     const where: Prisma.UserIDPWhereInput = { userId: 1 };
-    expect(await service.findAll(where)).toEqual(userIdps);
+    expect(await service.findAll(where)).toEqual({ data: userIdps, total: 1 });
     expect(repo.findAll).toHaveBeenCalledTimes(1);
   });
 

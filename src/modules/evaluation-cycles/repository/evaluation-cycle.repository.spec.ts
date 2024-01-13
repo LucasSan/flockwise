@@ -2,9 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '@database/prisma.service';
 import { Prisma } from '@prisma/client';
 import {
-  mockCreate,
-  mockFindAll,
-  mockFindOne,
+  mockCreateRepositoryEvaluationCycle,
+  mockFindAllRepositoryEvaluationCycles,
+  mockFindOneRepositoryEvaluationCycle,
 } from '../mocks/evaluation-cycles.repository.mock';
 import { EvaluationCyclesRepository } from './evaluation-cycle.repository';
 import { EvaluationCycleDto } from '../dto/evaluation-cycle.dto';
@@ -53,7 +53,7 @@ describe('EvaluationCyclesRepository', () => {
       cycleStartAt: new Date(),
       cycleEndAt: new Date(),
     };
-    const evaluationCycle = mockCreate();
+    const evaluationCycle = mockCreateRepositoryEvaluationCycle();
     jest
       .spyOn(prisma.evaluationCycle, 'create')
       .mockResolvedValue(evaluationCycle);
@@ -65,17 +65,19 @@ describe('EvaluationCyclesRepository', () => {
   });
 
   it('should find all evaluation cycles', async () => {
-    const evaluationCycles = mockFindAll();
+    const evaluationCycles = mockFindAllRepositoryEvaluationCycles();
     jest
       .spyOn(prisma.evaluationCycle, 'findMany')
       .mockResolvedValue(evaluationCycles);
 
-    expect(await repository.findAll(currentUser)).toEqual(evaluationCycles);
+    expect(await repository.findAll(currentUser)).toEqual({
+      data: evaluationCycles,
+    });
     expect(prisma.evaluationCycle.findMany).toHaveBeenCalledTimes(1);
   });
 
   it('should find one evaluation cycle', async () => {
-    const evaluationCycle = mockFindOne();
+    const evaluationCycle = mockFindOneRepositoryEvaluationCycle();
     const where: Prisma.EvaluationCycleWhereUniqueInput = { id: 1 };
     jest
       .spyOn(prisma.evaluationCycle, 'findUnique')
@@ -94,7 +96,7 @@ describe('EvaluationCyclesRepository', () => {
       cycleStartAt: new Date(),
       cycleEndAt: new Date(),
     };
-    const evaluationCycle = mockCreate();
+    const evaluationCycle = mockCreateRepositoryEvaluationCycle();
     const where: Prisma.EvaluationCycleWhereUniqueInput = { id: 1 };
     jest
       .spyOn(prisma.evaluationCycle, 'update')
@@ -113,7 +115,7 @@ describe('EvaluationCyclesRepository', () => {
     const where: Prisma.EvaluationCycleWhereUniqueInput = { id: 1 };
     jest
       .spyOn(prisma.evaluationCycle, 'delete')
-      .mockResolvedValue(mockFindOne());
+      .mockResolvedValue(mockFindOneRepositoryEvaluationCycle());
 
     await repository.delete(where);
     expect(prisma.evaluationCycle.delete).toHaveBeenCalledWith({ where });

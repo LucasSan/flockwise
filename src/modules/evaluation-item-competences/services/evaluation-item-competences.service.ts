@@ -44,7 +44,7 @@ export class EvaluationItemCompetencesService {
       );
       return this.formatEvaluationItemCompetence(evaluation, itemsCompetence);
     });
-
+    console.log('data: ', data);
     return {
       data,
       total: data.length,

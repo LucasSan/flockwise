@@ -50,9 +50,14 @@ describe('OrganizationService', () => {
 
   it('should find all organizations', async () => {
     const organizations = mockFindAllOrganizations();
-    jest.spyOn(repo, 'findAll').mockResolvedValue(organizations);
+    jest
+      .spyOn(repo, 'findAll')
+      .mockResolvedValue({ data: organizations, total: 1 });
 
-    expect(await service.findAll({})).toEqual(organizations);
+    expect(await service.findAll({})).toEqual({
+      data: organizations,
+      total: 1,
+    });
     expect(repo.findAll).toHaveBeenCalledTimes(1);
   });
 

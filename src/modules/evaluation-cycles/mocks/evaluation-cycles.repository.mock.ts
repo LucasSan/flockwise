@@ -1,4 +1,4 @@
-export function mockFindAll() {
+export function mockFindAllRepositoryEvaluationCycles() {
   return [
     {
       id: 1,
@@ -13,7 +13,7 @@ export function mockFindAll() {
   ];
 }
 
-export function mockFindOne() {
+export function mockFindOneRepositoryEvaluationCycle() {
   return {
     id: 1,
     name: 'Evaluation Cycle',
@@ -26,7 +26,7 @@ export function mockFindOne() {
   };
 }
 
-export function mockCreate() {
+export function mockCreateRepositoryEvaluationCycle() {
   return {
     id: 1,
     name: 'Evaluation Cycle',

@@ -7,6 +7,7 @@ import {
   mockFindAllItemCompetences,
   mockFindOneItemCompetence,
 } from '../mocks/item-competences.repository.mock';
+import { Pagination } from '@common/helpers/pagination';
 
 describe('ItemCompetencesService', () => {
   let service: ItemCompetencesService;
@@ -54,9 +55,16 @@ describe('ItemCompetencesService', () => {
 
   it('should find all item competences', async () => {
     const itemCompetences = mockFindAllItemCompetences();
-    jest.spyOn(repo, 'findAll').mockResolvedValue(itemCompetences);
+    jest
+      .spyOn(repo, 'findAll')
+      .mockResolvedValue({ data: itemCompetences, total: 1 });
 
-    expect(await service.findAll({})).toEqual(itemCompetences);
+    expect(
+      await service.findAll({}, { pagination: new Pagination(0, 10) }),
+    ).toEqual({
+      data: itemCompetences,
+      total: 1,
+    });
     expect(repo.findAll).toHaveBeenCalledTimes(1);
   });
 

@@ -1,6 +1,6 @@
 import { Decimal } from '@prisma/client/runtime/library';
 
-export function mockCreateMany() {
+export function mockCreateManyRepositoryItemCompetences() {
   return {
     id: 1,
     evaluationId: 1,
@@ -12,7 +12,7 @@ export function mockCreateMany() {
   };
 }
 
-export function mockFindAll() {
+export function mockFindAllRepositoryItemCompetences() {
   return [
     {
       id: 1,
@@ -26,7 +26,7 @@ export function mockFindAll() {
   ];
 }
 
-export function mockFindOne() {
+export function mockFindOneRepositoryItemCompetences() {
   return {
     id: 1,
     evaluationId: 1,
