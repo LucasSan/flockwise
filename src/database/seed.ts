@@ -1,4 +1,8 @@
-import { EvaluationTypeEnum, PrismaClient } from '@prisma/client';
+import {
+  EvaluationStatusEnum,
+  EvaluationTypeEnum,
+  PrismaClient,
+} from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
@@ -472,24 +476,28 @@ async function main() {
         userId: users[0].id,
         evaluatorId: users[0].id,
         evaluationTypeId: evaluationTypes[0].id,
+        status: EvaluationStatusEnum.IN_PROGRESS,
       },
       {
         evaluationCycleId: evaluationCycle.id,
         userId: users[0].id,
         evaluatorId: users[1].id,
         evaluationTypeId: evaluationTypes[1].id,
+        status: EvaluationStatusEnum.IN_PROGRESS,
       },
       {
         evaluationCycleId: evaluationCycle.id,
         userId: users[0].id,
         evaluatorId: users[2].id,
         evaluationTypeId: evaluationTypes[2].id,
+        status: EvaluationStatusEnum.IN_PROGRESS,
       },
       {
         evaluationCycleId: evaluationCycle.id,
         userId: users[0].id,
         evaluatorId: users[3].id,
         evaluationTypeId: evaluationTypes[2].id,
+        status: EvaluationStatusEnum.IN_PROGRESS,
       },
     ],
   });

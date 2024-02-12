@@ -25,6 +25,7 @@ export class EvaluationsRepository {
       orderBy,
       select: {
         id: true,
+        status: true,
         user: {
           select: {
             id: true,
@@ -54,6 +55,13 @@ export class EvaluationsRepository {
           select: {
             id: true,
             evaluationId: true,
+            scoreRange: {
+              select: {
+                id: true,
+                score: true,
+                name: true,
+              },
+            },
             itemCompetence: {
               select: {
                 id: true,
@@ -85,6 +93,7 @@ export class EvaluationsRepository {
     return this.prisma.evaluation.findUnique({
       select: {
         id: true,
+        status: true,
         user: {
           select: {
             id: true,

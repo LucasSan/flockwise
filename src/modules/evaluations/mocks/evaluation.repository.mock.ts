@@ -3,6 +3,7 @@ import { EvaluationTypeEnum } from '@prisma/client';
 export function mockFindOneEvaluation() {
   return {
     id: 1,
+    // status: EvaluationStatusEnum.PENDING,
     user: {
       id: 1,
       name: 'Lucas Auto',

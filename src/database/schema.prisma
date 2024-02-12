@@ -219,6 +219,7 @@ model Evaluation {
   userId                    Int
   evaluatorId               Int
   evaluationTypeId          Int
+  status                    EvaluationStatusEnum
   evaluationItemCompetences EvaluationItemCompetences[]
   evaluationCycle           EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
   user                      User @relation(fields: [userId], references: [id])
@@ -316,4 +317,10 @@ enum EvaluationTypeEnum {
   AUTO
   LEADER
   PAIR
+}
+
+enum EvaluationStatusEnum {
+  COMPLETED
+  IN_PROGRESS
+  PENDING
 }

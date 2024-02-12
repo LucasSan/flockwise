@@ -36,6 +36,36 @@ export class IdpRepository {
         progress: true,
         startDate: true,
         endDate: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        competence: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        itemCompetence: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        evaluationCycle: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        status: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
       },
       where,
     });

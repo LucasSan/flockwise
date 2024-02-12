@@ -37,6 +37,7 @@ import { MailerModule } from '@modules/mailer/mailer.module';
     AuthModule,
     OrganizationModule,
     UsersModule,
+    MailerModule,
     DepartmentsModule,
     RolesModule,
     CompetencesModule,
@@ -53,7 +54,6 @@ import { MailerModule } from '@modules/mailer/mailer.module';
     UserPerfilsModule,
     EvaluationItemCompetencesModule,
     EvaluationsModule,
-    MailerModule,
   ],
   controllers: [CoreAppController],
   providers: [

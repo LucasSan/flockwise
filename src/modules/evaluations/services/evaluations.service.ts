@@ -3,7 +3,6 @@ import { EvaluationDto } from '../dto/evaluation.dto';
 import { Evaluation, Prisma } from '@prisma/client';
 import { EvaluationsRepository } from '../repository/evaluations.repository';
 import { ItemCompetencesRepository } from '@modules/item-competences/repository/item-competences.repository';
-import { EvaluationItemCompetencesRepository } from '@modules/evaluation-item-competences/repository/evaluation-item-competences.repository';
 import { UsersRepository } from '@modules/users/repository/users.repository';
 import { CompetencesRepository } from '@modules/competences/repository/competences.repository';
 import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
@@ -11,13 +10,14 @@ import {
   PaginatedServiceResponse,
   QueryParams,
 } from '@common/interfaces/reusable';
+import { EvaluationItemCompetencesService } from '@modules/evaluation-item-competences/services/evaluation-item-competences.service';
 
 @Injectable()
 export class EvaluationsService {
   constructor(
     private readonly evaluationRepository: EvaluationsRepository,
     private readonly itemCompetencesRepository: ItemCompetencesRepository,
-    private readonly evaluationItemCompetencesRepository: EvaluationItemCompetencesRepository,
+    private readonly evaluationItemCompetencesService: EvaluationItemCompetencesService,
     private readonly usersRepository: UsersRepository,
     private readonly competencesRepository: CompetencesRepository,
   ) {}
@@ -47,7 +47,7 @@ export class EvaluationsService {
       }
     }
 
-    await this.evaluationItemCompetencesRepository.createMany(model);
+    await this.evaluationItemCompetencesService.createMany(model);
     return evaluation;
   }
 
@@ -74,7 +74,7 @@ export class EvaluationsService {
   async findItemCompetencesByEvaluationId(
     where: Prisma.EvaluationWhereUniqueInput,
   ) {
-    return this.evaluationItemCompetencesRepository.findAll({
+    return this.evaluationItemCompetencesService.findAll({
       evaluationId: where.id,
     });
   }
@@ -88,7 +88,7 @@ export class EvaluationsService {
 
   async delete(where: Prisma.EvaluationWhereUniqueInput): Promise<void> {
     await this.evaluationRepository.delete(where);
-    await this.evaluationItemCompetencesRepository.delete({
+    await this.evaluationItemCompetencesService.delete({
       evaluationId: where.id,
     });
   }
@@ -100,19 +100,28 @@ export class EvaluationsService {
     for (let j = 0; j < element.evaluationItemCompetences.length; j++) {
       const itemCompetenceModel = element.evaluationItemCompetences[j];
       const competenceModel = itemCompetenceModel.itemCompetence.competence;
+      const scoreRangeModel = itemCompetenceModel.scoreRange;
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { competence, ...rest } = itemCompetenceModel;
       const { itemCompetence } = rest;
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { competence: excludeCompetenceModel, ...restItemCompetence } =
         itemCompetence;
-      competenceModel.itemCompetences = [restItemCompetence];
+      competenceModel.itemCompetences = [
+        {
+          ...restItemCompetence,
+          score: scoreRangeModel,
+        },
+      ];
 
       const indexResult = result.findIndex(
         (item) => item.id === competenceModel.id,
       );
       if (indexResult !== -1) {
-        result[indexResult].itemCompetences.push(restItemCompetence);
+        result[indexResult].itemCompetences.push({
+          ...restItemCompetence,
+          score: scoreRangeModel,
+        });
       } else {
         result.push(competenceModel);
       }

@@ -1,6 +1,7 @@
 import { EvaluationTypeResponseDto } from '@modules/evaluation-types/dto/evaluation-typeResponse.dto';
 import { ItemCompetenceResponseDto } from '@modules/item-competences/dto/item-competenceResponse.dto';
 import { ApiProperty } from '@nestjs/swagger';
+import { EvaluationStatusEnum } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsArray, IsNumber, IsObject, IsString } from 'class-validator';
 
@@ -103,6 +104,15 @@ export class EvaluationResponseDto {
   @IsObject()
   @Type(() => GenericResponseDto)
   readonly evaluationCycle: GenericResponseDto;
+
+  @ApiProperty({
+    enum: EvaluationStatusEnum,
+    enumName: 'EvaluationStatusEnum',
+    description: 'Evaluation Status',
+    nullable: false,
+    required: true,
+  })
+  readonly status: EvaluationStatusEnum;
 
   @ApiProperty({
     description: 'Evaluation Item Competences Array',

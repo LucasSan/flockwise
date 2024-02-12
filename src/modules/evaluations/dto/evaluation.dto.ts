@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber } from 'class-validator';
+import { EvaluationStatusEnum } from '@prisma/client';
+import { IsEnum, IsNumber } from 'class-validator';
 
 export class EvaluationDto {
   @ApiProperty({
@@ -37,4 +38,13 @@ export class EvaluationDto {
   })
   @IsNumber()
   readonly evaluationTypeId: number;
+
+  @ApiProperty({
+    enum: EvaluationStatusEnum,
+    enumName: 'EvaluationStatusEnum',
+    description: 'The role of the user',
+    default: EvaluationStatusEnum.PENDING,
+  })
+  @IsEnum(EvaluationStatusEnum)
+  readonly status: EvaluationStatusEnum;
 }

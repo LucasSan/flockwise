@@ -1,0 +1,15 @@
+-- AlterTable
+ALTER TABLE `Evaluation` ADD COLUMN `statusId` INTEGER NOT NULL DEFAULT 0;
+
+-- CreateTable
+CREATE TABLE `EvaluationStatus` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` ENUM('COMPLETED', 'IN_PROGRESS', 'PENDING') NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `Evaluation` ADD CONSTRAINT `Evaluation_statusId_fkey` FOREIGN KEY (`statusId`) REFERENCES `EvaluationStatus`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -3,21 +3,17 @@ import { EvaluationItemCompetenceDto } from '../dto/evaluation-item-competence.d
 import { EvaluationTypeEnum, Prisma } from '@prisma/client';
 import { EvaluationItemCompetencesRepository } from '../repository/evaluation-item-competences.repository';
 import { ScoreService } from '@modules/score/score.service';
-import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
 import { User } from '@modules/users/entities/user.entity';
 import { IEvaluationItemCompetence } from '../interfaces/evaluation-item-competence.interface';
-import { EvaluationsService } from '@modules/evaluations/services/evaluations.service';
-import { EvaluationResponseDto } from '@modules/evaluations/dto/evaluationResponse.dto';
-import {
-  PaginatedServiceResponse,
-  QueryParams,
-} from '@common/interfaces/reusable';
+import { QueryParams } from '@common/interfaces/reusable';
+import { EvaluationsRepository } from '@modules/evaluations/repository/evaluations.repository';
+import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
 
 @Injectable()
 export class EvaluationItemCompetencesService {
   constructor(
     private readonly evaluationItemCompetencesRepository: EvaluationItemCompetencesRepository,
-    private readonly evaluationService: EvaluationsService,
+    private readonly evaluationRepository: EvaluationsRepository,
     private readonly evaluationTypesRepository: EvaluationTypesRepository,
     private readonly scoreService: ScoreService,
   ) {}
@@ -29,8 +25,7 @@ export class EvaluationItemCompetencesService {
     where: Prisma.EvaluationItemCompetencesWhereInput,
     queryParams?: QueryParams,
   ) {
-    const evaluations: PaginatedServiceResponse<EvaluationResponseDto> =
-      await this.evaluationService.findAll({});
+    const evaluations = await this.evaluationRepository.findAll({});
     where.evaluationId = {
       in: evaluations.data.map((evaluation) => evaluation.id),
     };
@@ -44,7 +39,6 @@ export class EvaluationItemCompetencesService {
       );
       return this.formatEvaluationItemCompetence(evaluation, itemsCompetence);
     });
-    console.log('data: ', data);
     return {
       data,
       total: data.length,
@@ -63,7 +57,7 @@ export class EvaluationItemCompetencesService {
     let evaluationItemCompetence;
     const evaluationItemCompetenceDetail =
       await this.evaluationItemCompetencesRepository.findOne(where);
-    const evaluationDetail = await this.evaluationService.findOne({
+    const evaluationDetail = await this.evaluationRepository.findOne({
       id: evaluationItemCompetenceDetail.evaluationId,
     });
     const {
@@ -87,12 +81,11 @@ export class EvaluationItemCompetencesService {
         avgPairScore,
         evaluationTypeDetail.name,
       );
-      const pairEvaluations = await this.evaluationService.findAll({
+      const pairEvaluations = await this.evaluationRepository.findAll({
         evaluationCycleId: evaluationCycle.id,
         userId: userEvaluated.id,
         evaluationTypeId: evaluationTypeDetail.id,
       });
-
       const evaluationItem =
         await this.evaluationItemCompetencesRepository.findAll({
           evaluationId: {
@@ -101,7 +94,6 @@ export class EvaluationItemCompetencesService {
           itemCompetenceId: evaluationItemCompetenceDetail.itemCompetenceId,
         });
       await this.evaluationItemCompetencesRepository.update(where, data);
-
       evaluationItemCompetence =
         await this.evaluationItemCompetencesRepository.update(
           { id: { in: evaluationItem.data.map((item) => item.id) } },
@@ -117,11 +109,9 @@ export class EvaluationItemCompetencesService {
         data.scoreRangeId,
         evaluationTypeDetail.name,
       );
-
       evaluationItemCompetence =
         await this.evaluationItemCompetencesRepository.update(where, data);
     }
-
     const partialFinalScore = await this.scoreService.generatePartialTotalScore(
       evaluationCycle.id,
       userEvaluated.id,
@@ -154,7 +144,7 @@ export class EvaluationItemCompetencesService {
     );
   }
 
-  formatEvaluationItemCompetence(evaluation: EvaluationResponseDto, item) {
+  formatEvaluationItemCompetence(evaluation, item) {
     for (let i = 0; i < evaluation.competence.length; i++) {
       for (
         let j = 0;
