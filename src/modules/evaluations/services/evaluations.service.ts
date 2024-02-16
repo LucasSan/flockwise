@@ -64,6 +64,22 @@ export class EvaluationsService {
     };
   }
 
+  async findFeedbackList(
+    where: Prisma.UserScoreWhereInput,
+    queryParams?: QueryParams,
+  ) {
+    const result = await this.evaluationRepository.findFeedbackList(
+      where,
+      queryParams,
+    );
+    queryParams?.pagination.setTotal(result.total);
+    // const dataFormated = result.data.map(this.formatEvaluation);
+    return {
+      data: result.data || [],
+      total: result.total,
+    };
+  }
+
   async findOne(
     where: Prisma.EvaluationWhereUniqueInput,
   ): Promise<EvaluationResponseDto> {

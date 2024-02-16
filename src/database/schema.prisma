@@ -33,6 +33,7 @@ model User {
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt @default(now())
   sessions                 Session[]
+  userScores               UserScore[]
   evaluations              Evaluation[]
   userIDP                  UserIDP[]
   userLeaders              UserLeader[]
@@ -250,6 +251,7 @@ model UserScore {
   leaderScore         Decimal?
   pairScore           Decimal?
   firstFinalScore     Decimal?
+  user                User @relation(fields: [evaluatedId], references: [id])
 }
 
 model Feature {
@@ -317,6 +319,7 @@ enum EvaluationTypeEnum {
   AUTO
   LEADER
   PAIR
+  FEEDBACK
 }
 
 enum EvaluationStatusEnum {

@@ -49,8 +49,8 @@ export class EvaluationItemCompetencesRepository {
     };
   }
 
-  async findOne(where: Prisma.EvaluationItemCompetencesWhereUniqueInput) {
-    return this.prisma.evaluationItemCompetences.findUnique({
+  async findOne(where: Prisma.EvaluationItemCompetencesWhereInput) {
+    return this.prisma.evaluationItemCompetences.findFirst({
       select: {
         id: true,
         evaluationId: true,

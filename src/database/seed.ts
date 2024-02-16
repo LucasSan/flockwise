@@ -393,6 +393,11 @@ async function main() {
         weight: 35,
         organizationId: organization.id,
       },
+      {
+        name: EvaluationTypeEnum.FEEDBACK,
+        weight: 40,
+        organizationId: organization.id,
+      },
     ],
   });
 

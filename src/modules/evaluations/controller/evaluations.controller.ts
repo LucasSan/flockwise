@@ -63,6 +63,18 @@ export class EvaluationsController {
     return this.evaluationsService.findAll({}, queryParams);
   }
 
+  @Get('feedback')
+  async findFeedbackList(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ) {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.UserScoreOrderByWithRelationInput,
+    };
+    return this.evaluationsService.findFeedbackList({}, queryParams);
+  }
+
   @Get(':id')
   @ApiResponse({
     status: 200,

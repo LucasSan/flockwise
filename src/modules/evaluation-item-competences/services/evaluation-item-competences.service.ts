@@ -50,7 +50,7 @@ export class EvaluationItemCompetencesService {
   }
 
   async update(
-    where: Prisma.EvaluationItemCompetencesWhereUniqueInput,
+    where: Prisma.EvaluationItemCompetencesWhereInput,
     data: IEvaluationItemCompetence,
     user: User,
   ) {
@@ -93,13 +93,11 @@ export class EvaluationItemCompetencesService {
           },
           itemCompetenceId: evaluationItemCompetenceDetail.itemCompetenceId,
         });
-      await this.evaluationItemCompetencesRepository.update(where, data);
+      // await this.evaluationItemCompetencesRepository.update(where, data);
       evaluationItemCompetence =
         await this.evaluationItemCompetencesRepository.update(
           { id: { in: evaluationItem.data.map((item) => item.id) } },
           {
-            evaluationId: data.evaluationId,
-            itemCompetenceId: data.itemCompetenceId,
             partialScore: data.partialScore,
           },
         );
@@ -109,6 +107,8 @@ export class EvaluationItemCompetencesService {
         data.scoreRangeId,
         evaluationTypeDetail.name,
       );
+      delete data.evaluationId;
+      delete data.itemCompetenceId;
       evaluationItemCompetence =
         await this.evaluationItemCompetencesRepository.update(where, data);
     }

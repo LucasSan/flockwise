@@ -18,13 +18,15 @@ import { User } from '@modules/users/entities/user.entity';
 import { Pagination } from '@common/helpers/pagination';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
-import { Prisma } from '@prisma/client';
+import { EvaluationStatusEnum, Prisma } from '@prisma/client';
 import { QueryParams } from '@common/interfaces/reusable';
+import { EvaluationsRepository } from '@modules/evaluations/repository/evaluations.repository';
 
 @Controller('evaluation-item-competences')
 export class EvaluationItemCompetencesController {
   constructor(
     private readonly evaluationItemCompetencesService: EvaluationItemCompetencesService,
+    private readonly evaluationsRepository: EvaluationsRepository,
   ) {}
 
   @Get()
@@ -46,15 +48,29 @@ export class EvaluationItemCompetencesController {
     return this.evaluationItemCompetencesService.findOne({ id });
   }
 
-  @Patch(':id')
-  @Permission('competence:update')
+  @Patch()
+  // @Permission('competence:update')
   async update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body()
-    body: EvaluationItemCompetenceDto,
+    @Body() body: Array<EvaluationItemCompetenceDto>,
     @CurrentUser() user: User,
   ) {
-    return this.evaluationItemCompetencesService.update({ id }, body, user);
+    const evaluationId = body[0].evaluationId;
+    for (const item of body) {
+      await this.evaluationItemCompetencesService.update(
+        {
+          evaluationId: item.evaluationId,
+          itemCompetenceId: item.itemCompetenceId,
+        },
+        item,
+        user,
+      );
+    }
+    await this.evaluationsRepository.update(
+      {
+        id: evaluationId,
+      },
+      { status: EvaluationStatusEnum.COMPLETED },
+    );
   }
 
   @Delete(':id')
