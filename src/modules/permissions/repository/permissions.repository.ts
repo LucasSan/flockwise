@@ -29,6 +29,7 @@ export class PermissionsRepository {
       select: {
         id: true,
         name: true,
+        description: true,
         permissionFeature: {
           select: {
             feature: {

@@ -262,6 +262,7 @@ model Feature {
 model Permissions {
   id                Int  @id @default(autoincrement())
   name              String
+  description       String @default("No description")
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt @default(now())
   permissionFeature PermissionFeature[]

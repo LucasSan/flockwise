@@ -34,6 +34,7 @@ export class PermissionsService {
     const response: PermissionResponseDto = {
       id: permission.id,
       name: permission.name,
+      description: permission.description,
       features: [],
     };
     for (const feature of permission.permissionFeature) {

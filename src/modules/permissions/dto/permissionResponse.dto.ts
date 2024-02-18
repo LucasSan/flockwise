@@ -22,6 +22,15 @@ export class PermissionResponseDto {
   readonly name: string;
 
   @ApiProperty({
+    type: String,
+    description: 'Permission Description',
+    nullable: false,
+    required: true,
+  })
+  @IsString()
+  readonly description: string;
+
+  @ApiProperty({
     type: [FeatureResponseDto],
     description: 'Feature Object',
     nullable: false,

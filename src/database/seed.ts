@@ -625,15 +625,19 @@ async function main() {
       data: [
         {
           name: `${feature.name.toLowerCase().replace(' ', '-')}:create`,
+          description: `Create ${feature.name}`,
         },
         {
           name: `${feature.name.toLowerCase().replace(' ', '-')}:list`,
+          description: `List ${feature.name}`,
         },
         {
           name: `${feature.name.toLowerCase().replace(' ', '-')}:update`,
+          description: `Update ${feature.name}`,
         },
         {
           name: `${feature.name.toLowerCase().replace(' ', '-')}:delete`,
+          description: `Delete ${feature.name}`,
         },
       ],
     });
