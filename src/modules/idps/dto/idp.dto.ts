@@ -14,16 +14,6 @@ export class IdpDto {
 
   @ApiProperty({
     type: Number,
-    description: 'Evaluation Cycle Id',
-    nullable: true,
-    required: false,
-  })
-  @IsNumber()
-  @IsOptional()
-  readonly evaluationCycleId?: number;
-
-  @ApiProperty({
-    type: Number,
     description: 'Competence Id',
     nullable: true,
     required: false,
@@ -31,16 +21,6 @@ export class IdpDto {
   @IsNumber()
   @IsOptional()
   readonly competenceId?: number;
-
-  @ApiProperty({
-    type: Number,
-    description: 'Item Competence Id',
-    nullable: true,
-    required: false,
-  })
-  @IsNumber()
-  @IsOptional()
-  readonly itemCompetenceId?: number;
 
   @ApiProperty({
     type: Number,

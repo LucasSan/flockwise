@@ -3,9 +3,7 @@ export function mockFindAllUserIdps() {
     {
       id: 1,
       userId: 1,
-      evaluationCycleId: 1,
       competenceId: 1,
-      itemCompetenceId: 1,
       description: 'Description',
       startDate: new Date(),
       endDate: new Date(),

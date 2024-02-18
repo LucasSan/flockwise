@@ -48,18 +48,6 @@ export class IdpRepository {
             name: true,
           },
         },
-        itemCompetence: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-        evaluationCycle: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
         status: {
           select: {
             id: true,

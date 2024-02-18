@@ -1,7 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { EvaluationTypeEnum } from '@prisma/client';
 import { Type } from 'class-transformer';
-import { IsDate, IsEnum, IsNumber, IsString, IsUrl } from 'class-validator';
+import {
+  IsDate,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUrl,
+} from 'class-validator';
 
 export class UserProfileHeaderDto {
   @ApiProperty({
@@ -63,6 +70,16 @@ export class UserProfileHeaderDto {
 }
 
 export class UserProfileAboutDto {
+  @ApiProperty({
+    type: Number,
+    description: 'Id',
+    nullable: true,
+    required: false,
+  })
+  @IsNumber()
+  @IsOptional()
+  readonly id?: number;
+
   @ApiProperty({
     type: String,
     description: 'Property',

@@ -71,6 +71,7 @@ export class UsersService {
         },
         {
           property: 'Role',
+          id: user.roles.id,
           value: user.roles.name,
           icon: 'mdi:star-outline',
         },

@@ -55,12 +55,13 @@ export class EvaluationsController {
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
+    @Query('evaluationCycleId', new ParseIntPipe()) evaluationCycleId?: number,
   ): Promise<PaginatedServiceResponse<EvaluationResponseDto>> {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.EvaluationOrderByWithRelationInput,
     };
-    return this.evaluationsService.findAll({}, queryParams);
+    return this.evaluationsService.findAll({ evaluationCycleId }, queryParams);
   }
 
   @Get('feedback')

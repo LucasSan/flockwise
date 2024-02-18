@@ -99,9 +99,7 @@ model UserPerfil {
 model UserIDP {
   id                Int  @id @default(autoincrement())
   userId            Int
-  evaluationCycleId Int?
   competenceId      Int?
-  itemCompetenceId  Int?
   description       String
   startDate         DateTime
   endDate           DateTime
@@ -110,9 +108,7 @@ model UserIDP {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt @default(now())
   user              User @relation(fields: [userId], references: [id])
-  evaluationCycle   EvaluationCycle? @relation(fields: [evaluationCycleId], references: [id])
   competence        Competences? @relation(fields: [competenceId], references: [id])
-  itemCompetence    ItemCompetences? @relation(fields: [itemCompetenceId], references: [id])
   status            IDPStatus @relation(fields: [statusId], references: [id])
 }
 
@@ -168,7 +164,6 @@ model ItemCompetences {
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt @default(now())
   evaluationItemCompetences EvaluationItemCompetences[]
-  userIDP                   UserIDP[]
   competence                Competences @relation(fields: [competenceId], references: [id])
 }
 
@@ -182,7 +177,6 @@ model EvaluationCycle {
   updatedAt      DateTime @updatedAt @default(now())
   organizationId Int
   evaluations    Evaluation[]
-  userIDP        UserIDP[]
   userLeaders    UserLeader[]
   userPairs      UserPairs[]
   scoreRanges    ScoreRange[] @relation("scoreRange")
