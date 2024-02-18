@@ -52,13 +52,14 @@ export class CompetencesController {
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
-    @Query('roleId', new ParseIntPipe()) roleId?: number,
+    @Query('roleId') roleId?: number,
   ): Promise<PaginationResponse<CompetenceResponseDto>> {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.CompetencesOrderByWithRelationInput,
     };
-    return this.competencesService.findAll({ roleId }, queryParams);
+    const where = roleId ? { roleId } : {};
+    return this.competencesService.findAll(where, queryParams);
   }
 
   @Get(':id')
