@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { User } from '../../users/entities/user.entity';
 import { RoleDto } from '../dto/role.dto';
-import { Competences, Prisma, Roles } from '@prisma/client';
+import { Prisma, Roles } from '@prisma/client';
 import { RoleResponseDto } from '../dto/roleResponse.dto';
 import {
   PaginatedServiceResponse,
@@ -74,21 +74,27 @@ export class RolesRepository {
     await this.prisma.roles.delete({ where });
   }
 
-  async findCompetencesByRole(
-    where: Prisma.RolesWhereInput,
-  ): Promise<Array<Roles & { competences: Array<Competences> }>> {
-    return this.prisma.roles.findMany({
+  async findCompetencesByRole(where: Prisma.RolesWhereInput) {
+    return this.prisma.rolesCompetence.findMany({
       where: {
-        competences: {
-          some: {
-            roleId: where.id as number,
+        roleId: where.id as number,
+      },
+      select: {
+        competence: {
+          select: {
+            id: true,
+            name: true,
+            createdAt: true,
+            updatedAt: true,
           },
         },
-      },
-      include: {
-        competences: {
-          where: {
-            roleId: where.id as number,
+        roles: {
+          select: {
+            id: true,
+            name: true,
+            departmentId: true,
+            createdAt: true,
+            updatedAt: true,
           },
         },
       },

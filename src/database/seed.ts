@@ -32,10 +32,10 @@ async function main() {
   await prisma.iDPStatus.createMany({
     data: [
       {
-        name: 'Todo',
+        name: 'To Do',
       },
       {
-        name: 'Inprogress',
+        name: 'In Progress',
       },
       {
         name: 'Done',
@@ -78,48 +78,61 @@ async function main() {
     },
   });
 
+  const competecenTypes = await prisma.competenceType.createMany({
+    data: [
+      {
+        name: 'Soft Skills',
+      },
+      {
+        name: 'HardSkills',
+      },
+    ],
+  });
+
   await prisma.competences.createMany({
     data: [
       {
         name: 'Somos Total',
-        roleId: roles.id,
+        competenceTypeId: competecenTypes[0].id,
       },
       {
         name: 'Foco do Cliente',
-        roleId: roles.id,
+        competenceTypeId: competecenTypes[0].id,
       },
       {
         name: 'Accountability',
-        roleId: roles.id,
+        competenceTypeId: competecenTypes[0].id,
       },
       {
         name: 'Visao Sistemica e Estrategica',
-        roleId: roles.id,
+        competenceTypeId: competecenTypes[0].id,
       },
       {
         name: 'Planejamento e Execucao',
-        roleId: roles.id,
+        competenceTypeId: competecenTypes[0].id,
       },
       {
         name: 'Lideranca',
-        roleId: roles.id,
+        competenceTypeId: competecenTypes[0].id,
       },
       {
         name: 'Desenvolvimento de Pessoas',
-        roleId: roles.id,
+        competenceTypeId: competecenTypes[0].id,
       },
       {
         name: 'Trabalho em Equipe',
-        roleId: roles.id,
+        competenceTypeId: competecenTypes[0].id,
       },
     ],
   });
-  const listCompetences = await prisma.competences.findMany({
-    where: {
-      roleId: roles.id,
-    },
-  });
+  const listCompetences = await prisma.competences.findMany();
   for (const competence of listCompetences) {
+    await prisma.rolesCompetence.create({
+      data: {
+        competenceId: competence.id,
+        roleId: roles.id,
+      },
+    });
     if (competence.name === 'Somos Total') {
       await prisma.itemCompetences.createMany({
         data: [

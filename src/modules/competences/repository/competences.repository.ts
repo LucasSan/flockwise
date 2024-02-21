@@ -32,10 +32,22 @@ export class CompetencesRepository {
       select: {
         id: true,
         name: true,
-        roles: {
+        competenceTypes: {
           select: {
             id: true,
             name: true,
+          },
+        },
+        rolesCompetence: {
+          select: {
+            id: true,
+            roleId: true,
+            roles: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
         itemCompetences: {
@@ -50,8 +62,18 @@ export class CompetencesRepository {
       },
     });
 
+    const formattedData = [];
+    for (const item of data) {
+      const model = item.rolesCompetence.map((role) => role.roles);
+      delete item.rolesCompetence;
+      formattedData.push({
+        ...item,
+        model,
+      });
+    }
+
     return {
-      data: data || [],
+      data: formattedData || [],
       total: countTotal,
     };
   }
@@ -59,15 +81,27 @@ export class CompetencesRepository {
   async findOne(
     where: Prisma.CompetencesWhereUniqueInput,
   ): Promise<CompetenceResponseDto | null> {
-    return this.prisma.competences.findUnique({
+    const data = await this.prisma.competences.findUnique({
       where,
       select: {
         id: true,
         name: true,
-        roles: {
+        competenceTypes: {
           select: {
             id: true,
             name: true,
+          },
+        },
+        rolesCompetence: {
+          select: {
+            id: true,
+            roleId: true,
+            roles: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
         itemCompetences: {
@@ -81,6 +115,15 @@ export class CompetencesRepository {
         },
       },
     });
+
+    const formattedData = data
+      ? {
+          ...data,
+          roles: data.rolesCompetence.map((role) => role.roles),
+        }
+      : null;
+    formattedData && delete formattedData.rolesCompetence;
+    return formattedData;
   }
 
   async update(

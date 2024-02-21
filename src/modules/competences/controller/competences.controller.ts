@@ -58,7 +58,15 @@ export class CompetencesController {
       pagination,
       orderBy: sort as Prisma.CompetencesOrderByWithRelationInput,
     };
-    const where = roleId ? { roleId } : {};
+    const where: Prisma.CompetencesWhereInput =
+      (roleId && {
+        rolesCompetence: {
+          some: {
+            roleId: roleId,
+          },
+        },
+      }) ||
+      {};
     return this.competencesService.findAll(where, queryParams);
   }
 

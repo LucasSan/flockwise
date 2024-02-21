@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsObject, IsString } from 'class-validator';
+import { IsArray, IsNumber, IsString } from 'class-validator';
 import { RoleResponseDto } from '@modules/roles/dto/roleResponse.dto';
 import { ItemCompetenceResponseDto } from '@modules/item-competences/dto/item-competenceResponse.dto';
 import { Type } from 'class-transformer';
+import { CompetenceTypesResponseDto } from '@modules/competence-types/dto/competence-typesResponse.dto';
 
 export class CompetenceResponseDto {
   @ApiProperty({
@@ -24,15 +25,15 @@ export class CompetenceResponseDto {
   readonly name: string;
 
   @ApiProperty({
-    type: RoleResponseDto,
+    type: Array<RoleResponseDto>,
     description: 'Role Data',
     nullable: false,
     required: true,
+    isArray: true,
   })
-  @IsObject({
-    message: 'Role must be an object',
-  })
-  readonly roles: RoleResponseDto;
+  @IsArray()
+  @Type(() => RoleResponseDto)
+  readonly roles: Array<RoleResponseDto>;
 
   @ApiProperty({
     type: [ItemCompetenceResponseDto],
@@ -42,4 +43,12 @@ export class CompetenceResponseDto {
   })
   @Type(() => ItemCompetenceResponseDto)
   readonly itemCompetences: Array<ItemCompetenceResponseDto>;
+
+  @ApiProperty({
+    type: CompetenceTypesResponseDto,
+    description: 'Competence Type',
+    nullable: true,
+    required: false,
+  })
+  readonly competenceType?: CompetenceTypesResponseDto;
 }

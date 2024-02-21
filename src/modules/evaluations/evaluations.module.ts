@@ -10,6 +10,7 @@ import { EvaluationItemCompetencesService } from '@modules/evaluation-item-compe
 import { EvaluationItemCompetencesRepository } from '@modules/evaluation-item-competences/repository/evaluation-item-competences.repository';
 import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
 import { ScoreService } from '@modules/score/score.service';
+import { RolesCompetenceRepository } from '@modules/roles-competence/repository/roles-competence.repository';
 
 @Module({
   controllers: [EvaluationsController],
@@ -23,6 +24,7 @@ import { ScoreService } from '@modules/score/score.service';
     EvaluationItemCompetencesRepository,
     EvaluationTypesRepository,
     ScoreService,
+    RolesCompetenceRepository,
     PrismaService,
   ],
   exports: [EvaluationsService],

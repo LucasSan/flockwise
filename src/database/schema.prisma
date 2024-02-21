@@ -133,25 +133,44 @@ model Department {
 }
 
 model Roles {
-  id           Int  @id @default(autoincrement())
-  name         String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt @default(now())
-  departmentId Int
-  users        User[]
-  competences  Competences[]
-  department   Department @relation(fields: [departmentId], references: [id])
-}
-
-model Competences {
   id              Int  @id @default(autoincrement())
   name            String
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt @default(now())
+  departmentId    Int
+  users           User[]
+  department      Department @relation(fields: [departmentId], references: [id])
+  rolesCompetence RolesCompetence[]
+}
+
+model Competences {
+  id                Int  @id @default(autoincrement())
+  name              String
+  competenceTypeId  Int?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  itemCompetences   ItemCompetences[]
+  userIDP           UserIDP[]
+  rolesCompetence   RolesCompetence[]
+  competenceTypes   CompetenceType? @relation(fields: [competenceTypeId], references: [id])
+}
+
+model CompetenceType {
+  id              Int  @id @default(autoincrement())
+  name            String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt @default(now())
+  competences     Competences[]
+}
+
+model RolesCompetence {
+  id              Int  @id @default(autoincrement())
   roleId          Int
-  itemCompetences ItemCompetences[]
-  userIDP         UserIDP[]
+  competenceId    Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt @default(now())
   roles           Roles @relation(fields: [roleId], references: [id])
+  competence      Competences @relation(fields: [competenceId], references: [id])
 }
 
 model ItemCompetences {
