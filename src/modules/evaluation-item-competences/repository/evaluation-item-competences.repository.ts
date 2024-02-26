@@ -56,10 +56,31 @@ export class EvaluationItemCompetencesRepository {
         evaluationId: true,
         itemCompetenceId: true,
         partialScore: true,
+        evaluation: {
+          select: {
+            evaluationCycle: {
+              select: {
+                scoreRangeEvaluationCycle: {
+                  select: {
+                    id: true,
+                    ScoreRange: {
+                      select: {
+                        id: true,
+                        score: true,
+                        name: true,
+                        scoreName: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
         scoreRange: {
           select: {
             id: true,
-            score: true,
+            scoreName: true,
             name: true,
           },
         },

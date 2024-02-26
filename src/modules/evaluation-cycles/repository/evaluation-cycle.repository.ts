@@ -14,12 +14,29 @@ export class EvaluationCyclesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: EvaluationCycleDto, user: User): Promise<EvaluationCycle> {
-    return this.prisma.evaluationCycle.create({
+    const { scoreRangeName, ...rest } = data;
+    const result = await this.prisma.evaluationCycle.create({
       data: {
-        ...data,
+        ...rest,
         organizationId: user.organizationId,
       },
     });
+    const scoreRanges = await this.prisma.scoreRange.findMany({
+      where: {
+        organizationId: user.organizationId,
+        name: scoreRangeName,
+      },
+    });
+    for (const item of scoreRanges) {
+      await this.prisma.scoreRangeEvaluationCycle.create({
+        data: {
+          evaluationCycleId: result.id,
+          scoreRangeId: item.id,
+        },
+      });
+    }
+
+    return result;
   }
 
   async findAll(
@@ -46,6 +63,7 @@ export class EvaluationCyclesRepository {
       },
       where: {
         organizationId: user.organizationId,
+        isActive: true,
       },
     });
 
@@ -85,8 +103,11 @@ export class EvaluationCyclesRepository {
   }
 
   async delete(where: Prisma.EvaluationCycleWhereUniqueInput): Promise<void> {
-    await this.prisma.evaluationCycle.delete({
+    await this.prisma.evaluationCycle.update({
       where,
+      data: {
+        isActive: false,
+      },
     });
   }
 

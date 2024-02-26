@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsArray, IsNumber, IsString } from 'class-validator';
 
 export class ScoreRangeDto {
   @ApiProperty({
@@ -19,13 +20,26 @@ export class ScoreRangeDto {
   })
   @IsNumber()
   readonly score: number;
+}
 
+export class GroupScoreRangeDto {
   @ApiProperty({
-    type: Number,
-    description: 'Evaluation Cycle Id',
+    type: String,
+    description: 'Group Score Range Name',
     nullable: false,
     required: true,
   })
-  @IsNumber()
-  readonly evaluationCycleId: number;
+  @IsString()
+  readonly name: string;
+
+  @ApiProperty({
+    type: Array<ScoreRangeDto>,
+    description: 'Score Range List',
+    nullable: false,
+    required: true,
+    isArray: true,
+  })
+  @IsArray()
+  @Type(() => ScoreRangeDto)
+  readonly scores: Array<ScoreRangeDto>;
 }

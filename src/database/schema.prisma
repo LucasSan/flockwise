@@ -195,24 +195,37 @@ model EvaluationCycle {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt @default(now())
   organizationId Int
+  isActive        Boolean    @default(true)
   evaluations    Evaluation[]
   userLeaders    UserLeader[]
   userPairs      UserPairs[]
-  scoreRanges    ScoreRange[] @relation("scoreRange")
   organization   Organization @relation(fields: [organizationId], references: [id])
+  scoreRangeEvaluationCycle ScoreRangeEvaluationCycle[]
 }
 
 model ScoreRange {
   id                        Int  @id @default(autoincrement())
   name                      String
+  scoreName                 String
   score                     Int
   organizationId            Int
-  evaluationCycleId         Int
+  isActive                  Boolean @default(true)
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt @default(now())
-  evaluationCycles          EvaluationCycle[] @relation("scoreRange")
   organization              Organization @relation(fields: [organizationId], references: [id])
   evaluationItemCompetences EvaluationItemCompetences[]
+  scoreRangeEvaluationCycle ScoreRangeEvaluationCycle[] 
+}
+
+model ScoreRangeEvaluationCycle {
+  id                        Int  @id @default(autoincrement())
+  scoreRangeId              Int
+  evaluationCycleId         Int
+  isActive                  Boolean @default(true)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt @default(now())
+  ScoreRange                ScoreRange @relation(fields: [scoreRangeId], references: [id])
+  EvaluationCycle           EvaluationCycle @relation(fields: [evaluationCycleId], references: [id], onDelete: Cascade)
 }
 
 model EvaluationType {

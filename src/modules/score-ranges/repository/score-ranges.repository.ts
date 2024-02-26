@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
-import { ScoreRangeDto } from '../dto/score-range.dto';
 import { Prisma, ScoreRange } from '@prisma/client';
 import { User } from '@modules/users/entities/user.entity';
 import { ScoreRangeResponseDto } from '../dto/score-rangeResponse.dto';
@@ -12,7 +11,7 @@ import {
 @Injectable()
 export class ScoreRangesRepository {
   constructor(private readonly prisma: PrismaService) {}
-  async create(data: ScoreRangeDto, user: User): Promise<ScoreRange> {
+  async create(data, user: User): Promise<ScoreRange> {
     return this.prisma.scoreRange.create({
       data: {
         ...data,
@@ -37,6 +36,7 @@ export class ScoreRangesRepository {
       select: {
         id: true,
         name: true,
+        scoreName: true,
         score: true,
       },
       where,
@@ -55,6 +55,7 @@ export class ScoreRangesRepository {
       select: {
         id: true,
         name: true,
+        scoreName: true,
         score: true,
       },
       where,
@@ -63,7 +64,7 @@ export class ScoreRangesRepository {
 
   async update(
     where: Prisma.ScoreRangeWhereUniqueInput,
-    data: ScoreRangeDto,
+    data,
   ): Promise<ScoreRange> {
     return this.prisma.scoreRange.update({
       where,

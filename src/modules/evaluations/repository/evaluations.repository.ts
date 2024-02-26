@@ -60,7 +60,7 @@ export class EvaluationsRepository {
               select: {
                 id: true,
                 score: true,
-                name: true,
+                scoreName: true,
               },
             },
             itemCompetence: {

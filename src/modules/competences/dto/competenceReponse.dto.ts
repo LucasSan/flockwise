@@ -5,6 +5,26 @@ import { ItemCompetenceResponseDto } from '@modules/item-competences/dto/item-co
 import { Type } from 'class-transformer';
 import { CompetenceTypesResponseDto } from '@modules/competence-types/dto/competence-typesResponse.dto';
 
+export class BasicResponseDto {
+  @ApiProperty({
+    type: Number,
+    description: 'Id',
+    nullable: false,
+    required: true,
+  })
+  @IsNumber()
+  readonly id: number;
+
+  @ApiProperty({
+    type: String,
+    description: 'Name',
+    nullable: false,
+    required: true,
+  })
+  @IsString()
+  readonly name: string;
+}
+
 export class CompetenceResponseDto {
   @ApiProperty({
     type: Number,

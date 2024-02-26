@@ -41,4 +41,13 @@ export class EvaluationCycleDto {
   @Type(() => Date)
   @IsDate()
   readonly cycleEndAt: Date;
+
+  @ApiProperty({
+    type: String,
+    description: 'Evaluation Cycle score range name',
+    nullable: false,
+    required: true,
+  })
+  @IsString()
+  readonly scoreRangeName: string;
 }

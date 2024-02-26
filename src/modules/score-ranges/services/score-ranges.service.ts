@@ -1,37 +1,37 @@
 import { Injectable } from '@nestjs/common';
-import { ScoreRangeDto } from '../dto/score-range.dto';
+import { GroupScoreRangeDto } from '../dto/score-range.dto';
 import { Prisma, ScoreRange } from '@prisma/client';
 import { ScoreRangesRepository } from '../repository/score-ranges.repository';
 import { User } from '@modules/users/entities/user.entity';
-import { ScoreRangeResponseDto } from '../dto/score-rangeResponse.dto';
-import {
-  PaginatedServiceResponse,
-  QueryParams,
-} from '@common/interfaces/reusable';
+import { QueryParams } from '@common/interfaces/reusable';
 
 @Injectable()
 export class ScoreRangesService {
   constructor(private readonly scoreRangesRepository: ScoreRangesRepository) {}
-  async create(data: ScoreRangeDto, user: User): Promise<ScoreRange> {
-    return this.scoreRangesRepository.create(data, user);
+  async create(data: GroupScoreRangeDto, user: User): Promise<void> {
+    for (const item of data.scores) {
+      await this.scoreRangesRepository.create(
+        {
+          name: data.name,
+          scoreName: item.name,
+          score: +item.score,
+        },
+        user,
+      );
+    }
   }
 
-  async findAll(
-    where: Prisma.ScoreRangeWhereInput,
-    queryParams?: QueryParams,
-  ): Promise<PaginatedServiceResponse<ScoreRangeResponseDto>> {
+  async findAll(where: Prisma.ScoreRangeWhereInput, queryParams?: QueryParams) {
     return this.scoreRangesRepository.findAll(where, queryParams);
   }
 
-  async findOne(
-    where: Prisma.ScoreRangeWhereUniqueInput,
-  ): Promise<ScoreRangeResponseDto> {
+  async findOne(where: Prisma.ScoreRangeWhereUniqueInput) {
     return this.scoreRangesRepository.findOne(where);
   }
 
   async update(
     where: Prisma.ScoreRangeWhereUniqueInput,
-    data: ScoreRangeDto,
+    data: GroupScoreRangeDto,
   ): Promise<ScoreRange> {
     return this.scoreRangesRepository.update(where, data);
   }

@@ -8,27 +8,19 @@ import {
   Delete,
   ParseIntPipe,
   HttpCode,
-  NotFoundException,
   Query,
 } from '@nestjs/common';
 import { ScoreRangesService } from '../services/score-ranges.service';
-import { ScoreRangeDto } from '../dto/score-range.dto';
+import { GroupScoreRangeDto } from '../dto/score-range.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
-import {
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
-  ApiResponse,
-} from '@nestjs/swagger';
+import { ApiNoContentResponse, ApiResponse } from '@nestjs/swagger';
 import { ScoreRangeResponseDto } from '../dto/score-rangeResponse.dto';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { Pagination } from '@common/helpers/pagination';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
-import {
-  PaginatedServiceResponse,
-  QueryParams,
-} from '@common/interfaces/reusable';
+import { QueryParams } from '@common/interfaces/reusable';
 import { Prisma } from '@prisma/client';
 
 @Controller('score-ranges')
@@ -42,12 +34,12 @@ export class ScoreRangesController {
     type: ScoreRangeResponseDto,
   })
   @Permission('score-ranges:create')
-  async create(
-    @Body() body: ScoreRangeDto,
-    @CurrentUser() user: User,
-  ): Promise<ScoreRangeResponseDto> {
-    const result = await this.scoreRangesService.create(body, user);
-    return this.scoreRangesService.findOne({ id: result.id });
+  async create(@Body() body: GroupScoreRangeDto, @CurrentUser() user: User) {
+    await this.scoreRangesService.create(body, user);
+    return this.scoreRangesService.findAll(
+      {},
+      { pagination: new Pagination(0, 10) },
+    );
   }
 
   @Get()
@@ -60,30 +52,12 @@ export class ScoreRangesController {
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
-  ): Promise<PaginatedServiceResponse<ScoreRangeResponseDto>> {
+  ) {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.ScoreRangeOrderByWithRelationInput,
     };
     return this.scoreRangesService.findAll({}, queryParams);
-  }
-
-  @Get(':id')
-  @ApiResponse({
-    status: 200,
-    description: 'Score Range by Id',
-    type: ScoreRangeResponseDto,
-  })
-  @ApiNotFoundResponse({
-    description: 'Score Range not found!',
-  })
-  @Permission('score-ranges:list')
-  async findOne(
-    @Param('id', ParseIntPipe) id: number,
-  ): Promise<ScoreRangeResponseDto> {
-    const result = await this.scoreRangesService.findOne({ id });
-    if (!result) throw new NotFoundException('Score Range not found!');
-    return result;
   }
 
   @Patch(':id')
@@ -95,10 +69,13 @@ export class ScoreRangesController {
   @Permission('score-ranges:update')
   async update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: ScoreRangeDto,
-  ): Promise<ScoreRangeResponseDto> {
+    @Body() body: GroupScoreRangeDto,
+  ) {
     await this.scoreRangesService.update({ id }, body);
-    return this.scoreRangesService.findOne({ id });
+    return this.scoreRangesService.findAll(
+      { id },
+      { pagination: new Pagination(0, 10) },
+    );
   }
 
   @Delete(':id')
