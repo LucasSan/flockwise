@@ -28,6 +28,7 @@ import configuration from './config/configuration';
 import { MailerModule } from '@modules/mailer/mailer.module';
 import { RolesCompetenceModule } from '@modules/roles-competence/roles-competence.module';
 import { CompetenceTypesModule } from '@modules/competence-types/competence-types.module';
+import { EvaluationManagementModule } from '@modules/evaluation-management/evaluation-management.module';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { CompetenceTypesModule } from '@modules/competence-types/competence-type
     EvaluationsModule,
     RolesCompetenceModule,
     CompetenceTypesModule,
+    EvaluationManagementModule,
   ],
   controllers: [CoreAppController],
   providers: [

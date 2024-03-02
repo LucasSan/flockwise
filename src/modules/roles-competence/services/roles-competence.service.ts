@@ -27,23 +27,10 @@ export class RolesCompetenceService {
     );
     const model: Array<RolesCompetenceResponseDto> = [];
     for (const item of result.data) {
-      const found = model.find((role) => role.roleId === item.roleId);
-      if (found) {
-        found.competences.push({
-          id: item.competence.id,
-          name: item.competence.name,
-        });
-        continue;
-      }
-
       model.push({
-        roleId: item.roleId,
-        competences: [
-          {
-            id: item.competence.id,
-            name: item.competence.name,
-          },
-        ],
+        id: item.id,
+        roleName: item.roles.name,
+        competenceName: item.competence.name,
       });
     }
 

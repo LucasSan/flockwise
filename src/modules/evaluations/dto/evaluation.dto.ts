@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { EvaluationStatusEnum } from '@prisma/client';
-import { IsEnum, IsNumber } from 'class-validator';
+import { IsEnum, IsNumber, IsOptional } from 'class-validator';
 
 export class EvaluationDto {
   @ApiProperty({

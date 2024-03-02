@@ -1,6 +1,26 @@
+import { ScoreRangeResponseDto } from '@modules/score-ranges/dto/score-rangeResponse.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
+
+export class ScoreRangeEvaluationCycleResponseDto {
+  @ApiProperty({
+    type: Number,
+    description: 'Score Range Id',
+    nullable: false,
+    required: true,
+  })
+  @IsNumber()
+  readonly scoreRangeId: number;
+
+  @ApiProperty({
+    type: ScoreRangeResponseDto,
+    description: 'Score Range Response',
+    nullable: false,
+    required: true,
+  })
+  readonly scoreRange: ScoreRangeResponseDto;
+}
 
 export class EvaluationCycleResponseDto {
   @ApiProperty({
@@ -50,4 +70,13 @@ export class EvaluationCycleResponseDto {
   @Type(() => Date)
   @IsDate()
   readonly cycleEndAt: Date;
+
+  @ApiProperty({
+    type: Array<ScoreRangeEvaluationCycleResponseDto>,
+    isArray: true,
+    description: 'Evaluation Cycle Score Range',
+    nullable: false,
+    required: true,
+  })
+  readonly scoreRangeEvaluationCycle: Array<ScoreRangeEvaluationCycleResponseDto>;
 }

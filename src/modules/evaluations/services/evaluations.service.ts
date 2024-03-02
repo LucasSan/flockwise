@@ -12,6 +12,7 @@ import {
 } from '@common/interfaces/reusable';
 import { EvaluationItemCompetencesService } from '@modules/evaluation-item-competences/services/evaluation-item-competences.service';
 import { RolesCompetenceRepository } from '@modules/roles-competence/repository/roles-competence.repository';
+import { formatEvaluation } from './mapper';
 
 @Injectable()
 export class EvaluationsService {
@@ -68,7 +69,7 @@ export class EvaluationsService {
   ): Promise<PaginatedServiceResponse<EvaluationResponseDto>> {
     const result = await this.evaluationRepository.findAll(where, queryParams);
     queryParams?.pagination.setTotal(result.total);
-    const dataFormated = result.data.map(this.formatEvaluation);
+    const dataFormated = result.data.map(formatEvaluation);
     return {
       data: dataFormated || [],
       total: result.total,
@@ -84,7 +85,21 @@ export class EvaluationsService {
       queryParams,
     );
     queryParams?.pagination.setTotal(result.total);
-    // const dataFormated = result.data.map(this.formatEvaluation);
+    return {
+      data: result.data || [],
+      total: result.total,
+    };
+  }
+
+  async findFeedbackByEvaluatedId(
+    where: Prisma.UserScoreWhereInput,
+    queryParams?: QueryParams,
+  ) {
+    const result = await this.evaluationRepository.findFeedbackByEvaluatedId(
+      where,
+      queryParams,
+    );
+    queryParams?.pagination.setTotal(result.total);
     return {
       data: result.data || [],
       total: result.total,
@@ -95,7 +110,7 @@ export class EvaluationsService {
     where: Prisma.EvaluationWhereUniqueInput,
   ): Promise<EvaluationResponseDto> {
     const result = await this.evaluationRepository.findOne(where);
-    return this.formatEvaluation(result);
+    return formatEvaluation(result);
   }
 
   async findItemCompetencesByEvaluationId(
@@ -118,43 +133,5 @@ export class EvaluationsService {
     await this.evaluationItemCompetencesService.delete({
       evaluationId: where.id,
     });
-  }
-
-  formatEvaluation(element) {
-    if (!element) return null;
-    let result = [];
-    result = [];
-    for (let j = 0; j < element.evaluationItemCompetences.length; j++) {
-      const itemCompetenceModel = element.evaluationItemCompetences[j];
-      const competenceModel = itemCompetenceModel.itemCompetence.competence;
-      const scoreRangeModel = itemCompetenceModel.scoreRange;
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { competence, ...rest } = itemCompetenceModel;
-      const { itemCompetence } = rest;
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { competence: excludeCompetenceModel, ...restItemCompetence } =
-        itemCompetence;
-      competenceModel.itemCompetences = [
-        {
-          ...restItemCompetence,
-          score: scoreRangeModel,
-        },
-      ];
-
-      const indexResult = result.findIndex(
-        (item) => item.id === competenceModel.id,
-      );
-      if (indexResult !== -1) {
-        result[indexResult].itemCompetences.push({
-          ...restItemCompetence,
-          score: scoreRangeModel,
-        });
-      } else {
-        result.push(competenceModel);
-      }
-    }
-    delete element.evaluationItemCompetences;
-    element.competence = result;
-    return element;
   }
 }

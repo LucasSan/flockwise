@@ -1,22 +1,31 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsNumber } from 'class-validator';
+import { IsNumber, IsString } from 'class-validator';
 
 export class RolesCompetenceResponseDto {
   @ApiProperty({
     type: Number,
-    description: 'Role Id',
+    description: 'Id',
     nullable: false,
     required: true,
   })
   @IsNumber()
-  readonly roleId: number;
+  readonly id: number;
 
   @ApiProperty({
-    type: Array<{ id: number; name: string }>,
-    description: 'Competences List',
+    type: String,
+    description: 'Competences Name',
     nullable: false,
     required: true,
   })
-  @IsArray()
-  readonly competences: Array<{ id: number; name: string }>;
+  @IsString()
+  readonly competenceName: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'Role Name',
+    nullable: false,
+    required: true,
+  })
+  @IsString()
+  readonly roleName: string;
 }

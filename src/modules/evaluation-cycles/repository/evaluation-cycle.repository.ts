@@ -60,6 +60,19 @@ export class EvaluationCyclesRepository {
         description: true,
         cycleStartAt: true,
         cycleEndAt: true,
+        scoreRangeEvaluationCycle: {
+          select: {
+            scoreRangeId: true,
+            scoreRange: {
+              select: {
+                id: true,
+                score: true,
+                name: true,
+                scoreName: true,
+              },
+            },
+          },
+        },
       },
       where: {
         organizationId: user.organizationId,
@@ -84,6 +97,19 @@ export class EvaluationCyclesRepository {
         description: true,
         cycleStartAt: true,
         cycleEndAt: true,
+        scoreRangeEvaluationCycle: {
+          select: {
+            scoreRangeId: true,
+            scoreRange: {
+              select: {
+                id: true,
+                score: true,
+                name: true,
+                scoreName: true,
+              },
+            },
+          },
+        },
       },
       where: {
         ...where,
@@ -96,10 +122,32 @@ export class EvaluationCyclesRepository {
     where: Prisma.EvaluationCycleWhereUniqueInput,
     data: EvaluationCycleDto,
   ): Promise<EvaluationCycle> {
-    return this.prisma.evaluationCycle.update({
+    const { scoreRangeName, ...rest } = data;
+    const result = await this.prisma.evaluationCycle.update({
       where,
-      data,
+      data: rest,
     });
+    const scoreRanges = await this.prisma.scoreRange.findMany({
+      where: {
+        organizationId: result.organizationId,
+        name: scoreRangeName,
+      },
+    });
+    for (const item of scoreRanges) {
+      await this.prisma.scoreRangeEvaluationCycle.deleteMany({
+        where: {
+          evaluationCycleId: result.id,
+          scoreRangeId: item.id,
+        },
+      });
+      await this.prisma.scoreRangeEvaluationCycle.create({
+        data: {
+          evaluationCycleId: result.id,
+          scoreRangeId: item.id,
+        },
+      });
+    }
+    return result;
   }
 
   async delete(where: Prisma.EvaluationCycleWhereUniqueInput): Promise<void> {

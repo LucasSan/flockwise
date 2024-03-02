@@ -63,7 +63,7 @@ export class EvaluationItemCompetencesRepository {
                 scoreRangeEvaluationCycle: {
                   select: {
                     id: true,
-                    ScoreRange: {
+                    scoreRange: {
                       select: {
                         id: true,
                         score: true,

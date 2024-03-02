@@ -224,8 +224,8 @@ model ScoreRangeEvaluationCycle {
   isActive                  Boolean @default(true)
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt @default(now())
-  ScoreRange                ScoreRange @relation(fields: [scoreRangeId], references: [id])
-  EvaluationCycle           EvaluationCycle @relation(fields: [evaluationCycleId], references: [id], onDelete: Cascade)
+  scoreRange                ScoreRange @relation(fields: [scoreRangeId], references: [id])
+  evaluationCycle           EvaluationCycle @relation(fields: [evaluationCycleId], references: [id], onDelete: Cascade)
 }
 
 model EvaluationType {
@@ -252,6 +252,8 @@ model Evaluation {
   user                      User @relation(fields: [userId], references: [id])
   userEvaluator             User @relation(name: "evaluator", fields: [evaluatorId], references: [id])
   evaluationType            EvaluationType @relation(fields: [evaluationTypeId], references: [id])
+
+  @@unique([userId, evaluatorId, evaluationCycleId])
 }
 
 model EvaluationItemCompetences {
@@ -262,7 +264,7 @@ model EvaluationItemCompetences {
   itemCompetenceId  Int
   scoreRangeId      Int?
   partialScore      Decimal?
-  evaluation        Evaluation @relation(fields: [evaluationId], references: [id])
+  evaluation        Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   itemCompetence    ItemCompetences @relation(fields: [itemCompetenceId], references: [id])
   scoreRange        ScoreRange? @relation(fields: [scoreRangeId], references: [id])
 }

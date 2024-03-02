@@ -12,8 +12,12 @@ async function main() {
   await prisma.evaluationItemCompetences.deleteMany();
   await prisma.evaluation.deleteMany();
   await prisma.evaluationType.deleteMany();
+  await prisma.rolesCompetence.deleteMany();
   await prisma.itemCompetences.deleteMany();
+  await prisma.competenceType.deleteMany();
   await prisma.competences.deleteMany();
+  await prisma.userPairs.deleteMany();
+  await prisma.userLeader.deleteMany();
   await prisma.user.deleteMany();
 
   await prisma.roles.deleteMany();
@@ -78,7 +82,7 @@ async function main() {
     },
   });
 
-  const competecenTypes = await prisma.competenceType.createMany({
+  await prisma.competenceType.createMany({
     data: [
       {
         name: 'Soft Skills',
@@ -88,6 +92,8 @@ async function main() {
       },
     ],
   });
+
+  const competecenTypes = await prisma.competenceType.findMany();
 
   await prisma.competences.createMany({
     data: [
@@ -491,6 +497,30 @@ async function main() {
     },
   });
 
+  await prisma.userLeader.create({
+    data: {
+      leaderId: users[1].id,
+      userId: users[0].id,
+      evaluationCycleId: evaluationCycle.id,
+    },
+  });
+
+  await prisma.userPairs.create({
+    data: {
+      pairId: users[2].id,
+      userId: users[0].id,
+      evaluationCycleId: evaluationCycle.id,
+    },
+  });
+
+  await prisma.userPairs.create({
+    data: {
+      pairId: users[3].id,
+      userId: users[0].id,
+      evaluationCycleId: evaluationCycle.id,
+    },
+  });
+
   await prisma.evaluation.createMany({
     data: [
       {
@@ -528,7 +558,7 @@ async function main() {
   const itemCompetences = await prisma.itemCompetences.findMany();
   const scoreGood = await prisma.scoreRange.findFirst({
     where: {
-      name: 'Good',
+      scoreName: 'Good',
     },
   });
   for (const evaluation of evaluations) {

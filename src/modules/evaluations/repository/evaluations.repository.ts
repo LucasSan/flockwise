@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
-import { Evaluation, Prisma } from '@prisma/client';
+import { Evaluation, EvaluationTypeEnum, Prisma } from '@prisma/client';
 import { QueryParams } from '@common/interfaces/reusable';
 import { EvaluationUpdateDto } from '../dto/evaluationUpdate.dto';
+import { formatEvaluation } from '../services/mapper';
 
 @Injectable()
 export class EvaluationsRepository {
@@ -90,8 +91,8 @@ export class EvaluationsRepository {
     };
   }
 
-  async findOne(where: Prisma.EvaluationWhereUniqueInput) {
-    return this.prisma.evaluation.findUnique({
+  async findOne(where: Prisma.EvaluationWhereInput) {
+    return this.prisma.evaluation.findFirst({
       select: {
         id: true,
         status: true,
@@ -171,7 +172,7 @@ export class EvaluationsRepository {
     const countTotal = await this.prisma.userScore.count({
       where,
     });
-    const data = await this.prisma.userScore.findMany({
+    const dataUserScore = await this.prisma.userScore.findMany({
       take: pagination?.limit ? +pagination.limit : undefined,
       skip: pagination?.offset ? +pagination.offset : undefined,
       orderBy,
@@ -194,7 +195,95 @@ export class EvaluationsRepository {
     });
 
     return {
-      data: data || [],
+      data: dataUserScore || [],
+      total: countTotal,
+    };
+  }
+
+  async findFeedbackByEvaluatedId(
+    where: Prisma.UserScoreWhereInput,
+    queryParams?: QueryParams,
+  ) {
+    const { orderBy, pagination } = queryParams ?? {};
+
+    const countTotal = await this.prisma.userScore.count({
+      where,
+    });
+    const dataUserScore = await this.prisma.userScore.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
+      orderBy,
+      select: {
+        id: true,
+        autoScore: true,
+        leaderScore: true,
+        pairScore: true,
+        firstFinalScore: true,
+        evaluatedId: true,
+        evaluationCycleId: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+      where,
+    });
+
+    let result;
+
+    const evaluations = await this.findAll({
+      userId: Number(where.evaluatedId),
+    });
+    for (const item of evaluations.data) {
+      const itemData = formatEvaluation(item);
+      if (!result) {
+        result = itemData;
+        continue;
+      }
+
+      for (
+        let indexCompetence = 0;
+        indexCompetence < itemData.competence.length;
+        indexCompetence++
+      ) {
+        for (
+          let indexItemCompetence = 0;
+          indexItemCompetence <
+          itemData.competence[indexCompetence].itemCompetences.length;
+          indexItemCompetence++
+        ) {
+          const itemCompetenceModel =
+            itemData.competence[indexCompetence].itemCompetences[
+              indexItemCompetence
+            ];
+
+          if (item.evaluationType.name === EvaluationTypeEnum.LEADER) {
+            result.competence[indexCompetence].itemCompetences[
+              indexItemCompetence
+            ].leaderScore = itemCompetenceModel.score;
+          }
+          if (item.evaluationType.name === EvaluationTypeEnum.PAIR) {
+            if (
+              !result.competence[indexCompetence].itemCompetences[
+                indexItemCompetence
+              ].pair
+            ) {
+              result.competence[indexCompetence].itemCompetences[
+                indexItemCompetence
+              ].pair = [];
+            }
+            result.competence[indexCompetence].itemCompetences[
+              indexItemCompetence
+            ].pair.push({ pairScore: itemCompetenceModel.score });
+          }
+        }
+      }
+    }
+
+    return {
+      data: result || [],
       total: countTotal,
     };
   }

@@ -28,6 +28,7 @@ import { Prisma } from '@prisma/client';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { Pagination } from '@common/helpers/pagination';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
+import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
 
 @Controller('evaluations')
 export class EvaluationsController {
@@ -68,12 +69,34 @@ export class EvaluationsController {
   async findFeedbackList(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
+    @Query('evaluatedId', new IntDefaultValuePipe()) evaluatedId?: number,
   ) {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.UserScoreOrderByWithRelationInput,
     };
-    return this.evaluationsService.findFeedbackList({}, queryParams);
+    return this.evaluationsService.findFeedbackList(
+      {
+        ...(evaluatedId && { evaluatedId }),
+      },
+      queryParams,
+    );
+  }
+
+  @Get('feedback/:evaluatedId')
+  async findFeedbackByEvaluatedId(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @Param('evaluatedId', new IntDefaultValuePipe()) evaluatedId: number,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ) {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.UserScoreOrderByWithRelationInput,
+    };
+    return this.evaluationsService.findFeedbackByEvaluatedId(
+      { evaluatedId },
+      queryParams,
+    );
   }
 
   @Get(':id')
