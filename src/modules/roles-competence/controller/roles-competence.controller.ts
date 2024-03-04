@@ -19,6 +19,7 @@ import { QueryParams } from '@common/interfaces/reusable';
 import { Prisma } from '@prisma/client';
 import { RolesCompetenceService } from '../services/roles-competence.service';
 import { RolesCompetenceDto } from '../dto/roles-competence.dto';
+import { Permission } from '@auth/decorators/permission.decorator';
 
 @Controller('roles-competence')
 export class RolesCompetenceController {
@@ -27,12 +28,20 @@ export class RolesCompetenceController {
   ) {}
 
   @Post()
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:create'],
+  })
   async create(@Body() body: RolesCompetenceDto) {
     const result = await this.rolesCompetenceService.create(body);
     return this.rolesCompetenceService.findOne({ id: result.id });
   }
 
   @Get()
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -48,6 +57,10 @@ export class RolesCompetenceController {
   @ApiNotFoundResponse({
     description: 'Roles Competence not found!',
   })
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:list'],
+  })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const result = await this.rolesCompetenceService.findOne({ id });
     if (!result) throw new NotFoundException('Roles Competence not found!');
@@ -55,6 +68,10 @@ export class RolesCompetenceController {
   }
 
   @Patch(':id')
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: RolesCompetenceDto,
@@ -66,6 +83,10 @@ export class RolesCompetenceController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.rolesCompetenceService.delete({ id });
   }

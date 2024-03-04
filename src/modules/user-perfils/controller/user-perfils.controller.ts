@@ -22,13 +22,13 @@ export class UserPerfilsController {
   constructor(private readonly userPerfilsService: UserPerfilsService) {}
 
   @Post()
-  @Permission('user-perfils:create')
+  // @Permission('user-perfils:create')
   async create(@Body() body: UserPerfilDto, @CurrentUser() user: User) {
     return this.userPerfilsService.create(body, user);
   }
 
   @Get()
-  @Permission('user-perfils:list')
+  // @Permission('user-perfils:list')
   async findAll() {
     return this.userPerfilsService.findAll();
   }
@@ -37,7 +37,7 @@ export class UserPerfilsController {
   @ApiNotFoundResponse({
     description: 'User Perfil not found!',
   })
-  @Permission('user-perfils:list')
+  // @Permission('user-perfils:list')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const result = await this.userPerfilsService.findOne({ id });
     if (!result) throw new NotFoundException('User Perfil not found!');
@@ -45,7 +45,7 @@ export class UserPerfilsController {
   }
 
   @Patch(':id')
-  @Permission('user-perfils:update')
+  // @Permission('user-perfils:update')
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UserPerfilDto,
@@ -57,7 +57,7 @@ export class UserPerfilsController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('user-perfils:delete')
+  // @Permission('user-perfils:delete')
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.userPerfilsService.delete({ id });
   }

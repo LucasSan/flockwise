@@ -43,7 +43,7 @@ export class EvaluationTypesController {
     description: 'Create Evaluation Type',
     type: EvaluationTypeResponseDto,
   })
-  @Permission('evaluation-types:create')
+  // @Permission('evaluation-types:create')
   async create(
     @Body() body: EvaluationTypeDto,
     @CurrentUser() user: User,
@@ -58,7 +58,7 @@ export class EvaluationTypesController {
     description: 'List Evaluation Type',
     type: [EvaluationTypeResponseDto],
   })
-  @Permission('evaluation-types:list')
+  // @Permission('evaluation-types:list')
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,
@@ -80,7 +80,7 @@ export class EvaluationTypesController {
   @ApiNotFoundResponse({
     description: 'Evaluation Type not found!',
   })
-  @Permission('evaluation-types:list')
+  // @Permission('evaluation-types:list')
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,
@@ -96,7 +96,7 @@ export class EvaluationTypesController {
     description: 'Update Evaluation Type by Id',
     type: EvaluationTypeResponseDto,
   })
-  @Permission('evaluation-types:update')
+  // @Permission('evaluation-types:update')
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: EvaluationTypeDto,
@@ -109,7 +109,7 @@ export class EvaluationTypesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('evaluation-types:delete')
+  // @Permission('evaluation-types:delete')
   async delete(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,

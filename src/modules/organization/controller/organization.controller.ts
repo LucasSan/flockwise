@@ -39,7 +39,10 @@ export class OrganizationController {
     description: 'Create Organization',
     type: OrganizationResponseDto,
   })
-  @Permission('organization:create')
+  @Permission({
+    feature: 'Organization',
+    permissions: ['organization:create'],
+  })
   async create(
     @Body() body: OrganizationDto,
   ): Promise<OrganizationResponseDto> {
@@ -53,7 +56,10 @@ export class OrganizationController {
     description: 'List Organizations',
     type: [OrganizationResponseDto],
   })
-  @Permission('organization:list')
+  @Permission({
+    feature: 'Organization',
+    permissions: ['organization:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -74,7 +80,10 @@ export class OrganizationController {
   @ApiNotFoundResponse({
     description: 'Evaluation not found!',
   })
-  @Permission('organization:list')
+  @Permission({
+    feature: 'Organization',
+    permissions: ['organization:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<OrganizationResponseDto> {
@@ -89,7 +98,10 @@ export class OrganizationController {
     description: 'Update Organization by Id',
     type: OrganizationResponseDto,
   })
-  @Permission('organization:update')
+  @Permission({
+    feature: 'Organization',
+    permissions: ['organization:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: OrganizationDto,
@@ -101,7 +113,10 @@ export class OrganizationController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('organization:delete')
+  @Permission({
+    feature: 'Organization',
+    permissions: ['organization:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.organizationService.delete({ id });
   }

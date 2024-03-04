@@ -39,7 +39,10 @@ export class FeaturesController {
     description: 'Create Feature',
     type: FeatureResponseDto,
   })
-  @Permission('features:create')
+  @Permission({
+    feature: 'Features',
+    permissions: ['features:create'],
+  })
   async create(@Body() body: FeatureDto): Promise<FeatureResponseDto> {
     const result = await this.featuresService.create(body);
     return this.featuresService.findOne({ id: result.id });
@@ -51,7 +54,10 @@ export class FeaturesController {
     description: 'List Features',
     type: [FeatureResponseDto],
   })
-  @Permission('features:list')
+  @Permission({
+    feature: 'Features',
+    permissions: ['features:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -72,7 +78,10 @@ export class FeaturesController {
   @ApiNotFoundResponse({
     description: 'Feature not found!',
   })
-  @Permission('features:list')
+  @Permission({
+    feature: 'Features',
+    permissions: ['features:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<FeatureResponseDto> {
@@ -87,7 +96,10 @@ export class FeaturesController {
     description: 'Update Feature by Id',
     type: FeatureResponseDto,
   })
-  @Permission('features:update')
+  @Permission({
+    feature: 'Features',
+    permissions: ['features:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: FeatureDto,
@@ -99,7 +111,10 @@ export class FeaturesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('features:delete')
+  @Permission({
+    feature: 'Features',
+    permissions: ['features:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.featuresService.delete({ id });
   }

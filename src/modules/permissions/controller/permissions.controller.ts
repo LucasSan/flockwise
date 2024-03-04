@@ -39,7 +39,10 @@ export class PermissionsController {
     description: 'Create Permission',
     type: PermissionResponseDto,
   })
-  @Permission('permissions:create')
+  @Permission({
+    feature: 'Permissions',
+    permissions: ['permissions:create'],
+  })
   async create(@Body() body: PermissionDto): Promise<PermissionResponseDto> {
     const result = await this.permissionsService.create(body);
     return this.permissionsService.findOne({ id: result.id });
@@ -51,7 +54,10 @@ export class PermissionsController {
     description: 'List Permissions',
     type: [PermissionResponseDto],
   })
-  @Permission('permissions:list')
+  @Permission({
+    feature: 'Permissions',
+    permissions: ['permissions:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -72,7 +78,10 @@ export class PermissionsController {
   @ApiNotFoundResponse({
     description: 'Permission not found!',
   })
-  @Permission('permissions:list')
+  @Permission({
+    feature: 'Permissions',
+    permissions: ['permissions:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<PermissionResponseDto> {
@@ -87,7 +96,10 @@ export class PermissionsController {
     description: 'Update Permission by Id',
     type: PermissionResponseDto,
   })
-  @Permission('permissions:update')
+  @Permission({
+    feature: 'Permissions',
+    permissions: ['permissions:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: PermissionDto,
@@ -99,7 +111,10 @@ export class PermissionsController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('permissions:delete')
+  @Permission({
+    feature: 'Permissions',
+    permissions: ['permissions:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.permissionsService.delete({ id });
   }

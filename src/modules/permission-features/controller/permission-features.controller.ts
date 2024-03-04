@@ -30,13 +30,19 @@ export class PermissionFeaturesController {
   ) {}
 
   @Post()
-  @Permission('permission-features:create')
+  @Permission({
+    feature: 'Permission Features',
+    permissions: ['permission-features:create'],
+  })
   async create(@Body() body: PermissionFeatureDto) {
     return this.permissionFeaturesService.create(body);
   }
 
   @Get()
-  @Permission('permission-features:list')
+  @Permission({
+    feature: 'Permission Features',
+    permissions: ['permission-features:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -49,13 +55,19 @@ export class PermissionFeaturesController {
   }
 
   @Get(':id')
-  @Permission('permission-features:list')
+  @Permission({
+    feature: 'Permission Features',
+    permissions: ['permission-features:list'],
+  })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.permissionFeaturesService.findOne({ id });
   }
 
   @Patch(':id')
-  @Permission('permission-features:update')
+  @Permission({
+    feature: 'Permission Features',
+    permissions: ['permission-features:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: PermissionFeatureDto,
@@ -66,7 +78,10 @@ export class PermissionFeaturesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('permission-features:delete')
+  @Permission({
+    feature: 'Permission Features',
+    permissions: ['permission-features:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.permissionFeaturesService.delete({ id });
   }

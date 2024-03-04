@@ -43,7 +43,10 @@ export class EvaluationCyclesController {
     description: 'Create Evaluation Cycle',
     type: EvaluationCycleResponseDto,
   })
-  @Permission('evaluation-cycles:create')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:create'],
+  })
   async create(
     @Body() body: EvaluationCycleDto,
     @CurrentUser() user: User,
@@ -58,7 +61,10 @@ export class EvaluationCyclesController {
     description: 'List Evaluation Cycle',
     type: [EvaluationCycleResponseDto],
   })
-  @Permission('evaluation-cycles:list')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,
@@ -80,7 +86,10 @@ export class EvaluationCyclesController {
   @ApiNotFoundResponse({
     description: 'Evaluation Cycle not found!',
   })
-  @Permission('evaluation-cycles:list')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,
@@ -96,7 +105,10 @@ export class EvaluationCyclesController {
     description: 'Update Evaluation Cycle by Id',
     type: EvaluationCycleResponseDto,
   })
-  @Permission('evaluation-cycles:update')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: EvaluationCycleDto,
@@ -109,13 +121,19 @@ export class EvaluationCyclesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('evaluation-cycles:delete')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.evaluationCyclesService.delete({ id });
   }
 
   @Get(':id/evaluations')
-  @Permission('evaluation-cycles:list')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:list'],
+  })
   async findEvaluationsByEvaluationCycleId(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,

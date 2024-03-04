@@ -39,7 +39,10 @@ export class UsersController {
     description: 'Create User',
     type: UserResponseDto,
   })
-  @Permission('users:create')
+  @Permission({
+    feature: 'Users',
+    permissions: ['users:create'],
+  })
   async create(
     @Body() body: CreateUserDto,
     @CurrentUser() user: User,
@@ -54,7 +57,10 @@ export class UsersController {
     description: 'List Users',
     type: [UserResponseDto],
   })
-  @Permission('users:list')
+  @Permission({
+    feature: 'Users',
+    permissions: ['users:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -75,7 +81,10 @@ export class UsersController {
   @ApiNotFoundResponse({
     description: 'User not found!',
   })
-  @Permission('users:list')
+  @Permission({
+    feature: 'Users',
+    permissions: ['users:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<UserResponseDto> {
@@ -85,7 +94,10 @@ export class UsersController {
   }
 
   @Get(':id/permissions')
-  @Permission('users:list')
+  @Permission({
+    feature: 'Users',
+    permissions: ['users:list'],
+  })
   async getPermissionsByUserId(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.getPermissionsByUserId({ id });
   }
@@ -96,7 +108,10 @@ export class UsersController {
     description: 'Update User by Id',
     type: UserResponseDto,
   })
-  @Permission('users:update')
+  @Permission({
+    feature: 'Users',
+    permissions: ['users:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateUserDto,
@@ -108,7 +123,10 @@ export class UsersController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('users:delete')
+  @Permission({
+    feature: 'Users',
+    permissions: ['users:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.usersService.delete({ id });
   }

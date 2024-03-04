@@ -89,7 +89,13 @@ export class UsersRepository {
             perfilPermissions: {
               include: {
                 permissionFeature: {
-                  include: {
+                  select: {
+                    feature: {
+                      select: {
+                        id: true,
+                        name: true,
+                      },
+                    },
                     permission: true,
                   },
                 },

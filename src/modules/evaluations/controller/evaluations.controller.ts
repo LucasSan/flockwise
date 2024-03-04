@@ -40,7 +40,10 @@ export class EvaluationsController {
     description: 'Create Evaluation',
     type: EvaluationResponseDto,
   })
-  @Permission('evaluations:create')
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:create'],
+  })
   async create(@Body() body: EvaluationDto) {
     const result = await this.evaluationsService.create(body);
     return this.evaluationsService.findOne({ id: result.id });
@@ -52,7 +55,10 @@ export class EvaluationsController {
     description: 'List Evaluations',
     type: [EvaluationResponseDto],
   })
-  @Permission('evaluations:list')
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -108,7 +114,10 @@ export class EvaluationsController {
   @ApiNotFoundResponse({
     description: 'Evaluation not found!',
   })
-  @Permission('evaluations:list')
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<EvaluationResponseDto> {
@@ -118,7 +127,10 @@ export class EvaluationsController {
   }
 
   @Get(':id/item-competences')
-  @Permission('evaluations:list')
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:list'],
+  })
   async findItemCompetencesByEvaluationId(
     @Param('id', ParseIntPipe) id: number,
   ) {
@@ -131,7 +143,10 @@ export class EvaluationsController {
     description: 'Update Evaluation by Id',
     type: EvaluationResponseDto,
   })
-  @Permission('evaluations:update')
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: EvaluationDto,
@@ -143,7 +158,10 @@ export class EvaluationsController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('evaluations:delete')
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.evaluationsService.delete({ id });
   }

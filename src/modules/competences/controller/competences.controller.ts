@@ -36,7 +36,10 @@ export class CompetencesController {
     description: 'Create Competence',
     type: CompetenceResponseDto,
   })
-  @Permission('competences:create')
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:create'],
+  })
   async create(@Body() body: CompetenceDto): Promise<CompetenceResponseDto> {
     const result = await this.competencesService.create(body);
     return this.competencesService.findOne({ id: result.id });
@@ -48,7 +51,10 @@ export class CompetencesController {
     description: 'List of Competences',
     type: [CompetenceResponseDto],
   })
-  @Permission('competences:list')
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -79,7 +85,10 @@ export class CompetencesController {
   @ApiNotFoundResponse({
     description: 'Competence not found!',
   })
-  @Permission('competences:list')
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CompetenceResponseDto> {
@@ -94,7 +103,10 @@ export class CompetencesController {
     description: 'Update Competence by Id',
     type: CompetenceResponseDto,
   })
-  @Permission('competences:update')
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: CompetenceDto,
@@ -106,7 +118,10 @@ export class CompetencesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('competences:delete')
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.competencesService.delete({ id });
   }

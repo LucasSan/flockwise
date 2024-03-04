@@ -41,7 +41,10 @@ export class RolesController {
     description: 'Create Role',
     type: RoleResponseDto,
   })
-  @Permission('roles:create')
+  @Permission({
+    feature: 'Roles',
+    permissions: ['roles:create'],
+  })
   async create(@Body() body: RoleDto): Promise<RoleResponseDto> {
     const result = await this.rolesService.create(body);
     return this.rolesService.findOne({ id: result.id });
@@ -53,7 +56,10 @@ export class RolesController {
     description: 'List Roles',
     type: [RoleResponseDto],
   })
-  @Permission('roles:list')
+  @Permission({
+    feature: 'Roles',
+    permissions: ['roles:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,
@@ -75,7 +81,10 @@ export class RolesController {
   @ApiNotFoundResponse({
     description: 'Role not found!',
   })
-  @Permission('roles:list')
+  @Permission({
+    feature: 'Roles',
+    permissions: ['roles:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<RoleResponseDto> {
@@ -90,7 +99,10 @@ export class RolesController {
     description: 'Update Role by Id',
     type: RoleResponseDto,
   })
-  @Permission('roles:update')
+  @Permission({
+    feature: 'Roles',
+    permissions: ['roles:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: RoleDto,
@@ -102,13 +114,19 @@ export class RolesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('roles:delete')
+  @Permission({
+    feature: 'Roles',
+    permissions: ['roles:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.rolesService.delete({ id });
   }
 
   @Get(':id/competences')
-  @Permission('roles:list')
+  @Permission({
+    feature: 'Roles',
+    permissions: ['roles:list'],
+  })
   async findCompetencesByRole(@Param('id', ParseIntPipe) id: number) {
     return this.rolesService.findCompetencesByRole({ id });
   }

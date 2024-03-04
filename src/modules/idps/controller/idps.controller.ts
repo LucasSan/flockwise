@@ -39,7 +39,10 @@ export class IdpsController {
     description: 'Create Individual Development Plan',
     type: IdpResponseDto,
   })
-  @Permission('idps:create')
+  @Permission({
+    feature: 'idps',
+    permissions: ['idps:create'],
+  })
   async create(@Body() body: IdpDto): Promise<IdpResponseDto> {
     const result = await this.idpService.create(body);
     return this.idpService.findOne({ id: result.id });
@@ -51,7 +54,10 @@ export class IdpsController {
     description: 'List Individual Development Plan',
     type: [IdpResponseDto],
   })
-  @Permission('idps:list')
+  @Permission({
+    feature: 'idps',
+    permissions: ['idps:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -72,7 +78,10 @@ export class IdpsController {
   @ApiNotFoundResponse({
     description: 'Individual Development Plan not found!',
   })
-  @Permission('idps:list')
+  @Permission({
+    feature: 'idps',
+    permissions: ['idps:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<IdpResponseDto> {
@@ -88,7 +97,10 @@ export class IdpsController {
     description: 'Update Individual Development Plan by Id',
     type: IdpResponseDto,
   })
-  @Permission('idps:update')
+  @Permission({
+    feature: 'idps',
+    permissions: ['idps:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: IdpDto,
@@ -100,7 +112,10 @@ export class IdpsController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('idps:delete')
+  @Permission({
+    feature: 'idps',
+    permissions: ['idps:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.idpService.delete({ id });
   }

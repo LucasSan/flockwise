@@ -30,7 +30,7 @@ export class EvaluationItemCompetencesController {
   ) {}
 
   @Get()
-  @Permission('competences:list')
+  // @Permission('competences:list')
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -43,13 +43,13 @@ export class EvaluationItemCompetencesController {
   }
 
   @Get(':id')
-  @Permission('competences:list')
+  // @Permission('competences:list')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.evaluationItemCompetencesService.findOne({ id });
   }
 
   @Patch()
-  // @Permission('competence:update')
+  // // @Permission('competence:update')
   async update(
     @Body() body: Array<EvaluationItemCompetenceDto>,
     @CurrentUser() user: User,
@@ -76,7 +76,7 @@ export class EvaluationItemCompetencesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('competences:delete')
+  // @Permission('competences:delete')
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.evaluationItemCompetencesService.delete({ id });
   }

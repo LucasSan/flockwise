@@ -38,7 +38,10 @@ export class DepartmentsController {
     description: 'Create Department',
     type: DepartmentResponseDto,
   })
-  @Permission('departments:create')
+  @Permission({
+    feature: 'Departments',
+    permissions: ['departments:create'],
+  })
   async create(@Body() body: DepartmentDto, @CurrentUser() user: User) {
     const result = await this.departmentsService.create(body, user);
     return this.departmentsService.findOne({ id: result.id }, user);
@@ -50,7 +53,10 @@ export class DepartmentsController {
     description: 'List of Departments',
     type: [DepartmentResponseDto],
   })
-  @Permission('departments:list')
+  @Permission({
+    feature: 'Departments',
+    permissions: ['departments:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,
@@ -72,7 +78,10 @@ export class DepartmentsController {
   @ApiNotFoundResponse({
     description: 'Department not found!',
   })
-  @Permission('departments:list')
+  @Permission({
+    feature: 'Departments',
+    permissions: ['departments:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,
@@ -88,7 +97,10 @@ export class DepartmentsController {
     description: 'Update Department by Id',
     type: DepartmentResponseDto,
   })
-  @Permission('departments:update')
+  @Permission({
+    feature: 'Departments',
+    permissions: ['departments:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: DepartmentDto,
@@ -101,7 +113,10 @@ export class DepartmentsController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('departments:delete')
+  @Permission({
+    feature: 'Departments',
+    permissions: ['departments:delete'],
+  })
   async delete(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,

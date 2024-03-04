@@ -38,10 +38,28 @@ export class AuthService {
         const permissions = await this.userService.getPermissionsByUserId({
           id: user.id,
         });
-        const listPermissions = permissions.UserPerfil.perfilPermissions.map(
-          (perfilPermission) =>
-            perfilPermission.permissionFeature.permission.name,
-        );
+
+        const listPermissions = [];
+        for (const perfilPermission of permissions.UserPerfil
+          .perfilPermissions) {
+          const featurePermission = listPermissions.find(
+            (feature) =>
+              feature.feature ===
+              perfilPermission.permissionFeature.feature.name,
+          );
+          if (!featurePermission) {
+            listPermissions.push({
+              feature: perfilPermission.permissionFeature.feature.name,
+              permission: [perfilPermission.permissionFeature.permission.name],
+            });
+            continue;
+          }
+          if (featurePermission) {
+            featurePermission.permission.push(
+              perfilPermission.permissionFeature.permission.name,
+            );
+          }
+        }
         return {
           ...user,
           permissions: listPermissions,

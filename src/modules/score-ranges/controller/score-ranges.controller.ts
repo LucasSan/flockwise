@@ -33,7 +33,10 @@ export class ScoreRangesController {
     description: 'Create Score Range',
     type: ScoreRangeResponseDto,
   })
-  @Permission('score-ranges:create')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:create'],
+  })
   async create(@Body() body: GroupScoreRangeDto, @CurrentUser() user: User) {
     await this.scoreRangesService.create(body, user);
     return this.scoreRangesService.findAll(
@@ -48,7 +51,10 @@ export class ScoreRangesController {
     description: 'List Score Range',
     type: [ScoreRangeResponseDto],
   })
-  @Permission('score-ranges:list')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
@@ -66,7 +72,10 @@ export class ScoreRangesController {
     description: 'Score Range by Id',
     type: ScoreRangeResponseDto,
   })
-  @Permission('score-ranges:update')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: GroupScoreRangeDto,
@@ -81,7 +90,10 @@ export class ScoreRangesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('score-ranges:delete')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.scoreRangesService.delete({ id });
   }

@@ -28,14 +28,20 @@ export class PerfilPermissionsController {
   ) {}
 
   @Post()
-  @Permission('perfil-permissions:create')
+  @Permission({
+    feature: 'Perfil Permissions',
+    permissions: ['perfil-permissions:create'],
+  })
   async create(@Body() body: CreatePerfilPermissionDto) {
     const result = await this.perfilPermissionsService.create(body);
     return this.perfilPermissionsService.findOne({ id: result.id });
   }
 
   @Get()
-  @Permission('perfil-permissions:list')
+  @Permission({
+    feature: 'Perfil Permissions',
+    permissions: ['perfil-permissions:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('id', ParseIntPipe) id: number,
@@ -53,13 +59,19 @@ export class PerfilPermissionsController {
   }
 
   @Get(':id')
-  @Permission('perfil-permissions:list')
+  @Permission({
+    feature: 'Perfil Permissions',
+    permissions: ['perfil-permissions:list'],
+  })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.perfilPermissionsService.findOne({ id });
   }
 
   @Patch(':id')
-  @Permission('perfil-permissions:update')
+  @Permission({
+    feature: 'Perfil Permissions',
+    permissions: ['perfil-permissions:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdatePerfilPermissionDto[],
@@ -71,7 +83,10 @@ export class PerfilPermissionsController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  @Permission('perfil-permissions:delete')
+  @Permission({
+    feature: 'Perfil Permissions',
+    permissions: ['perfil-permissions:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.perfilPermissionsService.delete({ id });
   }
