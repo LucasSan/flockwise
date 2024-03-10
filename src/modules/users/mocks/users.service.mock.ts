@@ -2,6 +2,7 @@ import { User } from '../entities/user.entity';
 
 export function mockCurrentUser(): User {
   return {
+    id: 1,
     email: 'lucas@gmail.com',
     name: 'Lucas Auto',
     organizationId: 1,

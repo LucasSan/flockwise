@@ -15,11 +15,11 @@ import { CreatePerfilPermissionDto } from '../dto/create-perfil-permission.dto';
 import { UpdatePerfilPermissionDto } from '../dto/update-perfil-permission.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { ApiNoContentResponse } from '@nestjs/swagger';
-import { Pagination } from '@common/helpers/pagination';
-import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { QueryParams } from '@common/interfaces/reusable';
 import { Prisma } from '@prisma/client';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { User } from '@modules/users/entities/user.entity';
 
 @Controller('perfil-permissions')
 export class PerfilPermissionsController {
@@ -32,9 +32,12 @@ export class PerfilPermissionsController {
     feature: 'Perfil Permissions',
     permissions: ['perfil-permissions:create'],
   })
-  async create(@Body() body: CreatePerfilPermissionDto) {
-    const result = await this.perfilPermissionsService.create(body);
-    return this.perfilPermissionsService.findOne({ id: result.id });
+  async create(
+    @Body() body: CreatePerfilPermissionDto,
+    @CurrentUser() user: User,
+  ) {
+    await this.perfilPermissionsService.create(body, user);
+    return this.perfilPermissionsService.findAll({});
   }
 
   @Get()
@@ -43,19 +46,20 @@ export class PerfilPermissionsController {
     permissions: ['perfil-permissions:list'],
   })
   async findAll(
-    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('id', ParseIntPipe) id: number,
     @Query('sort', new ParseSortPipe()) sort?: string,
   ) {
     const queryParams: QueryParams = {
-      pagination,
       orderBy: sort as Prisma.PerfilPermissionsOrderByWithRelationInput,
     };
     const result = await this.perfilPermissionsService.findAll(
       { id },
       queryParams,
     );
-    return pagination.formatResponse(result);
+    return {
+      data: result,
+      total: result.length,
+    };
   }
 
   @Get(':id')
@@ -67,17 +71,17 @@ export class PerfilPermissionsController {
     return this.perfilPermissionsService.findOne({ id });
   }
 
-  @Patch(':id')
-  @Permission({
-    feature: 'Perfil Permissions',
-    permissions: ['perfil-permissions:update'],
-  })
+  @Patch(':perfilId')
+  // @Permission({
+  //   feature: 'Perfil Permissions',
+  //   permissions: ['perfil-permissions:update'],
+  // })
   async update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() body: UpdatePerfilPermissionDto[],
+    @Param('perfilId', ParseIntPipe) perfilId: number,
+    @Body() body: UpdatePerfilPermissionDto,
   ) {
-    await this.perfilPermissionsService.update({ id }, body);
-    return this.perfilPermissionsService.findOne({ id });
+    await this.perfilPermissionsService.update({ perfilId }, body);
+    return this.perfilPermissionsService.findAll({ perfilId });
   }
 
   @Delete(':id')

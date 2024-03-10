@@ -33,6 +33,12 @@ export class UsersRepository {
       orderBy,
       include: {
         roles: true,
+        UserPerfil: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         userLeaders: {
           include: {
             leader: true,
@@ -57,6 +63,12 @@ export class UsersRepository {
       where,
       include: {
         roles: true,
+        UserPerfil: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         userLeaders: {
           include: {
             leader: true,

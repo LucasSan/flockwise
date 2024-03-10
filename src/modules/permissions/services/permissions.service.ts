@@ -48,7 +48,7 @@ export class PermissionsService {
   }
 
   async findOne(
-    where: Prisma.PermissionsWhereUniqueInput,
+    where: Prisma.PermissionsWhereInput,
   ): Promise<PermissionResponseDto | null> {
     const result = await this.permissionsRepository.findOne(where);
     if (!result) return null;

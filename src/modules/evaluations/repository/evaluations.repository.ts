@@ -5,6 +5,7 @@ import { Evaluation, EvaluationTypeEnum, Prisma } from '@prisma/client';
 import { QueryParams } from '@common/interfaces/reusable';
 import { EvaluationUpdateDto } from '../dto/evaluationUpdate.dto';
 import { formatEvaluation } from '../services/mapper';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class EvaluationsRepository {
@@ -15,11 +16,31 @@ export class EvaluationsRepository {
     });
   }
 
-  async findAll(where: Prisma.EvaluationWhereInput, queryParams?: QueryParams) {
+  async findAll(
+    where: Prisma.EvaluationWhereInput,
+    user: User,
+    queryParams?: QueryParams,
+  ) {
     const { orderBy, pagination } = queryParams ?? {};
 
+    const whereUser = {
+      ...where,
+      OR: [
+        {
+          user: {
+            id: user.id,
+          },
+        },
+        {
+          userEvaluator: {
+            id: user.id,
+          },
+        },
+      ],
+    };
+
     const countTotal = await this.prisma.evaluation.count({
-      where,
+      where: whereUser,
     });
     const data = await this.prisma.evaluation.findMany({
       take: pagination?.limit ? +pagination.limit : undefined,
@@ -82,7 +103,7 @@ export class EvaluationsRepository {
           },
         },
       },
-      where,
+      where: whereUser,
     });
 
     return {
@@ -202,6 +223,7 @@ export class EvaluationsRepository {
 
   async findFeedbackByEvaluatedId(
     where: Prisma.UserScoreWhereInput,
+    user: User,
     queryParams?: QueryParams,
   ) {
     const { orderBy, pagination } = queryParams ?? {};
@@ -233,9 +255,12 @@ export class EvaluationsRepository {
 
     let result;
 
-    const evaluations = await this.findAll({
-      userId: Number(where.evaluatedId),
-    });
+    const evaluations = await this.findAll(
+      {
+        userId: Number(where.evaluatedId),
+      },
+      user,
+    );
     for (const item of evaluations.data) {
       const itemData = formatEvaluation(item);
       if (!result) {

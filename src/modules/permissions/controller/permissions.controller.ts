@@ -21,8 +21,6 @@ import {
 } from '@nestjs/swagger';
 import { PermissionResponseDto } from '../dto/permissionResponse.dto';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
-import { Pagination } from '@common/helpers/pagination';
-import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import {
   PaginatedServiceResponse,
   QueryParams,
@@ -59,11 +57,9 @@ export class PermissionsController {
     permissions: ['permissions:list'],
   })
   async findAll(
-    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
   ): Promise<PaginatedServiceResponse<PermissionResponseDto>> {
     const queryParams: QueryParams = {
-      pagination,
       orderBy: sort as Prisma.PermissionsOrderByWithRelationInput,
     };
     return this.permissionsService.findAll({}, queryParams);

@@ -17,14 +17,12 @@ export class PermissionsRepository {
     where: Prisma.PermissionsWhereInput,
     queryParams?: QueryParams,
   ) {
-    const { orderBy, pagination } = queryParams ?? {};
+    const { orderBy } = queryParams ?? {};
 
     const countTotal = await this.prisma.permissions.count({
       where,
     });
     const data = await this.prisma.permissions.findMany({
-      take: pagination?.limit ? +pagination.limit : undefined,
-      skip: pagination?.offset ? +pagination.offset : undefined,
       orderBy,
       select: {
         id: true,
@@ -51,8 +49,8 @@ export class PermissionsRepository {
     };
   }
 
-  async findOne(where: Prisma.PermissionsWhereUniqueInput) {
-    return this.prisma.permissions.findUnique({
+  async findOne(where: Prisma.PermissionsWhereInput) {
+    return this.prisma.permissions.findFirst({
       select: {
         id: true,
         name: true,

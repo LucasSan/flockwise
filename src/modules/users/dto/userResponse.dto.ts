@@ -21,6 +21,15 @@ export class UserProfileHeaderDto {
   readonly fullName: string;
 
   @ApiProperty({
+    type: String,
+    description: 'Perfil Name',
+    nullable: false,
+    required: true,
+  })
+  @IsString()
+  readonly perfilName: string;
+
+  @ApiProperty({
     type: Date,
     description: 'Joining Date',
     nullable: false,

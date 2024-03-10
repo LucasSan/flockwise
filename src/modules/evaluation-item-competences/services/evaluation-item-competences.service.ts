@@ -23,9 +23,10 @@ export class EvaluationItemCompetencesService {
 
   async findAll(
     where: Prisma.EvaluationItemCompetencesWhereInput,
+    user: User,
     queryParams?: QueryParams,
   ) {
-    const evaluations = await this.evaluationRepository.findAll({});
+    const evaluations = await this.evaluationRepository.findAll({}, user);
     where.evaluationId = {
       in: evaluations.data.map((evaluation) => evaluation.id),
     };
@@ -81,11 +82,14 @@ export class EvaluationItemCompetencesService {
         avgPairScore,
         evaluationTypeDetail.name,
       );
-      const pairEvaluations = await this.evaluationRepository.findAll({
-        evaluationCycleId: evaluationCycle.id,
-        userId: userEvaluated.id,
-        evaluationTypeId: evaluationTypeDetail.id,
-      });
+      const pairEvaluations = await this.evaluationRepository.findAll(
+        {
+          evaluationCycleId: evaluationCycle.id,
+          userId: userEvaluated.id,
+          evaluationTypeId: evaluationTypeDetail.id,
+        },
+        user,
+      );
       const evaluationItem =
         await this.evaluationItemCompetencesRepository.findAll({
           evaluationId: {

@@ -57,6 +57,7 @@ export class UsersService {
         profileImg: user.image,
         designationIcon: 'mdi:invert-colors',
         coverImg: '/images/pages/profile-banner.png',
+        perfilName: user.UserPerfil.name,
       },
       about: [
         {

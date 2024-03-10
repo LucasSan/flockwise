@@ -39,9 +39,9 @@ export class PermissionFeaturesRepository {
   }
 
   async findOne(
-    where: Prisma.PermissionFeatureWhereUniqueInput,
+    where: Prisma.PermissionFeatureWhereInput,
   ): Promise<PermissionFeature> {
-    return this.prisma.permissionFeature.findUnique({
+    return this.prisma.permissionFeature.findFirst({
       where,
     });
   }

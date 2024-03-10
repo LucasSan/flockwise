@@ -1,22 +1,23 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber } from 'class-validator';
+import { IsArray, IsString } from 'class-validator';
 
 export class CreatePerfilPermissionDto {
   @ApiProperty({
     type: String,
-    description: 'Perfil Id',
+    description: 'Perfil name',
     nullable: false,
     required: true,
   })
-  @IsNumber()
-  readonly perfilId: number;
+  @IsString()
+  readonly name: string;
 
   @ApiProperty({
-    type: String,
-    description: 'Permission Feature Id',
+    type: Array,
+    description: 'Permissions',
     nullable: false,
     required: true,
+    isArray: true,
   })
-  @IsNumber()
-  readonly permissionFeatureId: number;
+  @IsArray()
+  readonly permission: Array<string>;
 }

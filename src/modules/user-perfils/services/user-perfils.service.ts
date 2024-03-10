@@ -15,7 +15,7 @@ export class UserPerfilsService {
     return this.userPerfilsRepository.findAll();
   }
 
-  async findOne(where: Prisma.UserPerfilWhereUniqueInput) {
+  async findOne(where: Prisma.UserPerfilWhereInput) {
     return this.userPerfilsRepository.findOne(where);
   }
 

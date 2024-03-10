@@ -685,7 +685,7 @@ async function main() {
         isActive: true,
       },
       {
-        name: 'idps',
+        name: 'Development Plans',
         organizationId: organization.id,
         isActive: true,
       },

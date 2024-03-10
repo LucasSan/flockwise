@@ -13,6 +13,7 @@ import {
 import { EvaluationItemCompetencesService } from '@modules/evaluation-item-competences/services/evaluation-item-competences.service';
 import { RolesCompetenceRepository } from '@modules/roles-competence/repository/roles-competence.repository';
 import { formatEvaluation } from './mapper';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class EvaluationsService {
@@ -65,9 +66,14 @@ export class EvaluationsService {
 
   async findAll(
     where: Prisma.EvaluationWhereInput,
+    user: User,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<EvaluationResponseDto>> {
-    const result = await this.evaluationRepository.findAll(where, queryParams);
+    const result = await this.evaluationRepository.findAll(
+      where,
+      user,
+      queryParams,
+    );
     queryParams?.pagination.setTotal(result.total);
     const dataFormated = result.data.map(formatEvaluation);
     return {
@@ -93,10 +99,12 @@ export class EvaluationsService {
 
   async findFeedbackByEvaluatedId(
     where: Prisma.UserScoreWhereInput,
+    user: User,
     queryParams?: QueryParams,
   ) {
     const result = await this.evaluationRepository.findFeedbackByEvaluatedId(
       where,
+      user,
       queryParams,
     );
     queryParams?.pagination.setTotal(result.total);
@@ -115,10 +123,14 @@ export class EvaluationsService {
 
   async findItemCompetencesByEvaluationId(
     where: Prisma.EvaluationWhereUniqueInput,
+    user: User,
   ) {
-    return this.evaluationItemCompetencesService.findAll({
-      evaluationId: where.id,
-    });
+    return this.evaluationItemCompetencesService.findAll(
+      {
+        evaluationId: where.id,
+      },
+      user,
+    );
   }
 
   async update(

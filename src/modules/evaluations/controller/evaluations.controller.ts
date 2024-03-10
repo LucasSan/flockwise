@@ -29,6 +29,8 @@ import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { Pagination } from '@common/helpers/pagination';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { User } from '@modules/users/entities/user.entity';
 
 @Controller('evaluations')
 export class EvaluationsController {
@@ -61,14 +63,18 @@ export class EvaluationsController {
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @CurrentUser() user: User,
+    @Query('evaluationCycleId', new ParseIntPipe()) evaluationCycleId: number,
     @Query('sort', new ParseSortPipe()) sort?: string,
-    @Query('evaluationCycleId', new ParseIntPipe()) evaluationCycleId?: number,
   ): Promise<PaginatedServiceResponse<EvaluationResponseDto>> {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.EvaluationOrderByWithRelationInput,
     };
-    return this.evaluationsService.findAll({ evaluationCycleId }, queryParams);
+    const where: Prisma.EvaluationWhereInput = {
+      evaluationCycleId,
+    };
+    return this.evaluationsService.findAll(where, user, queryParams);
   }
 
   @Get('feedback')
@@ -93,6 +99,7 @@ export class EvaluationsController {
   async findFeedbackByEvaluatedId(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Param('evaluatedId', new IntDefaultValuePipe()) evaluatedId: number,
+    @CurrentUser() user: User,
     @Query('sort', new ParseSortPipe()) sort?: string,
   ) {
     const queryParams: QueryParams = {
@@ -101,6 +108,7 @@ export class EvaluationsController {
     };
     return this.evaluationsService.findFeedbackByEvaluatedId(
       { evaluatedId },
+      user,
       queryParams,
     );
   }
@@ -133,8 +141,12 @@ export class EvaluationsController {
   })
   async findItemCompetencesByEvaluationId(
     @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: User,
   ) {
-    return this.evaluationsService.findItemCompetencesByEvaluationId({ id });
+    return this.evaluationsService.findItemCompetencesByEvaluationId(
+      { id },
+      user,
+    );
   }
 
   @Patch(':id')

@@ -33,13 +33,14 @@ export class EvaluationItemCompetencesController {
   // @Permission('competences:list')
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @CurrentUser() user: User,
     @Query('sort', new ParseSortPipe()) sort?: string,
   ) {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.EvaluationItemCompetencesOrderByWithRelationInput,
     };
-    return this.evaluationItemCompetencesService.findAll({}, queryParams);
+    return this.evaluationItemCompetencesService.findAll({}, user, queryParams);
   }
 
   @Get(':id')

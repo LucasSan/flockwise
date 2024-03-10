@@ -8,7 +8,7 @@ export interface PaginatedServiceResponse<T> {
 }
 
 export interface QueryParams {
-  pagination: Pagination;
+  pagination?: Pagination;
   organizationId?: number;
   evaluationCycleId?: number;
   orderBy?: unknown;

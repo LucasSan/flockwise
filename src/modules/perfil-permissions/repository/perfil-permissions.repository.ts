@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
-import { CreatePerfilPermissionDto } from '../dto/create-perfil-permission.dto';
 import { UpdatePerfilPermissionDto } from '../dto/update-perfil-permission.dto';
 import { PerfilPermissions, Prisma } from '@prisma/client';
 import { QueryParams } from '@common/interfaces/reusable';
@@ -8,7 +7,7 @@ import { QueryParams } from '@common/interfaces/reusable';
 @Injectable()
 export class PerfilPermissionsRepository {
   constructor(private readonly prisma: PrismaService) {}
-  async create(data: CreatePerfilPermissionDto): Promise<PerfilPermissions> {
+  async create(data) {
     return this.prisma.perfilPermissions.create({
       data,
     });
@@ -18,11 +17,9 @@ export class PerfilPermissionsRepository {
     where: Prisma.PerfilPermissionsWhereInput,
     queryParams?: QueryParams,
   ) {
-    const { orderBy, pagination } = queryParams ?? {};
+    const { orderBy } = queryParams ?? {};
 
     return this.prisma.feature.findMany({
-      take: pagination?.limit ? +pagination.limit : undefined,
-      skip: pagination?.offset ? +pagination.offset : undefined,
       orderBy,
       select: {
         permissionFeature: {
@@ -36,34 +33,43 @@ export class PerfilPermissionsRepository {
   }
 
   async findOne(
-    where: Prisma.PerfilPermissionsWhereUniqueInput,
+    where: Prisma.PerfilPermissionsWhereInput,
   ): Promise<PerfilPermissions> {
-    return this.prisma.perfilPermissions.findUnique({
+    return this.prisma.perfilPermissions.findFirst({
       where,
     });
   }
 
   async update(
     where: Prisma.PerfilPermissionsWhereInput,
-    data: UpdatePerfilPermissionDto[],
+    data: UpdatePerfilPermissionDto,
   ) {
     await this.prisma.perfilPermissions.deleteMany({
       where,
     });
     const setPermissionsId = new Set<number>();
-    for (const item of data) {
-      for (const permission of item.permission) {
-        const permissionObj = await this.prisma.permissions.findFirst({
-          include: {
-            permissionFeature: true,
-          },
-          where: {
-            name: permission,
-          },
-        });
-        if (permissionObj && permissionObj.permissionFeature.length > 0) {
-          setPermissionsId.add(permissionObj.permissionFeature[0].id);
-        }
+    if (data.name) {
+      await this.prisma.userPerfil.update({
+        where: {
+          id: Number(where.perfilId),
+        },
+        data: {
+          name: data.name,
+        },
+      });
+    }
+
+    for (const permission of data.permission) {
+      const permissionObj = await this.prisma.permissions.findFirst({
+        include: {
+          permissionFeature: true,
+        },
+        where: {
+          name: permission,
+        },
+      });
+      if (permissionObj && permissionObj.permissionFeature.length > 0) {
+        setPermissionsId.add(permissionObj.permissionFeature[0].id);
       }
     }
 
@@ -71,7 +77,7 @@ export class PerfilPermissionsRepository {
       for (const permissionId of setPermissionsId) {
         await this.prisma.perfilPermissions.create({
           data: {
-            perfilId: where.perfilId as number,
+            perfilId: Number(where.perfilId),
             permissionFeatureId: permissionId,
           },
         });
