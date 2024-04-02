@@ -32,10 +32,15 @@ import { EvaluationManagementModule } from '@modules/evaluation-management/evalu
 // import { AuthzModule } from './authz/authz.module';
 import * as AWS from 'aws-sdk';
 import { JwtAuthGuard } from '@auth/guards/jwt-auth.guard';
+import { join } from 'path';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
+      envFilePath: [
+        join(__dirname, '..', `.env.${process.env.NODE_ENV}`),
+        join(__dirname, '..', '.env'),
+      ],
       isGlobal: true,
       load: [configuration],
     }),

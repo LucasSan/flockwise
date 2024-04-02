@@ -2,11 +2,13 @@
 /dist
 /node_modules
 docker-compose.yaml
+docker-compose.prod.yaml
 
 idps.repository.spec.ts
 
 # Logs
-env
+.env
+.env.prod
 *.log
 npm-debug.log*
 pnpm-debug.log*
