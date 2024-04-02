@@ -57,10 +57,10 @@ export class EvaluationsController {
     description: 'List Evaluations',
     type: [EvaluationResponseDto],
   })
-  @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:list'],
-  })
+  // @Permission({
+  //   feature: 'Evaluations',
+  //   permissions: ['evaluations:list'],
+  // })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,
@@ -122,10 +122,10 @@ export class EvaluationsController {
   @ApiNotFoundResponse({
     description: 'Evaluation not found!',
   })
-  @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:list'],
-  })
+  // @Permission({
+  //   feature: 'Evaluations',
+  //   permissions: ['evaluations:list'],
+  // })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<EvaluationResponseDto> {

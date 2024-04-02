@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UseGuards } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { User } from '../modules/users/entities/user.entity';
 import { UsersService } from '../modules/users/services/users.service';
+import { AuthGuard } from '@nestjs/passport';
 
 @Injectable()
 export class AuthService {
@@ -11,6 +12,7 @@ export class AuthService {
     private readonly userService: UsersService,
   ) {}
 
+  @UseGuards(AuthGuard('jwt'))
   async login(user: User) {
     const payload = {
       id: user.id,
@@ -22,7 +24,6 @@ export class AuthService {
       perfilId: user.perfilId,
       permissions: user.permissions,
     };
-
     return {
       access_token: this.jwtService.sign(payload),
       userData: payload,

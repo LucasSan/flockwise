@@ -14,7 +14,7 @@ import { EvaluationItemCompetencesModule } from './modules/evaluation-item-compe
 import { ScoreModule } from './modules/score/score.module';
 import { IdpsModule } from './modules/idps/idps.module';
 import { AuthModule } from './auth/auth.module';
-import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+// import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { APP_GUARD } from '@nestjs/core';
 import { ScoreRangesModule } from './modules/score-ranges/score-ranges.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
@@ -29,6 +29,9 @@ import { MailerModule } from '@modules/mailer/mailer.module';
 import { RolesCompetenceModule } from '@modules/roles-competence/roles-competence.module';
 import { CompetenceTypesModule } from '@modules/competence-types/competence-types.module';
 import { EvaluationManagementModule } from '@modules/evaluation-management/evaluation-management.module';
+// import { AuthzModule } from './authz/authz.module';
+import * as AWS from 'aws-sdk';
+import { JwtAuthGuard } from '@auth/guards/jwt-auth.guard';
 
 @Module({
   imports: [
@@ -60,6 +63,7 @@ import { EvaluationManagementModule } from '@modules/evaluation-management/evalu
     RolesCompetenceModule,
     CompetenceTypesModule,
     EvaluationManagementModule,
+    // AuthzModule,
   ],
   controllers: [CoreAppController],
   providers: [
@@ -67,6 +71,14 @@ import { EvaluationManagementModule } from '@modules/evaluation-management/evalu
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    {
+      provide: 'AWS',
+      useValue: new AWS.S3({
+        region: process.env.AWS_REGION,
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+      }),
     },
   ],
 })

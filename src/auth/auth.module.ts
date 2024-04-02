@@ -15,6 +15,8 @@ import { LoginValidationMiddleware } from './middlewares/login-validation.middle
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { UsersRepository } from '@modules/users/repository/users.repository';
+import { MailerService } from '@modules/mailer/services/mailer.service';
+import { Auth0Strategy } from './strategies/auth0.strategy';
 
 @Module({
   imports: [
@@ -22,12 +24,16 @@ import { UsersRepository } from '@modules/users/repository/users.repository';
     PassportModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: '7d' },
+      signOptions: {
+        expiresIn: '7d',
+      },
     }),
   ],
   controllers: [AuthController],
   providers: [
+    MailerService,
     AuthService,
+    Auth0Strategy,
     LocalStrategy,
     JwtStrategy,
     UsersService,
