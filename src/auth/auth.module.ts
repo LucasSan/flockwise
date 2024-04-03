@@ -16,7 +16,6 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { UsersRepository } from '@modules/users/repository/users.repository';
 import { MailerService } from '@modules/mailer/services/mailer.service';
-import { Auth0Strategy } from './strategies/auth0.strategy';
 
 @Module({
   imports: [
@@ -33,7 +32,6 @@ import { Auth0Strategy } from './strategies/auth0.strategy';
   providers: [
     MailerService,
     AuthService,
-    Auth0Strategy,
     LocalStrategy,
     JwtStrategy,
     UsersService,
