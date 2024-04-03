@@ -22,7 +22,7 @@ function setGlobalPipes(app: NestApplication): void {
 
 async function bootstrap() {
   process.on('exit', (code) => {
-    console.log(`About to exit with code: ${code}`);
+    console.log(`About to exit - code: ${code}`);
   });
 
   const app = await NestFactory.create<NestApplication>(CoreAppModule);
