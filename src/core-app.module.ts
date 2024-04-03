@@ -24,7 +24,6 @@ import { PermissionFeaturesModule } from './modules/permission-features/permissi
 import { UserPerfilsModule } from './modules/user-perfils/user-perfils.module';
 import { PrismaModule } from '@database/prisma.module';
 import { ConfigModule } from '@nestjs/config';
-import configuration from './config/configuration';
 import { MailerModule } from '@modules/mailer/mailer.module';
 import { RolesCompetenceModule } from '@modules/roles-competence/roles-competence.module';
 import { CompetenceTypesModule } from '@modules/competence-types/competence-types.module';
@@ -42,7 +41,6 @@ import { join } from 'path';
         join(__dirname, '..', '.env'),
       ],
       isGlobal: true,
-      load: [configuration],
     }),
     PrismaModule,
     AuthModule,
