@@ -2,8 +2,6 @@ import { NestApplication, NestFactory } from '@nestjs/core';
 import { CoreAppModule } from './core-app.module';
 import { ValidationPipe } from '@nestjs/common';
 import 'dotenv/config';
-import { ConfigService } from '@nestjs/config';
-import { initializeConfigurations } from './config/configuration';
 import { PrismaService } from './database/prisma.service';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
@@ -35,15 +33,10 @@ async function bootstrap() {
   const prismaService = app.get(PrismaService);
   await prismaService.enableShutdownHooks(app);
 
-  const configService = app.get<ConfigService>(ConfigService);
-  const serviceConfig = configService.get(
-    'common.serviceEndpoints.mastery.internal',
-  );
   app.enableCors();
-  await app.listen(serviceConfig.port, '0.0.0.0');
+  await app.listen(process.env.PORT, '3000');
 }
 
 (async () => {
-  await initializeConfigurations();
   await bootstrap();
 })();

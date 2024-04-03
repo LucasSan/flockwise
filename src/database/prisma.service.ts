@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma, PrismaClient } from '@prisma/client';
-import { Database } from '../config/interface/applicationConfiguration.interface';
 import { extractLogLevel } from './prisma.helper';
 
 @Injectable()
@@ -18,11 +17,9 @@ export class PrismaService
 
   constructor(private readonly configService: ConfigService) {
     const log = extractLogLevel();
-    const database = configService.get('database') as Database;
-
-    const safeUser = encodeURIComponent(database.user);
-    const safePassword = encodeURIComponent(database.password);
-    const url = `${database.provider}://${safeUser}:${safePassword}@${database.host}:${database.port}/${database.database}`;
+    const safeUser = encodeURIComponent(process.env.MYSQL_USER);
+    const safePassword = encodeURIComponent(process.env.MYSQL_PASSWORD);
+    const url = `${process.env.DATABASE_PROVIDER}://${safeUser}:${safePassword}@${process.env.MYSQL_HOST}:${process.env.MYSQL_PORT}/${process.env.MYSQL_DATABASE}`;
 
     /**
      * Construct database url from configService values
