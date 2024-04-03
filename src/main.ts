@@ -34,7 +34,7 @@ async function bootstrap() {
   await prismaService.enableShutdownHooks(app);
 
   app.enableCors();
-  await app.listen(process.env.PORT, '3000');
+  await app.listen(process.env.PORT || '0.0.0.0', process.env.HOST);
 }
 
 (async () => {

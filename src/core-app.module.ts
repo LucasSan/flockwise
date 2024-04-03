@@ -14,7 +14,6 @@ import { EvaluationItemCompetencesModule } from './modules/evaluation-item-compe
 import { ScoreModule } from './modules/score/score.module';
 import { IdpsModule } from './modules/idps/idps.module';
 import { AuthModule } from './auth/auth.module';
-// import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { APP_GUARD } from '@nestjs/core';
 import { ScoreRangesModule } from './modules/score-ranges/score-ranges.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
@@ -28,7 +27,6 @@ import { MailerModule } from '@modules/mailer/mailer.module';
 import { RolesCompetenceModule } from '@modules/roles-competence/roles-competence.module';
 import { CompetenceTypesModule } from '@modules/competence-types/competence-types.module';
 import { EvaluationManagementModule } from '@modules/evaluation-management/evaluation-management.module';
-// import { AuthzModule } from './authz/authz.module';
 import * as AWS from 'aws-sdk';
 import { JwtAuthGuard } from '@auth/guards/jwt-auth.guard';
 import { join } from 'path';
@@ -66,7 +64,6 @@ import { join } from 'path';
     RolesCompetenceModule,
     CompetenceTypesModule,
     EvaluationManagementModule,
-    // AuthzModule,
   ],
   controllers: [CoreAppController],
   providers: [
