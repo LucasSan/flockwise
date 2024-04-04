@@ -11,15 +11,15 @@ import {
   NotFoundException,
   Query,
 } from '@nestjs/common';
-import { IdpService } from '../services/idps.service';
-import { IdpDto } from '../dto/idp.dto';
+import { DevelopmentPlanService } from '../services/development-plan.service';
+import { DevelopmentPlanDto } from '../dto/development-plan.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiResponse,
 } from '@nestjs/swagger';
-import { IdpResponseDto } from '../dto/idpResponse.dto';
+import { DevelopmentPlanResponseDto } from '../dto/development-planResponse.dto';
 import { Pagination } from '@common/helpers/pagination';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
@@ -30,62 +30,66 @@ import {
 import { Prisma } from '@prisma/client';
 
 @Controller('idps')
-export class IdpsController {
-  constructor(private readonly idpService: IdpService) {}
+export class DevelopmentPlanController {
+  constructor(
+    private readonly developmentPlanService: DevelopmentPlanService,
+  ) {}
 
   @Post()
   @ApiResponse({
     status: 201,
     description: 'Create Individual Development Plan',
-    type: IdpResponseDto,
+    type: DevelopmentPlanResponseDto,
   })
   @Permission({
-    feature: 'idps',
-    permissions: ['idps:create'],
+    feature: 'Development Plans',
+    permissions: ['development-plans:create'],
   })
-  async create(@Body() body: IdpDto): Promise<IdpResponseDto> {
-    const result = await this.idpService.create(body);
-    return this.idpService.findOne({ id: result.id });
+  async create(
+    @Body() body: DevelopmentPlanDto,
+  ): Promise<DevelopmentPlanResponseDto> {
+    const result = await this.developmentPlanService.create(body);
+    return this.developmentPlanService.findOne({ id: result.id });
   }
 
   @Get()
   @ApiResponse({
     status: 200,
     description: 'List Individual Development Plan',
-    type: [IdpResponseDto],
+    type: [DevelopmentPlanResponseDto],
   })
   @Permission({
-    feature: 'idps',
-    permissions: ['idps:list'],
+    feature: 'Development Plans',
+    permissions: ['development-plans:list'],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
-  ): Promise<PaginatedServiceResponse<IdpResponseDto>> {
+  ): Promise<PaginatedServiceResponse<DevelopmentPlanResponseDto>> {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.UserIDPOrderByWithRelationInput,
     };
-    return this.idpService.findAll({}, queryParams);
+    return this.developmentPlanService.findAll({}, queryParams);
   }
 
   @Get(':id')
   @ApiResponse({
     status: 200,
     description: 'Individual Development Plan by Id',
-    type: IdpResponseDto,
+    type: DevelopmentPlanResponseDto,
   })
   @ApiNotFoundResponse({
     description: 'Individual Development Plan not found!',
   })
   @Permission({
-    feature: 'idps',
-    permissions: ['idps:list'],
+    feature: 'Development Plans',
+    permissions: ['development-plans:list'],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
-  ): Promise<IdpResponseDto> {
-    const result = await this.idpService.findOne({ id });
+  ): Promise<DevelopmentPlanResponseDto> {
+    const result = await this.developmentPlanService.findOne({ id });
     if (!result)
       throw new NotFoundException('Individual Development Plan not found');
     return result;
@@ -95,28 +99,28 @@ export class IdpsController {
   @ApiResponse({
     status: 200,
     description: 'Update Individual Development Plan by Id',
-    type: IdpResponseDto,
+    type: DevelopmentPlanResponseDto,
   })
   @Permission({
-    feature: 'idps',
-    permissions: ['idps:update'],
+    feature: 'Development Plans',
+    permissions: ['development-plans:update'],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: IdpDto,
-  ): Promise<IdpResponseDto> {
-    await this.idpService.update({ id }, body);
-    return this.idpService.findOne({ id });
+    @Body() body: DevelopmentPlanDto,
+  ): Promise<DevelopmentPlanResponseDto> {
+    await this.developmentPlanService.update({ id }, body);
+    return this.developmentPlanService.findOne({ id });
   }
 
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'idps',
-    permissions: ['idps:delete'],
+    feature: 'Development Plans',
+    permissions: ['development-plans:delete'],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    await this.idpService.delete({ id });
+    await this.developmentPlanService.delete({ id });
   }
 }

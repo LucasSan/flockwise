@@ -1,24 +1,24 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
-import { IdpsController } from './idps.controller';
-import { IdpService } from '../services/idps.service';
-import { IdpDto } from '../dto/idp.dto';
+import { DevelopmentPlanController } from './development-plan.controller';
+import { DevelopmentPlanService } from '../services/development-plan.service';
+import { DevelopmentPlanDto } from '../dto/development-plan.dto';
 import {
   mockFindAllUserIdps,
   mockFindOneUserIdp,
-} from '../mocks/idps.repository.mock';
+} from '../mocks/development-plan.repository.mock';
 import { Pagination } from '@common/helpers/pagination';
 
-describe('IdpsController', () => {
-  let controller: IdpsController;
-  let service: IdpService;
+describe('DevelopmentPlanController', () => {
+  let controller: DevelopmentPlanController;
+  let service: DevelopmentPlanService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [IdpsController],
+      controllers: [DevelopmentPlanController],
       providers: [
         {
-          provide: IdpService,
+          provide: DevelopmentPlanService,
           useValue: {
             create: jest.fn(),
             findAll: jest.fn(),
@@ -30,8 +30,10 @@ describe('IdpsController', () => {
       ],
     }).compile();
 
-    controller = module.get<IdpsController>(IdpsController);
-    service = module.get<IdpService>(IdpService);
+    controller = module.get<DevelopmentPlanController>(
+      DevelopmentPlanController,
+    );
+    service = module.get<DevelopmentPlanService>(DevelopmentPlanService);
   });
 
   it('should be defined', () => {
@@ -39,7 +41,7 @@ describe('IdpsController', () => {
   });
 
   it('should create a user individual development plan', async () => {
-    const idpDto: IdpDto = {
+    const idpDto: DevelopmentPlanDto = {
       userId: 1,
       evaluationCycleId: 1,
       competenceId: 1,
@@ -96,7 +98,7 @@ describe('IdpsController', () => {
   });
 
   it('should update a user individual development plan', async () => {
-    const idpDto: IdpDto = {
+    const idpDto: DevelopmentPlanDto = {
       userId: 1,
       evaluationCycleId: 1,
       competenceId: 1,

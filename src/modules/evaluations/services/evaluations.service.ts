@@ -14,6 +14,7 @@ import { EvaluationItemCompetencesService } from '@modules/evaluation-item-compe
 import { RolesCompetenceRepository } from '@modules/roles-competence/repository/roles-competence.repository';
 import { formatEvaluation } from './mapper';
 import { User } from '@modules/users/entities/user.entity';
+import { MailerService } from '@modules/mailer/services/mailer.service';
 
 @Injectable()
 export class EvaluationsService {
@@ -24,6 +25,7 @@ export class EvaluationsService {
     private readonly usersRepository: UsersRepository,
     private readonly competencesRepository: CompetencesRepository,
     private readonly rolesCompetencesRepository: RolesCompetenceRepository,
+    private readonly mailerService: MailerService,
   ) {}
   async create(data: EvaluationDto): Promise<Evaluation> {
     const evaluation = await this.evaluationRepository.create(data);
@@ -61,6 +63,16 @@ export class EvaluationsService {
     }
 
     await this.evaluationItemCompetencesService.createMany(model);
+    await this.mailerService.sendMail({
+      subject: 'You have a new evaluation',
+      recipients: [
+        {
+          address: user.email,
+          name: user.name,
+        },
+      ],
+      html: `Hi ${user.name},<br /> You have a new evaluation. Check this out on Skills Evo.`,
+    });
     return evaluation;
   }
 

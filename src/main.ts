@@ -35,6 +35,7 @@ async function bootstrap() {
 
   app.enableCors();
   await app.listen(process.env.PORT || '0.0.0.0', process.env.HOST);
+  // await app.listen(process.env.PORT || '3000', process.env.HOST);
 }
 
 (async () => {

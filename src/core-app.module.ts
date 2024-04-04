@@ -12,7 +12,7 @@ import { EvaluationsModule } from './modules/evaluations/evaluations.module';
 import { EvaluationTypesModule } from './modules/evaluation-types/evaluation-types.module';
 import { EvaluationItemCompetencesModule } from './modules/evaluation-item-competences/evaluation-item-competences.module';
 import { ScoreModule } from './modules/score/score.module';
-import { IdpsModule } from './modules/idps/idps.module';
+import { DevelopmentPlanModule } from './modules/development-plans/development-plan.module';
 import { AuthModule } from './auth/auth.module';
 import { APP_GUARD } from '@nestjs/core';
 import { ScoreRangesModule } from './modules/score-ranges/score-ranges.module';
@@ -52,7 +52,7 @@ import { join } from 'path';
     EvaluationCyclesModule,
     EvaluationTypesModule,
     ScoreModule,
-    IdpsModule,
+    DevelopmentPlanModule,
     ScoreRangesModule,
     PermissionsModule,
     PerfilPermissionsModule,

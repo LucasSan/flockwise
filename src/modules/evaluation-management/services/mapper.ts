@@ -4,9 +4,11 @@ export function formatEvaluationManagement(element) {
   const result = {
     id: element.id,
     name: element.name,
+    role: element.roles.name,
     leader: {
       id: element.userLeaders[0]?.leader.id,
       name: element.userLeaders[0]?.leader.name,
+      role: element.userLeaders[0]?.leader.roles.name,
     },
     pairs: element.userPairs.map((item) => {
       return {

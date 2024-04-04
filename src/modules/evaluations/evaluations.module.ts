@@ -11,6 +11,7 @@ import { EvaluationItemCompetencesRepository } from '@modules/evaluation-item-co
 import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
 import { ScoreService } from '@modules/score/score.service';
 import { RolesCompetenceRepository } from '@modules/roles-competence/repository/roles-competence.repository';
+import { MailerService } from '@modules/mailer/services/mailer.service';
 
 @Module({
   controllers: [EvaluationsController],
@@ -26,6 +27,7 @@ import { RolesCompetenceRepository } from '@modules/roles-competence/repository/
     ScoreService,
     RolesCompetenceRepository,
     PrismaService,
+    MailerService,
   ],
   exports: [EvaluationsService],
 })

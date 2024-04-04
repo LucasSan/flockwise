@@ -1,26 +1,32 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
-import { IdpDto } from '../dto/idp.dto';
+import { DevelopmentPlanDto } from '../dto/development-plan.dto';
 import { Prisma, UserIDP } from '@prisma/client';
-import { IdpResponseDto } from '../dto/idpResponse.dto';
+import { DevelopmentPlanResponseDto } from '../dto/development-planResponse.dto';
 import {
   PaginatedServiceResponse,
   QueryParams,
 } from '@common/interfaces/reusable';
 
 @Injectable()
-export class IdpRepository {
+export class DevelopmentPlanRepository {
   constructor(private readonly prisma: PrismaService) {}
-  async create(data: IdpDto): Promise<UserIDP> {
+  async create(data: DevelopmentPlanDto): Promise<UserIDP> {
+    const statusId = await this.prisma.iDPStatus.findFirst({
+      where: { name: 'To Do' },
+    });
     return this.prisma.userIDP.create({
-      data,
+      data: {
+        ...data,
+        statusId: statusId?.id,
+      },
     });
   }
 
   async findAll(
     where: Prisma.UserIDPWhereInput,
     queryParams?: QueryParams,
-  ): Promise<PaginatedServiceResponse<IdpResponseDto>> {
+  ): Promise<PaginatedServiceResponse<DevelopmentPlanResponseDto>> {
     const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.userIDP.count({
@@ -66,7 +72,7 @@ export class IdpRepository {
 
   async findOne(
     where: Prisma.UserIDPWhereUniqueInput,
-  ): Promise<IdpResponseDto | null> {
+  ): Promise<DevelopmentPlanResponseDto | null> {
     return this.prisma.userIDP.findUnique({
       select: {
         id: true,
@@ -81,7 +87,7 @@ export class IdpRepository {
 
   async update(
     where: Prisma.UserIDPWhereUniqueInput,
-    data: IdpDto,
+    data: DevelopmentPlanDto,
   ): Promise<UserIDP> {
     return this.prisma.userIDP.update({
       where,

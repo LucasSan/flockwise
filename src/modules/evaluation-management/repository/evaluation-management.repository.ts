@@ -29,6 +29,12 @@ export class EvaluationManagementRepository {
               select: {
                 id: true,
                 name: true,
+                roles: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
               },
             },
           },
@@ -42,6 +48,12 @@ export class EvaluationManagementRepository {
                 name: true,
               },
             },
+          },
+        },
+        roles: {
+          select: {
+            id: true,
+            name: true,
           },
         },
       },

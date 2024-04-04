@@ -1,23 +1,23 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { Prisma } from '@prisma/client';
-import { IdpService } from './idps.service';
-import { IdpRepository } from '../repository/idps.repository';
-import { IdpDto } from '../dto/idp.dto';
+import { DevelopmentPlanService } from './development-plan.service';
+import { DevelopmentPlanRepository } from '../repository/development-plan.repository';
+import { DevelopmentPlanDto } from '../dto/development-plan.dto';
 import {
   mockFindAllUserIdps,
   mockFindOneUserIdp,
-} from '../mocks/idps.repository.mock';
+} from '../mocks/development-plan.repository.mock';
 
 describe('IdpService', () => {
-  let service: IdpService;
-  let repo: IdpRepository;
+  let service: DevelopmentPlanService;
+  let repo: DevelopmentPlanRepository;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        IdpService,
+        DevelopmentPlanService,
         {
-          provide: IdpRepository,
+          provide: DevelopmentPlanRepository,
           useValue: {
             create: jest.fn(),
             findAll: jest.fn(),
@@ -29,8 +29,8 @@ describe('IdpService', () => {
       ],
     }).compile();
 
-    service = module.get<IdpService>(IdpService);
-    repo = module.get<IdpRepository>(IdpRepository);
+    service = module.get<DevelopmentPlanService>(DevelopmentPlanService);
+    repo = module.get<DevelopmentPlanRepository>(DevelopmentPlanRepository);
   });
 
   it('should be defined', () => {
@@ -38,7 +38,7 @@ describe('IdpService', () => {
   });
 
   it('should create a user individual plans', async () => {
-    const idpDto: IdpDto = {
+    const idpDto: DevelopmentPlanDto = {
       userId: 1,
       evaluationCycleId: 1,
       competenceId: 1,
@@ -74,7 +74,7 @@ describe('IdpService', () => {
   });
 
   it('should update a user individual plan', async () => {
-    const idpDto: IdpDto = {
+    const idpDto: DevelopmentPlanDto = {
       userId: 1,
       evaluationCycleId: 1,
       competenceId: 1,

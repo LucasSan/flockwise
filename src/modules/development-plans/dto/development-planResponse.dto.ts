@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsDate, IsNumber, IsString } from 'class-validator';
 
-export class IdpResponseDto {
+export class DevelopmentPlanResponseDto {
   @ApiProperty({
     type: Number,
     description: 'Individual Development Plan Id',

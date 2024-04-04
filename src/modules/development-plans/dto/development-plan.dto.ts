@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
 
-export class IdpDto {
+export class DevelopmentPlanDto {
   @ApiProperty({
     type: Number,
     description: 'User Id',
@@ -59,13 +59,4 @@ export class IdpDto {
   })
   @IsNumber()
   readonly progress: number;
-
-  @ApiProperty({
-    type: Number,
-    description: 'Status Id',
-    nullable: false,
-    required: true,
-  })
-  @IsNumber()
-  readonly statusId: number;
 }

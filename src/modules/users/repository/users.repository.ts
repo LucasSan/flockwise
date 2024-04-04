@@ -61,8 +61,11 @@ export class UsersRepository {
   async findOne(where: Prisma.UserWhereUniqueInput) {
     return this.prisma.user.findUnique({
       where,
-      include: {
+      select: {
+        name: true,
+        email: true,
         roles: true,
+        roleId: true,
         UserPerfil: {
           select: {
             id: true,
