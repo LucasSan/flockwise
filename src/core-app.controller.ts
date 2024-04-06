@@ -9,6 +9,6 @@ export class CoreAppController {
   @Get('me')
   @IsPublic()
   getHello(): string {
-    return "Hi there, I'm the core app service!";
+    return "Hi there, I'm the core app!";
   }
 }
