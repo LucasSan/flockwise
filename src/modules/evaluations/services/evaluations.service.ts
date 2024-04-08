@@ -238,10 +238,14 @@ export class EvaluationsService {
 
   async findFeedbackList(
     where: Prisma.UserScoreWhereInput,
+    user: User,
+    evaluatedId?: number,
     queryParams?: QueryParams,
   ) {
     const result = await this.evaluationRepository.findFeedbackList(
       where,
+      user,
+      evaluatedId,
       queryParams,
     );
     queryParams?.pagination.setTotal(result.total);

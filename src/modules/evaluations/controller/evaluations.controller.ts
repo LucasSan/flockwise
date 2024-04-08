@@ -80,6 +80,7 @@ export class EvaluationsController {
   @Get('feedback')
   async findFeedbackList(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @CurrentUser() user: User,
     @Query('sort', new ParseSortPipe()) sort?: string,
     @Query('evaluatedId', new IntDefaultValuePipe()) evaluatedId?: number,
   ) {
@@ -88,9 +89,9 @@ export class EvaluationsController {
       orderBy: sort as Prisma.UserScoreOrderByWithRelationInput,
     };
     return this.evaluationsService.findFeedbackList(
-      {
-        ...(evaluatedId && { evaluatedId }),
-      },
+      {},
+      user,
+      evaluatedId,
       queryParams,
     );
   }

@@ -186,9 +186,25 @@ export class EvaluationsRepository {
 
   async findFeedbackList(
     where: Prisma.UserScoreWhereInput,
+    user: User,
+    evaluatedId?: number,
     queryParams?: QueryParams,
   ) {
     const { orderBy, pagination } = queryParams ?? {};
+    const usersUnderLeadership = await this.prisma.userLeader.findMany({
+      where: { leaderId: user.id },
+    });
+    const userList = [user.id];
+    if (usersUnderLeadership.length) {
+      userList.push(
+        ...usersUnderLeadership.map((userLeader) => userLeader.userId),
+      );
+    }
+    if (evaluatedId) userList.push(evaluatedId);
+
+    where.evaluatedId = {
+      in: userList,
+    };
 
     const countTotal = await this.prisma.userScore.count({
       where,
