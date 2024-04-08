@@ -12,16 +12,19 @@ import { ChangePasswordDto } from '../dto/change-password.dto';
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
   async create(data: CreateUserDto, user: User) {
+    const pwd = this.generateRandomPassword();
     const model = await this.prisma.user.create({
       data: {
         ...data,
         organizationId: user.organizationId,
-        password: await bcrypt.hash(data.password, 10),
+        password: await bcrypt.hash(pwd, 10),
+        emailVerified: new Date(),
+        image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
       },
     });
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, ...result } = model;
-    return result;
+    return { result: result, pwd };
   }
 
   async findAll(queryParams?: QueryParams) {
@@ -169,5 +172,40 @@ export class UsersRepository {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, ...result } = model;
     return result;
+  }
+
+  generateRandomPassword() {
+    const uppercaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const lowercaseChars = 'abcdefghijklmnopqrstuvwxyz';
+    const numericChars = '0123456789';
+    const specialChars = '!@#$%^&*()_+{}[]';
+
+    const allChars =
+      uppercaseChars + lowercaseChars + numericChars + specialChars;
+
+    let password = '';
+    password +=
+      uppercaseChars[Math.floor(Math.random() * uppercaseChars.length)];
+    password +=
+      lowercaseChars[Math.floor(Math.random() * lowercaseChars.length)];
+    password += numericChars[Math.floor(Math.random() * numericChars.length)];
+    password += specialChars[Math.floor(Math.random() * specialChars.length)];
+
+    for (let i = 0; i < 4; i++) {
+      const randomIndex = Math.floor(Math.random() * allChars.length);
+      password += allChars[randomIndex];
+    }
+
+    password = this.shuffleString(password);
+    return password;
+  }
+
+  shuffleString(str: string) {
+    const array = str.split('');
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array.join('');
   }
 }

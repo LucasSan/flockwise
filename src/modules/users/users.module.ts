@@ -3,9 +3,10 @@ import { UsersService } from './services/users.service';
 import { UsersController } from './controller/users.controller';
 import { PrismaService } from '@database/prisma.service';
 import { UsersRepository } from './repository/users.repository';
+import { MailerService } from '@modules/mailer/services/mailer.service';
 
 @Module({
   controllers: [UsersController],
-  providers: [UsersService, PrismaService, UsersRepository],
+  providers: [UsersService, PrismaService, UsersRepository, MailerService],
 })
 export class UsersModule {}
