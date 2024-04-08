@@ -22,6 +22,7 @@ export class AuthService {
       role: user.roles.name,
       departmentId: user.departmentId,
       perfilId: user.perfilId,
+      isFirstLogin: user.isFirstLogin,
       permissions: user.permissions,
     };
     return {

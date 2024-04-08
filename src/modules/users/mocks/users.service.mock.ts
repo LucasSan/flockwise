@@ -4,6 +4,7 @@ export function mockCurrentUser(): User {
   return {
     id: 1,
     email: 'lucas@gmail.com',
+    isFirstLogin: true,
     name: 'Lucas Auto',
     organizationId: 1,
     roleId: undefined,

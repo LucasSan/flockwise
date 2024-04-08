@@ -6,6 +6,7 @@ import { UsersRepository } from '../repository/users.repository';
 import { User } from '../entities/user.entity';
 import { UserResponseDto } from '../dto/userResponse.dto';
 import { QueryParams } from '@common/interfaces/reusable';
+import { ChangePasswordDto } from '../dto/change-password.dto';
 
 @Injectable()
 export class UsersService {
@@ -45,6 +46,10 @@ export class UsersService {
 
   async delete(where: Prisma.UserWhereUniqueInput): Promise<void> {
     await this.usersRepository.delete(where);
+  }
+
+  async updatePassword(data: ChangePasswordDto, user: User) {
+    await this.usersRepository.updatePassword(data, user);
   }
 
   formatUser(user): UserResponseDto {

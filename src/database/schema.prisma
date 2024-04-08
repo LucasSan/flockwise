@@ -28,6 +28,7 @@ model User {
   departmentId             Int
   roleId                   Int
   isActive                 Boolean     @default(true) 
+  isFirstLogin             Boolean     @default(true)
   startCompanyAt           DateTime?
   perfilId                 Int?
   createdAt                DateTime @default(now())

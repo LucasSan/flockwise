@@ -15,7 +15,6 @@ import { LoginValidationMiddleware } from './middlewares/login-validation.middle
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { UsersRepository } from '@modules/users/repository/users.repository';
-import { MailerService } from '@modules/mailer/services/mailer.service';
 
 @Module({
   imports: [
@@ -30,7 +29,6 @@ import { MailerService } from '@modules/mailer/services/mailer.service';
   ],
   controllers: [AuthController],
   providers: [
-    MailerService,
     AuthService,
     LocalStrategy,
     JwtStrategy,

@@ -491,6 +491,7 @@ async function main() {
       {
         name: 'Lucas Germano',
         email: 'lucas@gmail.com',
+        isFirstLogin: true,
         emailVerified: new Date(),
         password: await bcrypt.hash('123456', 10),
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
@@ -504,6 +505,7 @@ async function main() {
       {
         name: 'Pedro',
         email: 'pedro@gmail.com',
+        isFirstLogin: true,
         emailVerified: new Date(),
         password: await bcrypt.hash('123456', 10),
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
@@ -517,6 +519,7 @@ async function main() {
       {
         name: 'Adriana',
         email: 'adriana@gmail.com',
+        isFirstLogin: true,
         emailVerified: new Date(),
         password: await bcrypt.hash('123456', 10),
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
@@ -530,6 +533,7 @@ async function main() {
       {
         name: 'Manoel',
         email: 'manoel@gmail.com',
+        isFirstLogin: true,
         emailVerified: new Date(),
         password: await bcrypt.hash('123456', 10),
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',

@@ -28,6 +28,7 @@ import { Pagination } from '@common/helpers/pagination';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { Prisma } from '@prisma/client';
+import { ChangePasswordDto } from '../dto/change-password.dto';
 
 @Controller('users')
 export class UsersController {
@@ -129,5 +130,21 @@ export class UsersController {
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.usersService.delete({ id });
+  }
+
+  @Patch()
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async changePassword(
+    @Body() body: ChangePasswordDto,
+    @CurrentUser() user: User,
+  ) {
+    if (
+      body.password !== body.confirmPassword ||
+      !body.password ||
+      body.password.length < 5
+    )
+      throw new Error('Passwords do not match');
+    await this.usersService.updatePassword(body, user);
   }
 }

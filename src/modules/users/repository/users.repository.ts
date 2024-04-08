@@ -6,6 +6,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '@database/prisma.service';
 import { User } from '../entities/user.entity';
 import { QueryParams } from '@common/interfaces/reusable';
+import { ChangePasswordDto } from '../dto/change-password.dto';
 
 @Injectable()
 export class UsersRepository {
@@ -153,5 +154,20 @@ export class UsersRepository {
 
   async delete(where: Prisma.UserWhereUniqueInput): Promise<void> {
     await this.prisma.user.delete({ where });
+  }
+
+  async updatePassword(data: ChangePasswordDto, user: User) {
+    const model = await this.prisma.user.update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        password: await bcrypt.hash(data.password, 10),
+        isFirstLogin: false,
+      },
+    });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { password, ...result } = model;
+    return result;
   }
 }

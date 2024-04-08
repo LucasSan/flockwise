@@ -12,4 +12,5 @@ export class User {
   perfilId: number;
   permissions: string[];
   roles: Roles;
+  isFirstLogin: boolean;
 }
