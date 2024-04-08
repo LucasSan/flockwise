@@ -7,6 +7,7 @@ import {
   PaginatedServiceResponse,
   QueryParams,
 } from '@common/interfaces/reusable';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class PermissionsService {
@@ -18,10 +19,12 @@ export class PermissionsService {
   async findAll(
     where: Prisma.PermissionsWhereInput,
     queryParams?: QueryParams,
+    user?: User,
   ): Promise<PaginatedServiceResponse<PermissionResponseDto>> {
     const permissions = await this.permissionsRepository.findAll(
       where,
       queryParams,
+      user,
     );
     const data = permissions.data.map(this.transformPermissions);
     return {

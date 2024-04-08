@@ -26,6 +26,8 @@ import {
   QueryParams,
 } from '@common/interfaces/reusable';
 import { Prisma } from '@prisma/client';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { User } from '@modules/users/entities/user.entity';
 
 @Controller('permissions')
 export class PermissionsController {
@@ -57,12 +59,13 @@ export class PermissionsController {
     permissions: ['permissions:list'],
   })
   async findAll(
+    @CurrentUser() user: User,
     @Query('sort', new ParseSortPipe()) sort?: string,
   ): Promise<PaginatedServiceResponse<PermissionResponseDto>> {
     const queryParams: QueryParams = {
       orderBy: sort as Prisma.PermissionsOrderByWithRelationInput,
     };
-    return this.permissionsService.findAll({}, queryParams);
+    return this.permissionsService.findAll({}, queryParams, user);
   }
 
   @Get(':id')

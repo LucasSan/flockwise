@@ -3,6 +3,7 @@ import { PrismaService } from '@database/prisma.service';
 import { PermissionDto } from '../dto/permission.dto';
 import { Permissions, Prisma } from '@prisma/client';
 import { QueryParams } from '@common/interfaces/reusable';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class PermissionsRepository {
@@ -16,8 +17,14 @@ export class PermissionsRepository {
   async findAll(
     where: Prisma.PermissionsWhereInput,
     queryParams?: QueryParams,
+    user?: User,
   ) {
     const { orderBy } = queryParams ?? {};
+    const userPerfil = await this.prisma.userPerfil.findFirst({
+      where: {
+        id: user.perfilId,
+      },
+    });
 
     const countTotal = await this.prisma.permissions.count({
       where,
@@ -40,7 +47,19 @@ export class PermissionsRepository {
           },
         },
       },
-      where,
+      where: {
+        ...where,
+        ...(userPerfil.name.toLowerCase() !== 'god' && {
+          name: {
+            notIn: [
+              'organization:create',
+              'organization:list',
+              'organization:update',
+              'organization:delete',
+            ],
+          },
+        }),
+      },
     });
 
     return {
