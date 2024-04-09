@@ -279,10 +279,7 @@ export class EvaluationsRepository {
     );
     for (const item of evaluations.data) {
       const itemData = formatEvaluation(item);
-      if (!result) {
-        result = itemData;
-        continue;
-      }
+      if (!result) result = itemData;
 
       for (
         let indexCompetence = 0;
@@ -299,11 +296,15 @@ export class EvaluationsRepository {
             itemData.competence[indexCompetence].itemCompetences[
               indexItemCompetence
             ];
-
+          if (item.evaluationType.name === EvaluationTypeEnum.AUTO) {
+            result.competence[indexCompetence].itemCompetences[
+              indexItemCompetence
+            ].scoreByEvaluatorType.autoScore = itemCompetenceModel.score;
+          }
           if (item.evaluationType.name === EvaluationTypeEnum.LEADER) {
             result.competence[indexCompetence].itemCompetences[
               indexItemCompetence
-            ].leaderScore = itemCompetenceModel.score;
+            ].scoreByEvaluatorType.leaderScore = itemCompetenceModel.score;
           }
           if (item.evaluationType.name === EvaluationTypeEnum.PAIR) {
             if (
@@ -313,11 +314,13 @@ export class EvaluationsRepository {
             ) {
               result.competence[indexCompetence].itemCompetences[
                 indexItemCompetence
-              ].pair = [];
+              ].scoreByEvaluatorType.pair = [];
             }
             result.competence[indexCompetence].itemCompetences[
               indexItemCompetence
-            ].pair.push({ pairScore: itemCompetenceModel.score });
+            ].scoreByEvaluatorType.pair.push({
+              pairScore: itemCompetenceModel.score,
+            });
           }
         }
       }

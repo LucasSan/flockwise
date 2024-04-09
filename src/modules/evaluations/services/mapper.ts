@@ -1,20 +1,20 @@
 export function formatEvaluation(element) {
   if (!element) return null;
-  let result = [];
-  result = [];
+  const result = [];
   for (let j = 0; j < element.evaluationItemCompetences.length; j++) {
     const itemCompetenceModel = element.evaluationItemCompetences[j];
     const competenceModel = itemCompetenceModel.itemCompetence.competence;
     const scoreRangeModel = itemCompetenceModel.scoreRange;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { competence, ...rest } = itemCompetenceModel;
-    const { itemCompetence } = rest;
+
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { competence: excludeCompetenceModel, ...restItemCompetence } =
-      itemCompetence;
+      itemCompetenceModel.itemCompetence;
     competenceModel.itemCompetences = [
       {
         ...restItemCompetence,
+        scoreByEvaluatorType: {
+          score: scoreRangeModel,
+        },
         score: scoreRangeModel,
       },
     ];
@@ -25,6 +25,9 @@ export function formatEvaluation(element) {
     if (indexResult !== -1) {
       result[indexResult].itemCompetences.push({
         ...restItemCompetence,
+        scoreByEvaluatorType: {
+          score: scoreRangeModel,
+        },
         score: scoreRangeModel,
       });
     } else {
