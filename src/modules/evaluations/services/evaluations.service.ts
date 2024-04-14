@@ -73,7 +73,7 @@ export class EvaluationsService {
       ],
       html: `<!DOCTYPE html>
       <html xmlns="http://www.w3.org/1999/xhtml">
-      
+
       <head>
         <title></title>
         <!--[if !mso]><!-- -->
@@ -85,33 +85,33 @@ export class EvaluationsService {
           #outlook a {
             padding: 0;
           }
-      
+
           .ReadMsgBody {
             width: 100%;
           }
-      
+
           .ExternalClass {
             width: 100%;
           }
-      
+
           .ExternalClass * {
             line-height: 100%;
           }
-      
+
           body {
             margin: 0;
             padding: 0;
             -webkit-text-size-adjust: 100%;
             -ms-text-size-adjust: 100%;
           }
-      
+
           table,
           td {
             border-collapse: collapse;
             mso-table-lspace: 0pt;
             mso-table-rspace: 0pt;
           }
-      
+
         </style>
         <!--[if !mso]><!-->
         <style type="text/css">
@@ -145,7 +145,7 @@ export class EvaluationsService {
           }
         </style>
       </head>
-      
+
       <body style="font-family: 'Inter', sans-serif; background: #E5E5E5;">
         <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center" bgcolor="#F6FAFB">
           <tbody>
@@ -242,6 +242,12 @@ export class EvaluationsService {
     evaluatedId?: number,
     queryParams?: QueryParams,
   ) {
+    if (!where.evaluationCycleId) {
+      return {
+        data: [],
+        total: 0,
+      };
+    }
     const result = await this.evaluationRepository.findFeedbackList(
       where,
       user,
@@ -258,14 +264,11 @@ export class EvaluationsService {
   async findFeedbackByEvaluatedId(
     where: Prisma.UserScoreWhereInput,
     user: User,
-    queryParams?: QueryParams,
   ) {
     const result = await this.evaluationRepository.findFeedbackByEvaluatedId(
       where,
       user,
-      queryParams,
     );
-    queryParams?.pagination.setTotal(result.total);
     return {
       data: result.data || [],
       total: result.total,

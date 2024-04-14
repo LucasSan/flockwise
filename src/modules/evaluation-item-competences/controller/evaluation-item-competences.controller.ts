@@ -10,7 +10,6 @@ import {
   Query,
 } from '@nestjs/common';
 import { EvaluationItemCompetencesService } from '../services/evaluation-item-competences.service';
-import { Permission } from '../../../auth/decorators/permission.decorator';
 import { ApiNoContentResponse } from '@nestjs/swagger';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { EvaluationItemCompetenceDto } from '../dto/evaluation-item-competence.dto';

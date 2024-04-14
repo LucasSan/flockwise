@@ -21,14 +21,26 @@ export class EvaluationsRepository {
     user: User,
     queryParams?: QueryParams,
   ) {
+    if (where.evaluationCycleId === 0) {
+      return {
+        data: [],
+        total: 0,
+      };
+    }
     const { orderBy, pagination } = queryParams ?? {};
+
+    const userLeader = await this.prisma.userLeader.findMany({
+      where: {
+        leaderId: user.id,
+      },
+    });
 
     const whereUser = {
       ...where,
       OR: [
         {
           user: {
-            id: user.id,
+            id: { in: [user.id] },
           },
         },
         {
@@ -38,6 +50,14 @@ export class EvaluationsRepository {
         },
       ],
     };
+
+    const userId = Object.keys(where).find((key) => key === 'userId');
+    if (userId) whereUser.OR[0].user.id.in.push(Number(where.userId));
+    if (userLeader && userLeader.length) {
+      whereUser.OR[0].user.id.in.push(
+        ...userLeader.map((userLeader) => userLeader.userId),
+      );
+    }
 
     const countTotal = await this.prisma.evaluation.count({
       where: whereUser,
@@ -240,32 +260,8 @@ export class EvaluationsRepository {
   async findFeedbackByEvaluatedId(
     where: Prisma.UserScoreWhereInput,
     user: User,
-    queryParams?: QueryParams,
   ) {
-    const { orderBy, pagination } = queryParams ?? {};
-
     const countTotal = await this.prisma.userScore.count({
-      where,
-    });
-    const dataUserScore = await this.prisma.userScore.findMany({
-      take: pagination?.limit ? +pagination.limit : undefined,
-      skip: pagination?.offset ? +pagination.offset : undefined,
-      orderBy,
-      select: {
-        id: true,
-        autoScore: true,
-        leaderScore: true,
-        pairScore: true,
-        firstFinalScore: true,
-        evaluatedId: true,
-        evaluationCycleId: true,
-        user: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-      },
       where,
     });
 
@@ -274,6 +270,7 @@ export class EvaluationsRepository {
     const evaluations = await this.findAll(
       {
         userId: Number(where.evaluatedId),
+        evaluationCycleId: Number(where.evaluationCycleId),
       },
       user,
     );

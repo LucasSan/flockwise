@@ -43,6 +43,9 @@ export class EvaluationTypesRepository {
       },
       where: {
         ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        name: {
+          not: 'FEEDBACK',
+        },
       },
     });
 

@@ -28,6 +28,8 @@ import {
   QueryParams,
 } from '@common/interfaces/reusable';
 import { Prisma } from '@prisma/client';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { User } from '@modules/users/entities/user.entity';
 
 @Controller('idps')
 export class DevelopmentPlanController {
@@ -64,13 +66,17 @@ export class DevelopmentPlanController {
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @CurrentUser() user: User,
     @Query('sort', new ParseSortPipe()) sort?: string,
   ): Promise<PaginatedServiceResponse<DevelopmentPlanResponseDto>> {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.UserIDPOrderByWithRelationInput,
     };
-    return this.developmentPlanService.findAll({}, queryParams);
+    return this.developmentPlanService.findAll(
+      { userId: user.id },
+      queryParams,
+    );
   }
 
   @Get(':id')

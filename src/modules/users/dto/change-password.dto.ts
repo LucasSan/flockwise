@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class ChangePasswordDto {
   @ApiProperty({
@@ -19,4 +19,14 @@ export class ChangePasswordDto {
   })
   @IsString()
   readonly confirmPassword: string;
+
+  @ApiProperty({
+    type: Number,
+    description: 'User Id',
+    nullable: true,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  readonly userId?: number;
 }

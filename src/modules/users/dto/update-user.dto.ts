@@ -2,6 +2,7 @@ import { PartialType } from '@nestjs/mapped-types';
 import { CreateUserDto } from './create-user.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsEmail,
   IsNumber,
   IsOptional,
@@ -13,81 +14,89 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiProperty({
     type: String,
     description: 'User Name',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsString()
-  readonly name: string;
+  @IsOptional()
+  readonly name?: string;
 
   @ApiProperty({
     type: String,
     description: 'User Email',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsEmail()
-  readonly email: string;
+  @IsOptional()
+  readonly email?: string;
 
   @ApiProperty({
     type: String,
     description: 'User Password',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsString()
-  readonly password: string;
+  @IsOptional()
+  readonly password?: string;
 
   @ApiProperty({
     type: String,
     description: 'User Image',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsString()
   @IsUrl()
-  readonly image: string;
+  @IsOptional()
+  readonly image?: string;
 
   @ApiProperty({
     type: Number,
     description: 'Organization Id',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsNumber()
-  readonly organizationId: number;
+  @IsOptional()
+  readonly organizationId?: number;
 
   @ApiProperty({
     type: Number,
     description: 'Department Id',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsNumber()
-  readonly departmentId: number;
+  @IsOptional()
+  readonly departmentId?: number;
 
   @ApiProperty({
     type: Number,
     description: 'Role Id',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsNumber()
-  readonly roleId: number;
+  @IsOptional()
+  readonly roleId?: number;
 
   @ApiProperty({
     type: Number,
     description: 'Perfil Id',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsNumber()
-  readonly perfilId: number;
+  @IsOptional()
+  readonly perfilId?: number;
 
   @ApiProperty({
     type: Number,
     description: 'Leader Id',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsNumber()
   @IsOptional()
@@ -96,8 +105,8 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiProperty({
     type: Number,
     description: 'Pair Id',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsNumber()
   @IsOptional()
@@ -106,10 +115,20 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiProperty({
     type: Number,
     description: 'Evaluation Cycle Id',
-    nullable: false,
-    required: true,
+    nullable: true,
+    required: false,
   })
   @IsNumber()
   @IsOptional()
   readonly evaluationCycleId?: number;
+
+  @ApiProperty({
+    type: Boolean,
+    description: 'Is Active',
+    nullable: true,
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  readonly isActive?: boolean;
 }

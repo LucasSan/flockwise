@@ -190,8 +190,9 @@ export class UsersService {
 
   async findOne(
     where: Prisma.UserWhereUniqueInput,
+    user?: User,
   ): Promise<UserResponseDto | null> {
-    const result = await this.usersRepository.findOne(where);
+    const result = await this.usersRepository.findOne(where, user);
     if (!result) return null;
     return this.formatUser(result);
   }

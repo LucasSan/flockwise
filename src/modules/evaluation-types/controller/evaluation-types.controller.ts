@@ -15,7 +15,6 @@ import { EvaluationTypesService } from '../services/evaluation-types.service';
 import { EvaluationTypeDto } from '../dto/evaluation-type.dto';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
 import { User } from '../../users/entities/user.entity';
-import { Permission } from '../../../auth/decorators/permission.decorator';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,

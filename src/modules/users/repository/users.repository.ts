@@ -62,12 +62,26 @@ export class UsersRepository {
     };
   }
 
-  async findOne(where: Prisma.UserWhereUniqueInput) {
+  async findOne(where: Prisma.UserWhereUniqueInput, user?: User) {
+    if (user && where?.id !== user.id) {
+      const userPerfil = await this.prisma.userPerfil.findFirst({
+        where: {
+          id: user.perfilId,
+        },
+      });
+      if (
+        userPerfil.name.toLowerCase() !== 'god' &&
+        userPerfil.name.toLowerCase() !== 'admin'
+      ) {
+        throw new Error('Unauthorized');
+      }
+    }
     return this.prisma.user.findUnique({
       where,
       select: {
         name: true,
         email: true,
+        isActive: true,
         roles: true,
         roleId: true,
         UserPerfil: {
@@ -160,9 +174,19 @@ export class UsersRepository {
   }
 
   async updatePassword(data: ChangePasswordDto, user: User) {
+    const userPerfil = await this.prisma.userPerfil.findFirst({
+      where: {
+        id: user.perfilId,
+      },
+    });
+    const userId =
+      userPerfil.name.toLowerCase() === 'admin' ||
+      userPerfil.name.toLowerCase() === 'god'
+        ? data.userId
+        : user.id;
     const model = await this.prisma.user.update({
       where: {
-        id: user.id,
+        id: userId,
       },
       data: {
         password: await bcrypt.hash(data.password, 10),

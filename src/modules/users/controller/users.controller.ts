@@ -82,14 +82,11 @@ export class UsersController {
   @ApiNotFoundResponse({
     description: 'User not found!',
   })
-  @Permission({
-    feature: 'Users',
-    permissions: ['users:list'],
-  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: User,
   ): Promise<UserResponseDto> {
-    const result = await this.usersService.findOne({ id });
+    const result = await this.usersService.findOne({ id }, user);
     if (!result) throw new NotFoundException('User not found!');
     return result;
   }
@@ -139,12 +136,12 @@ export class UsersController {
     @Body() body: ChangePasswordDto,
     @CurrentUser() user: User,
   ) {
-    if (
-      body.password !== body.confirmPassword ||
-      !body.password ||
-      body.password.length < 5
-    )
+    if (!body.password || body.password.length < 8) {
+      throw new Error('Password must be at least 8 characters long');
+    }
+    if (body.password !== body.confirmPassword) {
       throw new Error('Passwords do not match');
+    }
     await this.usersService.updatePassword(body, user);
   }
 }
