@@ -101,7 +101,7 @@ export class EvaluationsController {
   @Get('feedback/:evaluatedId')
   async findFeedbackByEvaluatedId(
     @Param('evaluatedId', new IntDefaultValuePipe()) evaluatedId: number,
-    @Param('evaluationCycleId', new IntDefaultValuePipe())
+    @Query('evaluationCycleId', new IntDefaultValuePipe())
     evaluationCycleId: number,
     @CurrentUser() user: User,
   ) {

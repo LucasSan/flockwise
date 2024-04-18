@@ -10,7 +10,7 @@ export class ScoreService {
     itemCompeteceId: number,
     scoreRangeId: number,
     evaluationType: EvaluationTypeEnum,
-  ): Promise<number> {
+  ): Promise<{ partialScore: number }> {
     const scoreRange = await this.prisma.scoreRange.findUnique({
       where: { id: scoreRangeId },
     });
@@ -18,15 +18,27 @@ export class ScoreService {
       where: { id: itemCompeteceId },
     });
     if (evaluationType === EvaluationTypeEnum.AUTO) {
-      return (scoreRange.score * itemCompetenceDetail.autoWeight) / 100;
+      const partialScore =
+        (scoreRange.score * itemCompetenceDetail.autoWeight) / 100;
+      return {
+        partialScore,
+      };
     }
     if (evaluationType === EvaluationTypeEnum.LEADER) {
-      return (scoreRange.score * itemCompetenceDetail.leaderWeight) / 100;
+      const partialScore =
+        (scoreRange.score * itemCompetenceDetail.leaderWeight) / 100;
+      return {
+        partialScore,
+      };
     }
     if (evaluationType === EvaluationTypeEnum.PAIR) {
-      return (scoreRange.score * itemCompetenceDetail.pairsWeight) / 100;
+      const partialScore =
+        (scoreRange.score * itemCompetenceDetail.pairsWeight) / 100;
+      return {
+        partialScore,
+      };
     }
-    return 0;
+    return { partialScore: 0 };
   }
 
   async generatePartialTotalScore(

@@ -26,7 +26,7 @@ export class EvaluationTypesService {
   }
 
   async findOne(
-    where: Prisma.EvaluationTypeWhereUniqueInput,
+    where: Prisma.EvaluationTypeWhereInput,
     user: User,
   ): Promise<EvaluationTypeResponseDto> {
     return this.evaluationTypesRepository.findOne(where, user);

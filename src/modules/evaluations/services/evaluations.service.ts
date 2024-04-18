@@ -200,9 +200,6 @@ export class EvaluationsService {
                     <tr>
                       <td style="padding: 24px 0 48px; font-size: 0px;">
                         <!--[if mso | IE]>      <table role="presentation" border="0" cellpadding="0" cellspacing="0">        <tr>          <td style="vertical-align:top;width:300px;">      <![endif]-->
-                        <div class="outlook-group-fix" style="padding: 0 0 20px 0; vertical-align: top; display: inline-block; text-align: center; width:100%;">
-                          <span style="padding: 0; font-size: 11px; line-height: 15px; font-weight: normal; color: #8B949F;">[Company Legal Name]<br/>[Company Physical Address]</span>
-                        </div>
                         <!--[if mso | IE]>      </td></tr></table>      <![endif]-->
                       </td>
                     </tr>

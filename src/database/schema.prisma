@@ -180,6 +180,7 @@ model ItemCompetences {
   autoWeight                Int?
   leaderWeight              Int?
   pairsWeight               Int?
+  finalWeight               Decimal?
   competenceId              Int
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt @default(now())
@@ -258,16 +259,17 @@ model Evaluation {
 }
 
 model EvaluationItemCompetences {
-  id                Int  @id @default(autoincrement())
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt @default(now())
-  evaluationId      Int
-  itemCompetenceId  Int
-  scoreRangeId      Int?
-  partialScore      Decimal?
-  evaluation        Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  itemCompetence    ItemCompetences @relation(fields: [itemCompetenceId], references: [id])
-  scoreRange        ScoreRange? @relation(fields: [scoreRangeId], references: [id])
+  id                               Int  @id @default(autoincrement())
+  createdAt                        DateTime @default(now())
+  updatedAt                        DateTime @updatedAt @default(now())
+  evaluationId                     Int
+  itemCompetenceId                 Int
+  scoreRangeId                     Int?
+  partialScore                     Decimal?
+  finalScorePerItemCompetence      Decimal?
+  evaluation                       Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  itemCompetence                   ItemCompetences @relation(fields: [itemCompetenceId], references: [id])
+  scoreRange                       ScoreRange? @relation(fields: [scoreRangeId], references: [id])
 }
 
 model UserScore {

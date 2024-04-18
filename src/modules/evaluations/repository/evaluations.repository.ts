@@ -98,6 +98,7 @@ export class EvaluationsRepository {
           select: {
             id: true,
             evaluationId: true,
+            finalScorePerItemCompetence: true,
             scoreRange: {
               select: {
                 id: true,
@@ -112,6 +113,7 @@ export class EvaluationsRepository {
                 autoWeight: true,
                 leaderWeight: true,
                 pairsWeight: true,
+                finalWeight: true,
                 competence: {
                   select: {
                     id: true,

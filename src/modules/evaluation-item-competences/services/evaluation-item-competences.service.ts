@@ -66,6 +66,15 @@ export class EvaluationItemCompetencesService {
       evaluationCycle,
       user: userEvaluated,
     } = evaluationDetail;
+
+    // TODO: Fazer isso fora do loop que ta no controller
+    await this.getEvaluationTypesWeights(
+      userEvaluated.id,
+      evaluationCycle.id,
+      user,
+      evaluationType.name as EvaluationTypeEnum,
+    );
+
     const evaluationTypeDetail = await this.evaluationTypesRepository.findOne(
       { id: evaluationType.id },
       user,
@@ -77,11 +86,12 @@ export class EvaluationItemCompetencesService {
         evaluationTypeDetail.id,
         evaluationItemCompetenceDetail.itemCompetenceId,
       );
-      data.partialScore = await this.scoreService.generatePartialScore(
+      const generatePartialScore = await this.scoreService.generatePartialScore(
         evaluationItemCompetenceDetail.itemCompetenceId,
         avgPairScore,
         evaluationTypeDetail.name,
       );
+      data.partialScore = generatePartialScore.partialScore;
       const pairEvaluations = await this.evaluationRepository.findAll(
         {
           evaluationCycleId: evaluationCycle.id,
@@ -103,19 +113,22 @@ export class EvaluationItemCompetencesService {
           { id: { in: evaluationItem.data.map((item) => item.id) } },
           {
             partialScore: data.partialScore,
+            // TODO: Add finalItemCompetenceScore when Pairs, need to update getEvaluationTypesWeights
           },
         );
     } else {
-      data.partialScore = await this.scoreService.generatePartialScore(
+      const generatePartialScore = await this.scoreService.generatePartialScore(
         evaluationItemCompetenceDetail.itemCompetenceId,
         data.scoreRangeId,
         evaluationTypeDetail.name,
       );
+      data.partialScore = generatePartialScore.partialScore;
       delete data.evaluationId;
       delete data.itemCompetenceId;
       evaluationItemCompetence =
         await this.evaluationItemCompetencesRepository.update(where, data);
     }
+
     const partialFinalScore = await this.scoreService.generatePartialTotalScore(
       evaluationCycle.id,
       userEvaluated.id,
@@ -126,6 +139,62 @@ export class EvaluationItemCompetencesService {
       partialFinalScore,
     );
     return evaluationItemCompetence;
+  }
+
+  async getEvaluationTypesWeights(
+    userEvaluatedId: number,
+    evaluationCycleId: number,
+    user: User,
+    evaluationType: EvaluationTypeEnum,
+  ) {
+    const evaluationDetail = await this.evaluationRepository.findAll(
+      {
+        userId: userEvaluatedId,
+        evaluationCycleId,
+      },
+      user,
+    );
+
+    const evaluationTypes = await this.evaluationTypesRepository.findAll(user);
+    const existsPairEvaluation = evaluationDetail.data.some(
+      (item) => item.evaluationType.name === EvaluationTypeEnum.PAIR,
+    );
+    const autoWeight = evaluationTypes.data.find(
+      (item) => item.name === EvaluationTypeEnum.AUTO,
+    ).weight;
+    const leaderWeight = evaluationTypes.data.find(
+      (item) => item.name === EvaluationTypeEnum.LEADER,
+    ).weight;
+    const pairWeight = evaluationTypes.data.find(
+      (item) => item.name === EvaluationTypeEnum.PAIR,
+    ).weight;
+
+    const arrayAuto = evaluationDetail.data.find(
+      (item) => item.evaluationType.name === evaluationType,
+    );
+    const arrayLeader = evaluationDetail.data.find(
+      (item) => item.evaluationType.name === EvaluationTypeEnum.LEADER,
+    );
+
+    for (const item of arrayAuto.evaluationItemCompetences) {
+      const itemCompetenceLeader = arrayLeader.evaluationItemCompetences.find(
+        (data) => data.itemCompetence.id === item.itemCompetence.id,
+      );
+      const score =
+        (((item.scoreRange?.score || 0) * autoWeight) / 100 +
+          ((itemCompetenceLeader.scoreRange?.score || 0) * leaderWeight) /
+            100) /
+        (autoWeight / 100 + leaderWeight / 100);
+
+      await this.evaluationItemCompetencesRepository.update(
+        {
+          itemCompetenceId: item.itemCompetence.id,
+        },
+        {
+          finalScorePerItemCompetence: score,
+        },
+      );
+    }
   }
 
   async delete(

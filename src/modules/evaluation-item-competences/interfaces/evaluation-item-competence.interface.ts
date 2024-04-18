@@ -3,4 +3,5 @@ export class IEvaluationItemCompetence {
   itemCompetenceId?: number;
   scoreRangeId?: number;
   partialScore?: number;
+  finalScorePerItemCompetence?: number;
 }

@@ -56,10 +56,10 @@ export class EvaluationTypesRepository {
   }
 
   async findOne(
-    where: Prisma.EvaluationTypeWhereUniqueInput,
+    where: Prisma.EvaluationTypeWhereInput,
     user: User,
   ): Promise<EvaluationTypeResponseDto> {
-    return this.prisma.evaluationType.findUnique({
+    return this.prisma.evaluationType.findFirst({
       select: {
         id: true,
         name: true,

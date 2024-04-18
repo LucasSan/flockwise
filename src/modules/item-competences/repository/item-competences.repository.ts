@@ -12,6 +12,17 @@ import {
 export class ItemCompetencesRepository {
   constructor(private readonly prisma: PrismaService) {}
   async create(data: ItemCompetenceDto): Promise<ItemCompetences> {
+    const pairsWeight = await this.prisma.evaluationType.findFirst({
+      where: {
+        name: 'PAIR',
+      },
+    });
+    data.finalWeight =
+      (data.autoWeight +
+        data.leaderWeight +
+        (!!pairsWeight.weight ? data.pairsWeight : 0)) /
+        200 +
+      (!!pairsWeight.weight ? 100 : 0);
     return this.prisma.itemCompetences.create({
       data,
     });
@@ -79,6 +90,17 @@ export class ItemCompetencesRepository {
     where: Prisma.ItemCompetencesWhereUniqueInput,
     data: ItemCompetenceDto,
   ): Promise<ItemCompetences> {
+    const pairsWeight = await this.prisma.evaluationType.findFirst({
+      where: {
+        name: 'PAIR',
+      },
+    });
+    data.finalWeight =
+      (data.autoWeight +
+        data.leaderWeight +
+        (!!pairsWeight.weight ? data.pairsWeight : 0)) /
+        200 +
+      (!!pairsWeight.weight ? 100 : 0);
     return this.prisma.itemCompetences.update({
       where,
       data,

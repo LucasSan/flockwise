@@ -49,4 +49,13 @@ export class ItemCompetenceDto {
   @IsNumber()
   @IsOptional()
   readonly pairsWeight?: number;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Final Weight',
+    nullable: false,
+    required: true,
+  })
+  @IsNumber()
+  finalWeight: number;
 }
