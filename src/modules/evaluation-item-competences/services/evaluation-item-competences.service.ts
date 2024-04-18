@@ -177,14 +177,22 @@ export class EvaluationItemCompetencesService {
     );
 
     for (const item of arrayAuto.evaluationItemCompetences) {
-      const itemCompetenceLeader = arrayLeader.evaluationItemCompetences.find(
-        (data) => data.itemCompetence.id === item.itemCompetence.id,
-      );
-      const score =
-        (((item.scoreRange?.score || 0) * autoWeight) / 100 +
-          ((itemCompetenceLeader.scoreRange?.score || 0) * leaderWeight) /
-            100) /
-        (autoWeight / 100 + leaderWeight / 100);
+      let score = 0;
+      if (arrayLeader) {
+        const itemCompetenceLeader = arrayLeader.evaluationItemCompetences.find(
+          (data) => data.itemCompetence.id === item.itemCompetence.id,
+        );
+        score =
+          (((item.scoreRange?.score || 0) * autoWeight) / 100 +
+            ((itemCompetenceLeader.scoreRange?.score || 0) * leaderWeight) /
+              100) /
+          (autoWeight / 100 + leaderWeight / 100);
+      } else {
+        score =
+          ((item.scoreRange?.score || 0) * autoWeight) /
+          100 /
+          (autoWeight / 100);
+      }
 
       await this.evaluationItemCompetencesRepository.update(
         {
