@@ -29,6 +29,7 @@ import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { Prisma } from '@prisma/client';
 import { ChangePasswordDto } from '../dto/change-password.dto';
+import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
 
 @Controller('users')
 export class UsersController {
@@ -65,10 +66,13 @@ export class UsersController {
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
+    @Query('evaluationCycleId', new IntDefaultValuePipe())
+    evaluationCycleId?: number,
   ) {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.UserOrderByWithRelationInput,
+      evaluationCycleId,
     };
     return this.usersService.findAll(queryParams);
   }

@@ -66,24 +66,28 @@ model UserLeader {
   id                Int  @id @default(autoincrement())
   userId            Int
   leaderId          Int
-  evaluationCycleId Int
+  evaluationCycleId Int?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt @default(now())
   user              User @relation(fields: [userId], references: [id])
   leader            User @relation("leader", fields: [leaderId], references: [id])
-  evaluationCycle   EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
+  evaluationCycle   EvaluationCycle? @relation(fields: [evaluationCycleId], references: [id])
+
+  @@unique([userId, leaderId, evaluationCycleId])
 }
 
 model UserPairs {
   id                Int  @id @default(autoincrement())
   userId            Int
   pairId            Int
-  evaluationCycleId Int
+  evaluationCycleId Int?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt @default(now())
   user              User @relation(fields: [userId], references: [id])
   pair              User @relation("pairs", fields: [pairId], references: [id])
-  evaluationCycle   EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
+  evaluationCycle   EvaluationCycle? @relation(fields: [evaluationCycleId], references: [id])
+
+  @@unique([userId, pairId, evaluationCycleId])
 }
 
 model UserPerfil {

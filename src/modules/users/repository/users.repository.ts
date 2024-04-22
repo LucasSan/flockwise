@@ -28,7 +28,7 @@ export class UsersRepository {
   }
 
   async findAll(queryParams?: QueryParams) {
-    const { orderBy, pagination } = queryParams ?? {};
+    const { orderBy, pagination, evaluationCycleId } = queryParams ?? {};
 
     const countTotal = await this.prisma.user.count();
     const data = await this.prisma.user.findMany({
@@ -47,10 +47,16 @@ export class UsersRepository {
           include: {
             leader: true,
           },
+          where: {
+            evaluationCycleId: evaluationCycleId,
+          },
         },
         userPairs: {
           include: {
             pair: true,
+          },
+          where: {
+            evaluationCycleId: evaluationCycleId,
           },
         },
       },
@@ -94,10 +100,16 @@ export class UsersRepository {
           include: {
             leader: true,
           },
+          where: {
+            evaluationCycleId: null,
+          },
         },
         userPairs: {
           include: {
             pair: true,
+          },
+          where: {
+            evaluationCycleId: null,
           },
         },
       },
@@ -142,29 +154,74 @@ export class UsersRepository {
 
   async update(where: Prisma.UserWhereUniqueInput, body: UpdateUserDto) {
     const { leaderId, pairId, evaluationCycleId, ...data } = body;
-    if (data) {
+    if (
+      Object.values(data).length > 0 &&
+      Object.values(data).some((v) => v !== undefined)
+    ) {
       await this.prisma.user.update({
         where,
         data,
       });
     }
+    const currentLeader = await this.prisma.userLeader.findFirst({
+      where: {
+        userId: where.id,
+        evaluationCycleId: null,
+      },
+    });
+    const currentPairs = await this.prisma.userPairs.findMany({
+      where: {
+        userId: where.id,
+        evaluationCycleId: null,
+      },
+    });
     if (leaderId) {
-      await this.prisma.userLeader.create({
-        data: {
-          evaluationCycleId,
-          leaderId,
-          userId: where.id,
-        },
-      });
+      if (currentLeader && currentLeader.leaderId !== leaderId) {
+        await this.prisma.userLeader.update({
+          where: {
+            id: currentLeader.id,
+          },
+          data: {
+            evaluationCycleId,
+            leaderId,
+            userId: where.id,
+          },
+        });
+      } else if (!currentLeader || !currentLeader.leaderId) {
+        await this.prisma.userLeader.create({
+          data: {
+            evaluationCycleId,
+            leaderId,
+            userId: where.id,
+          },
+        });
+      }
     }
-    if (pairId) {
-      await this.prisma.userPairs.create({
-        data: {
-          evaluationCycleId,
-          pairId,
+
+    if (!pairId.length && currentPairs.length) {
+      await this.prisma.userPairs.deleteMany({
+        where: {
           userId: where.id,
+          evaluationCycleId: null,
         },
       });
+    } else if (pairId.length) {
+      await this.prisma.userPairs.deleteMany({
+        where: {
+          userId: where.id,
+          evaluationCycleId: null,
+        },
+      });
+      // create many userPairs with pairId
+      for (const id of pairId) {
+        await this.prisma.userPairs.create({
+          data: {
+            evaluationCycleId,
+            pairId: id,
+            userId: where.id,
+          },
+        });
+      }
     }
     return this.prisma.user.findUnique({ where });
   }

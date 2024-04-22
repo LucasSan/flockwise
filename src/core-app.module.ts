@@ -30,6 +30,8 @@ import { EvaluationManagementModule } from '@modules/evaluation-management/evalu
 import * as AWS from 'aws-sdk';
 import { JwtAuthGuard } from '@auth/guards/jwt-auth.guard';
 import { join } from 'path';
+import { UserLeaderModule } from '@modules/user-leader/user-leader.module';
+import { UserPairModule } from '@modules/user-pair/user-pair.module';
 
 @Module({
   imports: [
@@ -64,6 +66,8 @@ import { join } from 'path';
     RolesCompetenceModule,
     CompetenceTypesModule,
     EvaluationManagementModule,
+    UserLeaderModule,
+    UserPairModule,
   ],
   controllers: [CoreAppController],
   providers: [

@@ -46,8 +46,8 @@ export class EvaluationsController {
     feature: 'Evaluations',
     permissions: ['evaluations:create'],
   })
-  async create(@Body() body: EvaluationDto) {
-    const result = await this.evaluationsService.create(body);
+  async create(@Body() body: EvaluationDto, @CurrentUser() user: User) {
+    const result = await this.evaluationsService.create(body, user);
     return this.evaluationsService.findOne({ id: result.id });
   }
 

@@ -16,7 +16,7 @@ export class EvaluationTypesRepository {
     return this.prisma.evaluationType.create({
       data: {
         ...data,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
   }
@@ -29,7 +29,7 @@ export class EvaluationTypesRepository {
 
     const countTotal = await this.prisma.evaluationType.count({
       where: {
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
     const data = await this.prisma.evaluationType.findMany({
@@ -42,7 +42,7 @@ export class EvaluationTypesRepository {
         weight: true,
       },
       where: {
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
         name: {
           not: 'FEEDBACK',
         },
@@ -67,7 +67,7 @@ export class EvaluationTypesRepository {
       },
       where: {
         ...where,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
   }
@@ -80,7 +80,7 @@ export class EvaluationTypesRepository {
     return this.prisma.evaluationType.update({
       where: {
         ...where,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
       data,
     });
@@ -93,7 +93,7 @@ export class EvaluationTypesRepository {
     await this.prisma.evaluationType.delete({
       where: {
         ...where,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
   }

@@ -2,6 +2,7 @@ import { PartialType } from '@nestjs/mapped-types';
 import { CreateUserDto } from './create-user.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import {
+  IsArray,
   IsBoolean,
   IsEmail,
   IsNumber,
@@ -103,14 +104,15 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   readonly leaderId?: number;
 
   @ApiProperty({
-    type: Number,
+    type: Array<number>,
     description: 'Pair Id',
     nullable: true,
     required: false,
+    isArray: true,
   })
-  @IsNumber()
   @IsOptional()
-  readonly pairId?: number;
+  @IsArray()
+  readonly pairId?: Array<number>;
 
   @ApiProperty({
     type: Number,

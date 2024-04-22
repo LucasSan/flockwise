@@ -8,11 +8,11 @@ export class EvaluationManagementRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(user: User, queryParams?: QueryParams) {
-    const { orderBy, pagination } = queryParams ?? {};
+    const { orderBy, pagination, evaluationCycleId } = queryParams ?? {};
 
     const countTotal = await this.prisma.evaluationType.count({
       where: {
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
     const data = await this.prisma.user.findMany({
@@ -38,6 +38,12 @@ export class EvaluationManagementRepository {
               },
             },
           },
+          where: {
+            OR: [
+              { evaluationCycleId: evaluationCycleId },
+              { evaluationCycleId: null },
+            ],
+          },
         },
         userPairs: {
           select: {
@@ -49,6 +55,12 @@ export class EvaluationManagementRepository {
               },
             },
           },
+          where: {
+            OR: [
+              { evaluationCycleId: evaluationCycleId },
+              { evaluationCycleId: null },
+            ],
+          },
         },
         roles: {
           select: {
@@ -58,7 +70,7 @@ export class EvaluationManagementRepository {
         },
       },
       where: {
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
 
