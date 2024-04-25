@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
 import { User } from '../../users/entities/user.entity';
 import { Pagination } from '@common/helpers/pagination';
@@ -7,6 +7,7 @@ import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { QueryParams } from '@common/interfaces/reusable';
 import { Prisma } from '@prisma/client';
 import { EvaluationManagementService } from '../services/evaluation-management.service';
+import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
 
 @Controller('evaluation-management')
 export class EvaluationManagementController {
@@ -19,10 +20,13 @@ export class EvaluationManagementController {
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,
     @Query('sort', new ParseSortPipe()) sort?: string,
+    @Query('evaluationCycleId', new IntDefaultValuePipe())
+    evaluationCycleId?: number,
   ) {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.EvaluationTypeOrderByWithRelationInput,
+      evaluationCycleId,
     };
     return this.evaluationManagementService.findAll(user, queryParams);
   }
