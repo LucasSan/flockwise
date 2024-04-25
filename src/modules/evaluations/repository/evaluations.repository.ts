@@ -268,6 +268,11 @@ export class EvaluationsRepository {
     });
 
     let result;
+    const userScore = await this.findFeedbackList(
+      { ...where },
+      user,
+      Number(where.evaluatedId),
+    );
 
     const evaluations = await this.findAll(
       {
@@ -279,6 +284,11 @@ export class EvaluationsRepository {
     for (const item of evaluations.data) {
       const itemData = formatEvaluation(item);
       if (!result) result = itemData;
+      if (userScore.data.length) {
+        result.finalScore = userScore.data[0].firstFinalScore;
+        result.autoScore = userScore.data[0].autoScore;
+        result.leaderScore = userScore.data[0].leaderScore;
+      }
 
       for (
         let indexCompetence = 0;
