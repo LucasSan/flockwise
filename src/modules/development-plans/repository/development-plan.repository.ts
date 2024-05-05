@@ -89,9 +89,22 @@ export class DevelopmentPlanRepository {
     where: Prisma.UserIDPWhereUniqueInput,
     data: DevelopmentPlanDto,
   ): Promise<UserIDP> {
+    const idpStatus = await this.prisma.iDPStatus.findMany();
+    let statusId = 0;
+    if (data.progress < 100 && data.progress > 0) {
+      statusId = idpStatus.find((status) => status.name === 'In Progress')?.id;
+    } else if (data.progress === 100) {
+      statusId = idpStatus.find((status) => status.name === 'Done')?.id;
+    } else {
+      statusId = idpStatus.find((status) => status.name === 'To Do')?.id;
+    }
+
     return this.prisma.userIDP.update({
       where,
-      data,
+      data: {
+        ...data,
+        statusId,
+      },
     });
   }
 
