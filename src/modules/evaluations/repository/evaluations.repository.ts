@@ -54,9 +54,11 @@ export class EvaluationsRepository {
     const userId = Object.keys(where).find((key) => key === 'userId');
     if (userId) whereUser.OR[0].user.id.in.push(Number(where.userId));
     if (userLeader && userLeader.length) {
-      whereUser.OR[0].user.id.in.push(
-        ...userLeader.map((userLeader) => userLeader.userId),
-      );
+      for (const itemUserLeader of userLeader) {
+        if (itemUserLeader.evaluationCycleId !== null) {
+          whereUser.OR[0].user.id.in.push(itemUserLeader.userId);
+        }
+      }
     }
 
     const countTotal = await this.prisma.evaluation.count({
