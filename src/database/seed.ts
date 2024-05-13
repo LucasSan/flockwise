@@ -1,4 +1,9 @@
-import { EvaluationTypeEnum, PrismaClient } from '@prisma/client';
+import {
+  EvaluationTypeEnum,
+  MessageTemplateEnum,
+  MessageTypeEnum,
+  PrismaClient,
+} from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
@@ -26,6 +31,9 @@ async function deleteOldData() {
   await prisma.permissions.deleteMany();
   await prisma.feature.deleteMany();
   await prisma.userPerfil.deleteMany();
+  await prisma.messageTemplateOrganization.deleteMany();
+  await prisma.messageTemplate.deleteMany();
+  await prisma.messageType.deleteMany();
   await prisma.organization.deleteMany();
 }
 
@@ -254,10 +262,52 @@ async function createItemCompetences(
   });
 }
 
+async function createMessageType() {
+  return prisma.messageType.createMany({
+    data: [
+      {
+        name: MessageTypeEnum.EMAIL,
+      },
+      {
+        name: MessageTypeEnum.SMS,
+      },
+      {
+        name: MessageTypeEnum.PUSH,
+      },
+    ],
+  });
+}
+
+async function createMessageTemplate() {
+  const messageType = await prisma.messageType.findMany();
+  return prisma.messageTemplate.create({
+    data: {
+      messageTypeId: messageType[0].id,
+      name: MessageTemplateEnum.NEW_EVALUATION,
+      message: 'Welcome to the system',
+      subject: 'Welcome',
+    },
+  });
+}
+
+async function createMessageTemplateOrganization(organizationId: number) {
+  const messageTemplate = await prisma.messageTemplate.findMany();
+  return prisma.messageTemplateOrganization.create({
+    data: {
+      messageTemplateId: messageTemplate[0].id,
+      organizationId,
+      isActive: true,
+    },
+  });
+}
+
 async function main() {
   await deleteOldData();
   const organization = await createOrganization();
   await createDevelopmentPlanStatus();
+  await createMessageType();
+  await createMessageTemplate();
+  await createMessageTemplateOrganization(organization.id);
   await createDepartments(organization.id);
   const departments = await prisma.department.findMany();
   const roleHRAnalyst = await createRoles('HR Analyst', departments[0].id);

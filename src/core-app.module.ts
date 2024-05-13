@@ -32,6 +32,9 @@ import { JwtAuthGuard } from '@auth/guards/jwt-auth.guard';
 import { join } from 'path';
 import { UserLeaderModule } from '@modules/user-leader/user-leader.module';
 import { UserPairModule } from '@modules/user-pair/user-pair.module';
+import { MessageTemplateModule } from '@modules/message-template/message-template.module';
+import { MessageTemplateOrganizationModule } from '@modules/message-template-organization/message-template-organization.module';
+import { UserNotificationModule } from '@modules/user-notification/user-notification.module';
 
 @Module({
   imports: [
@@ -68,6 +71,9 @@ import { UserPairModule } from '@modules/user-pair/user-pair.module';
     EvaluationManagementModule,
     UserLeaderModule,
     UserPairModule,
+    MessageTemplateModule,
+    MessageTemplateOrganizationModule,
+    UserNotificationModule,
   ],
   controllers: [CoreAppController],
   providers: [

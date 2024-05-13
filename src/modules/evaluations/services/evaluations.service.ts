@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { EvaluationDto } from '../dto/evaluation.dto';
-import { Evaluation, EvaluationTypeEnum, Prisma } from '@prisma/client';
+import {
+  Evaluation,
+  EvaluationTypeEnum,
+  MessageTemplateEnum,
+  Prisma,
+} from '@prisma/client';
 import { EvaluationsRepository } from '../repository/evaluations.repository';
 import { ItemCompetencesRepository } from '@modules/item-competences/repository/item-competences.repository';
 import { UsersRepository } from '@modules/users/repository/users.repository';
@@ -18,6 +23,7 @@ import { MailerService } from '@modules/mailer/services/mailer.service';
 import { UserLeaderRepository } from '@modules/user-leader/repository/user-leader.repository';
 import { UserPairRepository } from '@modules/user-pair/repository/user-pair.repository';
 import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
+import { UserNotificationRepository } from '@modules/user-notification/repository/user-notification.repository';
 
 @Injectable()
 export class EvaluationsService {
@@ -32,6 +38,7 @@ export class EvaluationsService {
     private readonly userLeaderRepository: UserLeaderRepository,
     private readonly userPairRepository: UserPairRepository,
     private readonly evaluationTypesRepository: EvaluationTypesRepository,
+    private readonly userNotificationRepository: UserNotificationRepository,
   ) {}
   async create(data: EvaluationDto, user?: User): Promise<Evaluation> {
     const evaluationType = await this.evaluationTypesRepository.findOne(
@@ -40,25 +47,27 @@ export class EvaluationsService {
       },
       user,
     );
-    const leaders = await this.userLeaderRepository.findAll({
-      userId: data.userId,
-      evaluationCycleId: null,
-    });
-    const pairs = await this.userPairRepository.findAll({
-      userId: data.userId,
-      evaluationCycleId: null,
-    });
 
-    if (evaluationType.name === EvaluationTypeEnum.PAIR && pairs.data.length) {
-      for (const item of pairs.data) {
-        await this.userPairRepository.create({
-          pairId: item.pairId,
-          userId: item.userId,
-          evaluationCycleId: data.evaluationCycleId,
-        });
+    if (evaluationType.name === EvaluationTypeEnum.PAIR) {
+      const pairs = await this.userPairRepository.findAll({
+        userId: data.userId,
+        evaluationCycleId: null,
+      });
+      if (pairs.data.length > 0) {
+        for (const item of pairs.data) {
+          await this.userPairRepository.create({
+            pairId: item.pairId,
+            userId: item.userId,
+            evaluationCycleId: data.evaluationCycleId,
+          });
+        }
       }
     }
     if (evaluationType.name === EvaluationTypeEnum.LEADER) {
+      const leaders = await this.userLeaderRepository.findAll({
+        userId: data.userId,
+        evaluationCycleId: null,
+      });
       await this.userLeaderRepository.create({
         leaderId: leaders.data[0].leaderId,
         userId: leaders.data[0].userId,
@@ -67,6 +76,11 @@ export class EvaluationsService {
     }
 
     const evaluation = await this.evaluationRepository.create(data);
+    await this.userNotificationRepository.create({
+      userId: data.evaluatorId,
+      template: MessageTemplateEnum.NEW_EVALUATION,
+      isRead: false,
+    });
 
     const userData = await this.usersRepository.findOne({ id: data.userId });
 

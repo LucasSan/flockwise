@@ -14,6 +14,9 @@ import { RolesCompetenceRepository } from '@modules/roles-competence/repository/
 import { MailerService } from '@modules/mailer/services/mailer.service';
 import { UserPairRepository } from '@modules/user-pair/repository/user-pair.repository';
 import { UserLeaderRepository } from '@modules/user-leader/repository/user-leader.repository';
+import { UserNotificationRepository } from '@modules/user-notification/repository/user-notification.repository';
+import { MessageTemplateRepository } from '@modules/message-template/repository/message-template.repository';
+import { MessageTemplateOrganizationRepository } from '@modules/message-template-organization/repository/message-template-organization.repository';
 
 @Module({
   controllers: [EvaluationsController],
@@ -32,6 +35,9 @@ import { UserLeaderRepository } from '@modules/user-leader/repository/user-leade
     MailerService,
     UserPairRepository,
     UserLeaderRepository,
+    UserNotificationRepository,
+    MessageTemplateRepository,
+    MessageTemplateOrganizationRepository,
   ],
   exports: [EvaluationsService],
 })
