@@ -3,10 +3,15 @@ import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import { SendEmailDto } from '../interface/mail.interface';
 import Mail from 'nodemailer/lib/mailer';
+import { MessageTemplateOrganizationRepository } from '@modules/message-template-organization/repository/message-template-organization.repository';
+import { MessageTemplateEnum, MessageTypeEnum } from '@prisma/client';
 
 @Injectable()
 export class MailerService {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly messageTemplateOrganizationRepository: MessageTemplateOrganizationRepository,
+  ) {}
 
   mailTransport() {
     const transporter = nodemailer.createTransport({
@@ -27,18 +32,40 @@ export class MailerService {
     });
   }
 
+  async getMessageTemplate(
+    organizationId: number,
+    messageType: MessageTemplateEnum,
+  ) {
+    return this.messageTemplateOrganizationRepository.findAll({
+      organizationId: organizationId,
+      isActive: true,
+      messageTemplate: {
+        name: messageType,
+        messageType: {
+          name: MessageTypeEnum.EMAIL,
+        },
+      },
+    });
+  }
+
   async sendMail(data: SendEmailDto) {
+    const messageTemplate = await this.getMessageTemplate(
+      data.organizationId,
+      data.messageType,
+    );
     const html = data.placeholderReplacements
-      ? this.template(data.html, data.placeholderReplacements)
-      : data.html;
+      ? this.template(
+          messageTemplate.data[0].messageTemplate.message,
+          data.placeholderReplacements,
+        )
+      : messageTemplate.data[0].messageTemplate.message;
     const mailOptions: Mail.Options = {
       from: data.from ?? {
         name: this.configService.get<string>('APP_NAME'),
         address: this.configService.get<string>('DEFAULT_MAIL_FROM'),
       },
       to: data.recipients.map((recipient) => recipient.address).join(','),
-      subject: data.subject,
-      text: data.text,
+      subject: messageTemplate.data[0].messageTemplate.subject,
       html,
     };
     const transporter = this.mailTransport();

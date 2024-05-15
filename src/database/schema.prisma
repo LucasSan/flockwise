@@ -344,7 +344,7 @@ model MessageTemplate {
   id                Int  @id @default(autoincrement())
   messageTypeId     Int
   name              MessageTemplateEnum
-  message           String
+  message           String @db.Text
   subject           String?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt @default(now())
@@ -369,6 +369,7 @@ model UserNotification {
   userId                        Int
   messageTemplateOrganizationId Int
   isRead                        Boolean @default(true)
+  sentAt                        DateTime @default(now())
   createdAt                     DateTime @default(now())
   updatedAt                     DateTime @updatedAt @default(now())
   user                          User @relation(fields: [userId], references: [id])
@@ -398,4 +399,5 @@ enum MessageTemplateEnum {
   NEW_FEEDBACK
   NEW_EVALUATION
   NEW_DEVELOPMENT_PLAN
+  WELCOME
 }

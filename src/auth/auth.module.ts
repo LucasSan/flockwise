@@ -16,6 +16,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { UsersRepository } from '@modules/users/repository/users.repository';
 import { MailerService } from '@modules/mailer/services/mailer.service';
+import { MessageTemplateOrganizationRepository } from '@modules/message-template-organization/repository/message-template-organization.repository';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { MailerService } from '@modules/mailer/services/mailer.service';
     UsersRepository,
     PrismaService,
     MailerService,
+    MessageTemplateOrganizationRepository,
   ],
 })
 export class AuthModule implements NestModule {
