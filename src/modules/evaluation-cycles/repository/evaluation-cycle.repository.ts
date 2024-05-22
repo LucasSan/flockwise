@@ -172,4 +172,36 @@ export class EvaluationCyclesRepository {
       })
       .evaluations();
   }
+
+  async getStats(where: Prisma.EvaluationCycleWhereInput, user: User) {
+    const evaluationCycleData = await this.prisma.evaluationCycle.findMany({
+      where: {
+        ...where,
+        organizationId: user.organizationId,
+      },
+    });
+
+    const evaluationsData = [];
+    for (const evaluationCycle of evaluationCycleData) {
+      const data = await this.prisma.evaluation.findMany({
+        where: {
+          evaluationCycleId: {
+            in: evaluationCycleData.map((item) => item.id),
+          },
+        },
+      });
+      evaluationsData.push({
+        evaluationCycleId: evaluationCycle.id,
+        evaluationCycleName: evaluationCycle.name,
+        evaluations: {
+          completed: data.filter((item) => item.status === 'COMPLETED').length,
+          inProgress: data.filter((item) => item.status === 'IN_PROGRESS')
+            .length,
+          pending: data.filter((item) => item.status === 'PENDING').length,
+        },
+      });
+    }
+
+    return evaluationsData;
+  }
 }

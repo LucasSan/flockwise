@@ -32,6 +32,7 @@ import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { Prisma } from '@prisma/client';
 import { AuthGuard } from '@nestjs/passport';
+import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
 
 @Controller('evaluation-cycles')
 export class EvaluationCyclesController {
@@ -146,5 +147,24 @@ export class EvaluationCyclesController {
       { id },
       user,
     );
+  }
+
+  @Get('stats/all')
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:list'],
+  })
+  async getStats(
+    @CurrentUser() user: User,
+    @Query('id', new IntDefaultValuePipe()) id?: number,
+  ) {
+    const result = await this.evaluationCyclesService.getStats(
+      (id && { id }) || {},
+      user,
+    );
+    return {
+      data: result,
+      total: result.length,
+    };
   }
 }

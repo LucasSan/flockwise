@@ -53,4 +53,8 @@ export class EvaluationCyclesService {
       user,
     );
   }
+
+  async getStats(where: Prisma.EvaluationCycleWhereInput, user: User) {
+    return this.evaluationCycleRepository.getStats(where, user);
+  }
 }
