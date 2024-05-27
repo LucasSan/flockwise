@@ -5,6 +5,7 @@ import { PrismaService } from '@database/prisma.service';
 import { UsersRepository } from './repository/users.repository';
 import { MailerService } from '@modules/mailer/services/mailer.service';
 import { MessageTemplateOrganizationRepository } from '@modules/message-template-organization/repository/message-template-organization.repository';
+import { EvaluationCyclesRepository } from '@modules/evaluation-cycles/repository/evaluation-cycle.repository';
 
 @Module({
   controllers: [UsersController],
@@ -12,6 +13,7 @@ import { MessageTemplateOrganizationRepository } from '@modules/message-template
     UsersService,
     PrismaService,
     UsersRepository,
+    EvaluationCyclesRepository,
     MailerService,
     MessageTemplateOrganizationRepository,
   ],

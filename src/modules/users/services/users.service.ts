@@ -8,11 +8,13 @@ import { UserResponseDto } from '../dto/userResponse.dto';
 import { QueryParams } from '@common/interfaces/reusable';
 import { ChangePasswordDto } from '../dto/change-password.dto';
 import { MailerService } from '@modules/mailer/services/mailer.service';
+import { EvaluationCyclesRepository } from '@modules/evaluation-cycles/repository/evaluation-cycle.repository';
 
 @Injectable()
 export class UsersService {
   constructor(
     private readonly usersRepository: UsersRepository,
+    private readonly evaluationCyclesRepository: EvaluationCyclesRepository,
     private readonly mailerService: MailerService,
   ) {}
   async create(data: CreateUserDto, user: User) {
@@ -40,6 +42,49 @@ export class UsersService {
     return {
       data,
       total: result.total,
+    };
+  }
+
+  async getStats(user: User, queryParams?: QueryParams) {
+    const result = await this.usersRepository.getStats(queryParams);
+    const data = [];
+
+    for (const userData of result.data) {
+      let scoreRangeData = [];
+      if (userData.userScores.length) {
+        const evaluationCycleData =
+          await this.evaluationCyclesRepository.findOne(
+            {
+              id: userData.userScores[0]?.evaluationCycle.id,
+            },
+            user,
+          );
+
+        scoreRangeData = evaluationCycleData.scoreRangeEvaluationCycle.filter(
+          (item) =>
+            Number(item.scoreRange.score) <=
+            Number(userData.userScores[0].firstFinalScore),
+        );
+      }
+
+      data.push({
+        id: userData.id,
+        name: userData.name,
+        score: userData.userScores.length
+          ? Number(userData.userScores[0].firstFinalScore)
+          : 0,
+        scoreName: scoreRangeData.length
+          ? scoreRangeData[0].scoreRange.scoreName
+          : '',
+        evaluationCycleName: userData.userScores.length
+          ? userData.userScores[0]?.evaluationCycle.name
+          : '',
+      });
+    }
+
+    return {
+      data: data.sort((a, b) => Number(b.score) - Number(a.score)),
+      total: data.length,
     };
   }
 

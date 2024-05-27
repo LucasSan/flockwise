@@ -77,6 +77,24 @@ export class UsersController {
     return this.usersService.findAll(queryParams);
   }
 
+  @Get('stats/all')
+  @Permission({
+    feature: 'Users',
+    permissions: ['users:list'],
+  })
+  async getStats(
+    @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @CurrentUser() user: User,
+    @Query('sort', new ParseSortPipe()) sort?: string,
+  ) {
+    const queryParams: QueryParams = {
+      pagination,
+      orderBy: sort as Prisma.UserOrderByWithRelationInput,
+      organizationId: user.organizationId,
+    };
+    return this.usersService.getStats(user, queryParams);
+  }
+
   @Get(':id')
   @ApiResponse({
     status: 200,

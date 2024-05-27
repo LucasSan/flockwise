@@ -209,6 +209,7 @@ model EvaluationCycle {
   userPairs      UserPairs[]
   organization   Organization @relation(fields: [organizationId], references: [id])
   scoreRangeEvaluationCycle ScoreRangeEvaluationCycle[]
+  userScores     UserScore[]
 }
 
 model ScoreRange {
@@ -289,6 +290,7 @@ model UserScore {
   pairScore           Decimal?
   firstFinalScore     Decimal?
   user                User @relation(fields: [evaluatedId], references: [id])
+  evaluationCycle     EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
 }
 
 model Feature {

@@ -17,6 +17,7 @@ import { LocalStrategy } from './strategies/local.strategy';
 import { UsersRepository } from '@modules/users/repository/users.repository';
 import { MailerService } from '@modules/mailer/services/mailer.service';
 import { MessageTemplateOrganizationRepository } from '@modules/message-template-organization/repository/message-template-organization.repository';
+import { EvaluationCyclesRepository } from '@modules/evaluation-cycles/repository/evaluation-cycle.repository';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { MessageTemplateOrganizationRepository } from '@modules/message-template
     PrismaService,
     MailerService,
     MessageTemplateOrganizationRepository,
+    EvaluationCyclesRepository,
   ],
 })
 export class AuthModule implements NestModule {

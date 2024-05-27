@@ -68,6 +68,40 @@ export class UsersRepository {
     };
   }
 
+  async getStats(queryParams?: QueryParams) {
+    const { orderBy, pagination } = queryParams ?? {};
+
+    const data = await this.prisma.user.findMany({
+      take: pagination?.limit ? +pagination.limit : undefined,
+      skip: pagination?.offset ? +pagination.offset : undefined,
+      orderBy,
+      select: {
+        id: true,
+        name: true,
+        userScores: {
+          select: {
+            firstFinalScore: true,
+            evaluationCycle: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+      where: {
+        isActive: true,
+        organizationId: queryParams.organizationId,
+      },
+    });
+
+    return {
+      data: data || [],
+      total: data.length,
+    };
+  }
+
   async findOne(where: Prisma.UserWhereUniqueInput, user?: User) {
     if (user && where?.id !== user.id) {
       const userPerfil = await this.prisma.userPerfil.findFirst({
