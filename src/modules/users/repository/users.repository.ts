@@ -78,6 +78,13 @@ export class UsersRepository {
       select: {
         id: true,
         name: true,
+        roles: true,
+        UserPerfil: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         userScores: {
           select: {
             firstFinalScore: true,

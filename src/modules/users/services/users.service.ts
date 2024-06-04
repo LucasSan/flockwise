@@ -47,38 +47,40 @@ export class UsersService {
 
   async getStats(user: User, queryParams?: QueryParams) {
     const result = await this.usersRepository.getStats(queryParams);
+    const resultFormatted = result.data.map((user) => this.formatUser(user));
     const data = [];
 
-    for (const userData of result.data) {
+    for (let i = 0; i < result.data.length; i++) {
+      const userData = result.data[i];
       let scoreRangeData = [];
-      if (userData.userScores.length) {
-        const evaluationCycleData =
-          await this.evaluationCyclesRepository.findOne(
-            {
-              id: userData.userScores[0]?.evaluationCycle.id,
-            },
-            user,
-          );
+      if (!userData.userScores.length) continue;
 
-        scoreRangeData = evaluationCycleData.scoreRangeEvaluationCycle.filter(
-          (item) =>
-            Number(item.scoreRange.score) <=
-            Number(userData.userScores[0].firstFinalScore),
-        );
-      }
+      const evaluationCycleData = await this.evaluationCyclesRepository.findOne(
+        {
+          id: userData.userScores[0]?.evaluationCycle.id,
+        },
+        user,
+      );
+
+      scoreRangeData = evaluationCycleData.scoreRangeEvaluationCycle.filter(
+        (item) =>
+          Number(item.scoreRange.score) <=
+          Number(userData.userScores[0].firstFinalScore),
+      );
 
       data.push({
-        id: userData.id,
-        name: userData.name,
-        score: userData.userScores.length
-          ? Number(userData.userScores[0].firstFinalScore)
-          : 0,
-        scoreName: scoreRangeData.length
-          ? scoreRangeData[0].scoreRange.scoreName
-          : '',
-        evaluationCycleName: userData.userScores.length
-          ? userData.userScores[0]?.evaluationCycle.name
-          : '',
+        ...resultFormatted[i],
+        score: {
+          score: userData.userScores.length
+            ? Number(userData.userScores[0].firstFinalScore)
+            : 0,
+          scoreName: scoreRangeData.length
+            ? scoreRangeData[0].scoreRange.scoreName
+            : '',
+          evaluationCycleName: userData.userScores.length
+            ? userData.userScores[0]?.evaluationCycle.name
+            : '',
+        },
       });
     }
 
@@ -154,24 +156,26 @@ export class UsersService {
           icon: 'mdi:email-outline',
         },
       ],
-      teams: [
-        ...user.userLeaders.map((userLeader) => {
-          return {
-            id: userLeader.leader.id,
-            fullName: userLeader.leader.name,
-            profileImg: userLeader.leader.image,
-            type: 'Leader',
-          };
-        }),
-        ...user.userPairs.map((userPair) => {
-          return {
-            id: userPair.pair.id,
-            fullName: userPair.pair.name,
-            profileImg: userPair.pair.image,
-            type: 'Pair',
-          };
-        }),
-      ],
+      ...((user.userLeaders || user.userPairs) && {
+        teams: [
+          ...user.userLeaders.map((userLeader) => {
+            return {
+              id: userLeader.leader.id,
+              fullName: userLeader.leader.name,
+              profileImg: userLeader.leader.image,
+              type: 'Leader',
+            };
+          }),
+          ...user.userPairs.map((userPair) => {
+            return {
+              id: userPair.pair.id,
+              fullName: userPair.pair.name,
+              profileImg: userPair.pair.image,
+              type: 'Pair',
+            };
+          }),
+        ],
+      }),
     };
   }
 }
