@@ -19,8 +19,8 @@ model Session {
 
 model User {
   id                       Int        @id @default(autoincrement())
-  name                     String
-  email                    String       @unique
+  name                     String       @db.VarChar(150)
+  email                    String       @unique @db.VarChar(150)
   emailVerified            DateTime?
   password                 String       @default("123456")
   image                    String?
@@ -129,8 +129,8 @@ model IDPStatus {
 
 model Department {
   id             Int  @id @default(autoincrement())
-  name           String
-  level          String
+  name           String @db.VarChar(60)
+  level          String @db.VarChar(60)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt @default(now())
   organizationId Int
@@ -152,7 +152,7 @@ model Roles {
 
 model Competences {
   id                Int  @id @default(autoincrement())
-  name              String
+  name              String @db.VarChar(60)
   competenceTypeId  Int?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt @default(now())
@@ -164,7 +164,7 @@ model Competences {
 
 model CompetenceType {
   id              Int  @id @default(autoincrement())
-  name            String
+  name            String @db.VarChar(60)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt @default(now())
   competences     Competences[]

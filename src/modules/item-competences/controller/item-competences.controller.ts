@@ -28,7 +28,6 @@ import { Prisma } from '@prisma/client';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { Pagination } from '@common/helpers/pagination';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
-import { CurrentUser } from '@auth/decorators/current-user.decorator';
 
 @Controller('item-competences')
 export class ItemCompetencesController {
