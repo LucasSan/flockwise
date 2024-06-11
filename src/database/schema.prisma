@@ -193,7 +193,7 @@ model RolesItemCompetence {
 
 model ItemCompetences {
   id                        Int  @id @default(autoincrement())
-  name                      String
+  name                      String @db.VarChar(250)
   autoWeight                Int?
   leaderWeight              Int?
   pairsWeight               Int?
