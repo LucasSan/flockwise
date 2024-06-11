@@ -8,9 +8,19 @@ import { RolesCompetenceDto } from '../dto/roles-competence.dto';
 export class RolesCompetenceRepository {
   constructor(private readonly prisma: PrismaService) {}
   async create(data: RolesCompetenceDto) {
-    return this.prisma.rolesCompetence.create({
-      data,
+    const result = await this.prisma.rolesCompetence.create({
+      data: {
+        competenceId: data.competenceId,
+        roleId: data.roleId,
+      },
     });
+    await this.prisma.rolesItemCompetence.create({
+      data: {
+        rolesCompetenceId: result.id,
+        itemCompetenceId: data.itemCompetenceId,
+      },
+    });
+    return result;
   }
 
   async findAll(
@@ -42,6 +52,17 @@ export class RolesCompetenceRepository {
             name: true,
           },
         },
+        rolesItemsCompetence: {
+          select: {
+            id: true,
+            itemCompetence: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
       },
       where,
     });
@@ -68,6 +89,17 @@ export class RolesCompetenceRepository {
           select: {
             id: true,
             name: true,
+          },
+        },
+        rolesItemsCompetence: {
+          select: {
+            id: true,
+            itemCompetence: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
       },

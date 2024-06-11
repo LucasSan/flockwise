@@ -28,6 +28,7 @@ import { Prisma } from '@prisma/client';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { Pagination } from '@common/helpers/pagination';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
+import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
 
 @Controller('item-competences')
 export class ItemCompetencesController {
@@ -65,12 +66,19 @@ export class ItemCompetencesController {
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @Query('sort', new ParseSortPipe()) sort?: string,
+    @Query('competenceId', new IntDefaultValuePipe()) competenceId?: number,
   ): Promise<PaginatedServiceResponse<ItemCompetenceResponseDto>> {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.ItemCompetencesOrderByWithRelationInput,
     };
-    return this.itemCompetencesService.findAll({}, queryParams);
+    return this.itemCompetencesService.findAll(
+      (competenceId && {
+        competenceId,
+      }) ||
+        {},
+      queryParams,
+    );
   }
 
   @Get(':id')

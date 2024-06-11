@@ -13,6 +13,15 @@ export class RolesCompetenceDto {
 
   @ApiProperty({
     type: Number,
+    description: 'Item Competence Id',
+    nullable: false,
+    required: true,
+  })
+  @IsNumber()
+  readonly itemCompetenceId: number;
+
+  @ApiProperty({
+    type: Number,
     description: 'Role Id',
     nullable: false,
     required: true,

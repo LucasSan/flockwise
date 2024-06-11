@@ -101,17 +101,24 @@ export class EvaluationsService {
     const model = [];
     for (const competence of competencesByRoleId.data) {
       // Get all item competences by competence id.
-      const itemCompetenceByCompetenceId =
-        await this.itemCompetencesRepository.findAll({
-          competenceId: competence.id,
-        });
-
-      for (const itemCompetence of itemCompetenceByCompetenceId.data) {
+      for (const itemCompetence of competence.rolesItemsCompetence) {
         model.push({
           evaluationId: evaluation.id,
-          itemCompetenceId: itemCompetence.id,
+          itemCompetenceId: itemCompetence.itemCompetence.id,
         });
       }
+
+      // const itemCompetenceByCompetenceId =
+      //   await this.itemCompetencesRepository.findAll({
+      //     competenceId: competence.id,
+      //   });
+
+      // for (const itemCompetence of itemCompetenceByCompetenceId.data) {
+      //   model.push({
+      //     evaluationId: evaluation.id,
+      //     itemCompetenceId: itemCompetence.id,
+      //   });
+      // }
     }
 
     await this.evaluationItemCompetencesService.createMany(model);

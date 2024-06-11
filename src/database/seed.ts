@@ -323,18 +323,19 @@ async function main() {
   const listCompetences = await prisma.competences.findMany();
 
   for (const competence of listCompetences) {
-    await prisma.rolesCompetence.create({
+    const rolesCompetenceOne = await prisma.rolesCompetence.create({
       data: {
         competenceId: competence.id,
         roleId: roleHRAnalyst.id,
       },
     });
-    await prisma.rolesCompetence.create({
+    const rolesCompetenceTwo = await prisma.rolesCompetence.create({
       data: {
         competenceId: competence.id,
         roleId: roleBackendDeveloper.id,
       },
     });
+
     if (competence.name === 'Somos Total') {
       await createItemCompetences(
         'Antecipa-se frente as atividades de seu trabalho',
@@ -519,6 +520,26 @@ async function main() {
         4,
       );
     }
+
+    const itemCompetencesList = await prisma.itemCompetences.findMany({
+      where: { competenceId: competence.id },
+    });
+
+    for (const itemCompetence of itemCompetencesList) {
+      await prisma.rolesItemCompetence.create({
+        data: {
+          rolesCompetenceId: rolesCompetenceOne.id,
+          itemCompetenceId: itemCompetence.id,
+        },
+      });
+
+      await prisma.rolesItemCompetence.create({
+        data: {
+          rolesCompetenceId: rolesCompetenceTwo.id,
+          itemCompetenceId: itemCompetence.id,
+        },
+      });
+    }
   }
 
   const evaluationCycle = await createEvaluationCycle(organization.id);
@@ -543,7 +564,7 @@ async function main() {
         email: 'lucas@gmail.com',
         isFirstLogin: true,
         emailVerified: new Date(),
-        password: await bcrypt.hash('123456', 10),
+        password: await bcrypt.hash('12345678', 10),
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
         organizationId: organization.id,
         departmentId: departments[1].id,

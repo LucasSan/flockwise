@@ -36,7 +36,7 @@ export class RolesCompetenceService {
 
     return {
       data: model.length ? model : [],
-      total: model.length,
+      total: result.total,
     };
   }
 

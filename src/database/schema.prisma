@@ -171,13 +171,24 @@ model CompetenceType {
 }
 
 model RolesCompetence {
-  id              Int  @id @default(autoincrement())
-  roleId          Int
-  competenceId    Int
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt @default(now())
-  roles           Roles @relation(fields: [roleId], references: [id])
-  competence      Competences @relation(fields: [competenceId], references: [id])
+  id                Int  @id @default(autoincrement())
+  roleId            Int
+  competenceId      Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  rolesItemsCompetence RolesItemCompetence[]
+  roles             Roles @relation(fields: [roleId], references: [id])
+  competence        Competences @relation(fields: [competenceId], references: [id])
+}
+
+model RolesItemCompetence {
+  id                  Int  @id @default(autoincrement())
+  rolesCompetenceId   Int
+  itemCompetenceId    Int
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt @default(now())
+  rolesCompetences    RolesCompetence @relation(fields: [rolesCompetenceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  itemCompetence      ItemCompetences @relation(fields: [itemCompetenceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 }
 
 model ItemCompetences {
@@ -191,6 +202,7 @@ model ItemCompetences {
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt @default(now())
   evaluationItemCompetences EvaluationItemCompetences[]
+  rolesItemCompetence       RolesItemCompetence[]
   competence                Competences @relation(fields: [competenceId], references: [id])
 }
 
