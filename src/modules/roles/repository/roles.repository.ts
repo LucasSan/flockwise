@@ -19,14 +19,16 @@ export class RolesRepository {
   }
 
   async findAll(
-    user: User,
+    where: Prisma.RolesWhereInput,
+    user?: User,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<RoleResponseDto>> {
     const { orderBy, pagination } = queryParams ?? {};
+    const whereData = !where ? { id: user.roleId } : where;
 
     const countTotal = await this.prisma.roles.count({
       where: {
-        id: user.roleId,
+        ...whereData,
       },
     });
     const data = await this.prisma.roles.findMany({
@@ -38,7 +40,7 @@ export class RolesRepository {
         name: true,
       },
       where: {
-        id: user.roleId,
+        ...whereData,
       },
     });
 

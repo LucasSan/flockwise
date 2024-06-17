@@ -14,12 +14,14 @@ export class RolesCompetenceRepository {
         roleId: data.roleId,
       },
     });
-    await this.prisma.rolesItemCompetence.create({
-      data: {
-        rolesCompetenceId: result.id,
-        itemCompetenceId: data.itemCompetenceId,
-      },
-    });
+    for (const item of data.itemCompetenceId) {
+      await this.prisma.rolesItemCompetence.create({
+        data: {
+          rolesCompetenceId: result.id,
+          itemCompetenceId: item,
+        },
+      });
+    }
     return result;
   }
 

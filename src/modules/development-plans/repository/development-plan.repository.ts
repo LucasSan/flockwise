@@ -46,6 +46,12 @@ export class DevelopmentPlanRepository {
           select: {
             id: true,
             name: true,
+            roles: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
         competence: {

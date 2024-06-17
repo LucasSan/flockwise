@@ -69,7 +69,7 @@ export class RolesController {
       pagination,
       orderBy: sort as Prisma.RolesOrderByWithRelationInput,
     };
-    return this.rolesService.findAll(user, queryParams);
+    return this.rolesService.findAll({}, user, queryParams);
   }
 
   @Get(':id')

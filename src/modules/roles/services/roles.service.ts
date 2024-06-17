@@ -17,10 +17,11 @@ export class RolesService {
   }
 
   async findAll(
-    user: User,
+    where: Prisma.RolesWhereInput,
+    user?: User,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<RoleResponseDto>> {
-    return this.rolesRepository.findAll(user, queryParams);
+    return this.rolesRepository.findAll(where, user, queryParams);
   }
 
   async findOne(

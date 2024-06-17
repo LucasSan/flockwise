@@ -75,6 +75,12 @@ export class EvaluationsRepository {
           select: {
             id: true,
             name: true,
+            roles: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
         evaluationType: {
@@ -88,6 +94,12 @@ export class EvaluationsRepository {
           select: {
             id: true,
             name: true,
+            roles: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
         evaluationCycle: {
@@ -249,6 +261,12 @@ export class EvaluationsRepository {
           select: {
             id: true,
             name: true,
+            roles: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
       },

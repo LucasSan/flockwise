@@ -35,6 +35,7 @@ import { UserPairModule } from '@modules/user-pair/user-pair.module';
 import { MessageTemplateModule } from '@modules/message-template/message-template.module';
 import { MessageTemplateOrganizationModule } from '@modules/message-template-organization/message-template-organization.module';
 import { UserNotificationModule } from '@modules/user-notification/user-notification.module';
+import { ImportModule } from '@modules/import-excel/import.module';
 
 @Module({
   imports: [
@@ -74,6 +75,7 @@ import { UserNotificationModule } from '@modules/user-notification/user-notifica
     MessageTemplateModule,
     MessageTemplateOrganizationModule,
     UserNotificationModule,
+    ImportModule,
   ],
   controllers: [CoreAppController],
   providers: [
