@@ -6,6 +6,7 @@ import { Body, Controller, Post } from '@nestjs/common';
 import readXlsxFile, { readSheetNames } from 'read-excel-file/node';
 import { RolesCompetenceRepository } from '@modules/roles-competence/repository/roles-competence.repository';
 import { ImportExcelDto } from '../dto/import.dto';
+import { Pagination } from '@common/helpers/pagination';
 
 @Controller('import')
 export class ImportController {
@@ -103,26 +104,45 @@ export class ImportController {
           itemCompetenceDatabase = hasItemCompetence.data[0];
         }
 
-        // 3. Roles Competence
-        const hasRolesCompetence = await this.rolesCompetenceRepository.findAll(
-          {
-            roleId: rolesDatabase.id,
-            competenceId: competenceDatabase.id,
-            rolesItemsCompetence: {
-              some: {
-                itemCompetenceId: itemCompetenceDatabase.id,
-              },
-            },
-          },
-        );
+        // // 3. Roles Competence
+        // const hasRolesCompetence = await this.rolesCompetenceRepository.findAll(
+        //   {
+        //     roleId: rolesDatabase.id,
+        //     competenceId: competenceDatabase.id,
+        //     rolesItemsCompetence: {
+        //       some: {
+        //         itemCompetenceId: itemCompetenceDatabase.id,
+        //       },
+        //     },
+        //   },
+        // );
 
-        if (!hasRolesCompetence.data.length) {
-          await this.rolesCompetenceRepository.create({
-            roleId: rolesDatabase.id,
-            competenceId: competenceDatabase.id,
-            itemCompetenceId: itemCompetenceDatabase.id,
-          });
-        }
+        // if (!hasRolesCompetence.data.length) {
+        //   await this.rolesCompetenceRepository.create({
+        //     roleId: rolesDatabase.id,
+        //     competenceId: competenceDatabase.id,
+        //     itemCompetenceId: [itemCompetenceDatabase.id],
+        //   });
+        // }
+      }
+
+      const competencesList = await this.competencesRepository.findAll(
+        {},
+        { pagination: new Pagination(0, 1000) },
+      );
+      const itemsCompetences = await this.itemCompetencesRepository.findAll(
+        {},
+        { pagination: new Pagination(0, 1000) },
+      );
+      for (const competence of competencesList.data) {
+        const itemCompetencesFilter = itemsCompetences.data
+          .filter((c) => c.competence.id === competence.id)
+          .map((i) => i.id);
+        await this.rolesCompetenceRepository.create({
+          roleId: rolesDatabase.id,
+          competenceId: competence.id,
+          itemCompetenceId: itemCompetencesFilter,
+        });
       }
     }
 
