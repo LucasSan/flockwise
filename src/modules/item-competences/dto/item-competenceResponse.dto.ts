@@ -1,7 +1,7 @@
 import { BasicResponseDto } from '@modules/competences/dto/competenceReponse.dto';
 import { ScoreRangeDto } from '@modules/score-ranges/dto/score-range.dto';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class ItemCompetenceResponseDto {
   @ApiProperty({
@@ -147,4 +147,13 @@ export class ItemCompetenceWithCompotencesResponseDto {
     nullable: false,
   })
   readonly competence: BasicResponseDto;
+
+  @ApiProperty({
+    type: Array,
+    description: 'Roles',
+    required: true,
+    nullable: false,
+  })
+  @IsArray()
+  readonly roles: Array<BasicResponseDto>;
 }

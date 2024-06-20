@@ -21,7 +21,12 @@ export class ItemCompetencesService {
     where: Prisma.ItemCompetencesWhereInput,
     queryParams: QueryParams,
   ): Promise<PaginatedServiceResponse<ItemCompetenceResponseDto>> {
-    return this.itemCompetencesRepository.findAll(where, queryParams);
+    const result = await this.itemCompetencesRepository.findAll(
+      where,
+      queryParams,
+    );
+    this.formatItemCompetenceResponse(result);
+    return result;
   }
 
   async findOne(
@@ -46,5 +51,22 @@ export class ItemCompetencesService {
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<ItemCompetenceResponseDto>> {
     return this.findAll(where, queryParams);
+  }
+
+  formatItemCompetenceResponse(data) {
+    for (const itemCompetence of data.data) {
+      const { rolesItemCompetence } = itemCompetence;
+      const result = [];
+      for (const item of rolesItemCompetence) {
+        const { rolesCompetences } = item;
+        result.push({
+          id: rolesCompetences.roles.id,
+          name: rolesCompetences.roles.name,
+        });
+      }
+      itemCompetence.roles = result;
+      delete itemCompetence.rolesItemCompetence;
+    }
+    return data;
   }
 }

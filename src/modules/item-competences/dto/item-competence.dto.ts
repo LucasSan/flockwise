@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class ItemCompetenceDto {
   @ApiProperty({
@@ -49,6 +49,15 @@ export class ItemCompetenceDto {
   @IsNumber()
   @IsOptional()
   readonly pairsWeight?: number;
+
+  @ApiProperty({
+    type: Array,
+    description: 'Roles Ids',
+    nullable: false,
+    required: true,
+  })
+  @IsArray()
+  readonly rolesId?: Array<number>;
 
   @ApiProperty({
     type: Number,
