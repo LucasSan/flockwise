@@ -239,14 +239,14 @@ export class UsersRepository {
       }
     }
 
-    if (!pairId.length && currentPairs.length) {
+    if (!pairId && currentPairs?.length) {
       await this.prisma.userPairs.deleteMany({
         where: {
           userId: where.id,
           evaluationCycleId: null,
         },
       });
-    } else if (pairId.length) {
+    } else if (pairId && pairId.length) {
       await this.prisma.userPairs.deleteMany({
         where: {
           userId: where.id,
