@@ -165,6 +165,21 @@ export class EvaluationsController {
     return this.evaluationsService.findOne({ id });
   }
 
+  @Patch('reopen/:id')
+  @ApiResponse({
+    status: 200,
+    description: 'Update Evaluation Status by Id',
+    type: EvaluationResponseDto,
+  })
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:update'],
+  })
+  async updateStatus(@Param('id', ParseIntPipe) id: number) {
+    await this.evaluationsService.updateStatus({ id });
+    return this.evaluationsService.findOne({ id });
+  }
+
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()

@@ -183,13 +183,13 @@ export class EvaluationItemCompetencesService {
           (data) => data.itemCompetence.id === item.itemCompetence.id,
         );
         score =
-          (((item.scoreRange?.score || 0) * autoWeight) / 100 +
-            ((itemCompetenceLeader.scoreRange?.score || 0) * leaderWeight) /
+          (((item?.scoreRange?.score || 0) * autoWeight) / 100 +
+            ((itemCompetenceLeader?.scoreRange?.score || 0) * leaderWeight) /
               100) /
           (autoWeight / 100 + leaderWeight / 100);
       } else {
         score =
-          ((item.scoreRange?.score || 0) * autoWeight) /
+          ((item?.scoreRange?.score || 0) * autoWeight) /
           100 /
           (autoWeight / 100);
       }

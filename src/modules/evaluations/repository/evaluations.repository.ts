@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
-import { Evaluation, EvaluationTypeEnum, Prisma } from '@prisma/client';
+import {
+  Evaluation,
+  EvaluationStatusEnum,
+  EvaluationTypeEnum,
+  Prisma,
+} from '@prisma/client';
 import { QueryParams } from '@common/interfaces/reusable';
 import { EvaluationUpdateDto } from '../dto/evaluationUpdate.dto';
 import { formatEvaluation } from '../services/mapper';
@@ -211,6 +216,17 @@ export class EvaluationsRepository {
     return this.prisma.evaluation.update({
       where,
       data,
+    });
+  }
+
+  async updateStatus(
+    where: Prisma.EvaluationWhereUniqueInput,
+  ): Promise<Evaluation> {
+    return this.prisma.evaluation.update({
+      where,
+      data: {
+        status: EvaluationStatusEnum.PENDING,
+      },
     });
   }
 

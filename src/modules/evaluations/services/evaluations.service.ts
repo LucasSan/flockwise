@@ -217,6 +217,12 @@ export class EvaluationsService {
     return this.evaluationRepository.update(where, data);
   }
 
+  async updateStatus(
+    where: Prisma.EvaluationWhereUniqueInput,
+  ): Promise<Evaluation> {
+    return this.evaluationRepository.updateStatus(where);
+  }
+
   async delete(where: Prisma.EvaluationWhereUniqueInput): Promise<void> {
     await this.evaluationRepository.delete(where);
     await this.evaluationItemCompetencesService.delete({
