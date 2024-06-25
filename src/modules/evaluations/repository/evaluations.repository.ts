@@ -215,6 +215,60 @@ export class EvaluationsRepository {
   }
 
   async delete(where: Prisma.EvaluationWhereUniqueInput): Promise<void> {
+    const evaluation = await this.findOne(where);
+    const getAllEvaluationsForThisUser = await this.prisma.evaluation.findMany({
+      where: {
+        user: {
+          id: evaluation.user.id,
+        },
+        evaluationCycleId: evaluation.evaluationCycle.id,
+      },
+    });
+    const evaluationType = evaluation.evaluationType.name;
+    const userScore = await this.prisma.userScore.findMany({
+      where: {
+        evaluatedId: evaluation.user.id,
+        evaluationCycleId: evaluation.evaluationCycle.id,
+      },
+    });
+
+    if (getAllEvaluationsForThisUser.length > 1) {
+      if (evaluationType === EvaluationTypeEnum.AUTO) {
+        await this.prisma.userScore.update({
+          data: {
+            autoScore: null,
+          },
+          where: {
+            id: userScore[0].id,
+          },
+        });
+      } else if (evaluationType === EvaluationTypeEnum.LEADER) {
+        await this.prisma.userScore.update({
+          data: {
+            leaderScore: null,
+          },
+          where: {
+            id: userScore[0].id,
+          },
+        });
+      } else if (evaluationType === EvaluationTypeEnum.PAIR) {
+        await this.prisma.userScore.update({
+          data: {
+            pairScore: null,
+          },
+          where: {
+            id: userScore[0].id,
+          },
+        });
+      }
+    } else {
+      await this.prisma.userScore.delete({
+        where: {
+          id: userScore[0].id,
+        },
+      });
+    }
+
     await this.prisma.evaluation.delete({
       where,
     });

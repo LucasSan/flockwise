@@ -7,9 +7,7 @@ import {
   Prisma,
 } from '@prisma/client';
 import { EvaluationsRepository } from '../repository/evaluations.repository';
-import { ItemCompetencesRepository } from '@modules/item-competences/repository/item-competences.repository';
 import { UsersRepository } from '@modules/users/repository/users.repository';
-import { CompetencesRepository } from '@modules/competences/repository/competences.repository';
 import { EvaluationResponseDto } from '../dto/evaluationResponse.dto';
 import {
   PaginatedServiceResponse,
@@ -29,10 +27,8 @@ import { UserNotificationRepository } from '@modules/user-notification/repositor
 export class EvaluationsService {
   constructor(
     private readonly evaluationRepository: EvaluationsRepository,
-    private readonly itemCompetencesRepository: ItemCompetencesRepository,
     private readonly evaluationItemCompetencesService: EvaluationItemCompetencesService,
     private readonly usersRepository: UsersRepository,
-    private readonly competencesRepository: CompetencesRepository,
     private readonly rolesCompetencesRepository: RolesCompetenceRepository,
     private readonly mailerService: MailerService,
     private readonly userLeaderRepository: UserLeaderRepository,
