@@ -38,6 +38,7 @@ export class RolesRepository {
       select: {
         id: true,
         name: true,
+        departmentId: true,
       },
       where: {
         ...whereData,
@@ -57,6 +58,7 @@ export class RolesRepository {
       select: {
         id: true,
         name: true,
+        departmentId: true,
       },
       where,
     });
