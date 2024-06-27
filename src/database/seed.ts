@@ -1,4 +1,5 @@
 import {
+  EvaluationStatusEnum,
   EvaluationTypeEnum,
   MessageTemplateEnum,
   MessageTypeEnum,
@@ -9,11 +10,13 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function deleteOldData() {
+  await prisma.userIDP.deleteMany();
   await prisma.iDPStatus.deleteMany();
   await prisma.userScore.deleteMany();
   await prisma.evaluationItemCompetences.deleteMany();
   await prisma.evaluation.deleteMany();
   await prisma.evaluationType.deleteMany();
+  await prisma.rolesItemCompetence.deleteMany();
   await prisma.rolesCompetence.deleteMany();
   await prisma.itemCompetences.deleteMany();
   await prisma.competenceType.deleteMany();
@@ -147,12 +150,12 @@ async function createEvaluationTypes(organizationId: number) {
       },
       {
         name: EvaluationTypeEnum.LEADER,
-        weight: 40,
+        weight: 75,
         organizationId,
       },
       {
         name: EvaluationTypeEnum.PAIR,
-        weight: 35,
+        weight: 0,
         organizationId,
       },
       {
@@ -168,7 +171,28 @@ async function createRoles(role: string, departmentId: number) {
   return prisma.roles.create({
     data: {
       name: role,
-      departmentId: departmentId,
+      departmentId,
+    },
+  });
+}
+
+async function createRolesCompetence(roleId: number, competenceId: number) {
+  return prisma.rolesCompetence.create({
+    data: {
+      roleId,
+      competenceId,
+    },
+  });
+}
+
+async function createRolesItemCompetence(
+  rolesCompetenceId: number,
+  itemCompetenceId: number,
+) {
+  return prisma.rolesItemCompetence.create({
+    data: {
+      rolesCompetenceId,
+      itemCompetenceId,
     },
   });
 }
@@ -251,6 +275,9 @@ async function createItemCompetences(
   leaderWeight: number,
   pairsWeight: number,
 ) {
+  const finalWeight =
+    (autoWeight + leaderWeight + (!!pairsWeight ? pairsWeight : 0)) / 200 +
+    (!!pairsWeight ? 100 : 0);
   await prisma.itemCompetences.create({
     data: {
       name,
@@ -258,6 +285,7 @@ async function createItemCompetences(
       autoWeight,
       leaderWeight,
       pairsWeight,
+      finalWeight,
     },
   });
 }
@@ -323,18 +351,14 @@ async function main() {
   const listCompetences = await prisma.competences.findMany();
 
   for (const competence of listCompetences) {
-    const rolesCompetenceOne = await prisma.rolesCompetence.create({
-      data: {
-        competenceId: competence.id,
-        roleId: roleHRAnalyst.id,
-      },
-    });
-    const rolesCompetenceTwo = await prisma.rolesCompetence.create({
-      data: {
-        competenceId: competence.id,
-        roleId: roleBackendDeveloper.id,
-      },
-    });
+    const rolesCompetenceOne = await createRolesCompetence(
+      roleHRAnalyst.id,
+      competence.id,
+    );
+    const rolesCompetenceTwo = await createRolesCompetence(
+      roleBackendDeveloper.id,
+      competence.id,
+    );
 
     if (competence.name === 'Somos Total') {
       await createItemCompetences(
@@ -526,19 +550,8 @@ async function main() {
     });
 
     for (const itemCompetence of itemCompetencesList) {
-      await prisma.rolesItemCompetence.create({
-        data: {
-          rolesCompetenceId: rolesCompetenceOne.id,
-          itemCompetenceId: itemCompetence.id,
-        },
-      });
-
-      await prisma.rolesItemCompetence.create({
-        data: {
-          rolesCompetenceId: rolesCompetenceTwo.id,
-          itemCompetenceId: itemCompetence.id,
-        },
-      });
+      await createRolesItemCompetence(rolesCompetenceOne.id, itemCompetence.id);
+      await createRolesItemCompetence(rolesCompetenceTwo.id, itemCompetence.id);
     }
   }
 
@@ -557,11 +570,116 @@ async function main() {
       organizationId: organization.id,
     },
   });
-  await prisma.user.createMany({
-    data: [
-      {
-        name: 'Lucas Germano',
-        email: 'lucas@gmail.com',
+
+  const namesToAdd = [
+    'Lucas',
+    'Mary',
+    'John',
+    'Patricia',
+    'Robert',
+    'Jennifer',
+    'Michael',
+    'Linda',
+    'William',
+    'Elizabeth',
+    'David',
+    'Barbara',
+    'Richard',
+    'Susan',
+    'Joseph',
+    'Jessica',
+    'Thomas',
+    'Sarah',
+    'Charles',
+    'Karen',
+    'Christopher',
+    'Nancy',
+    'Daniel',
+    'Lisa',
+    'Matthew',
+    'Betty',
+    'Anthony',
+    'Margaret',
+    'Donald',
+    'Sandra',
+    'Mark',
+    'Ashley',
+    'Paul',
+    'Dorothy',
+    'Steven',
+    'Kimberly',
+    'Andrew',
+    'Emily',
+    'Kenneth',
+    'Donna',
+    'Joshua',
+    'Michelle',
+    'George',
+    'Carol',
+    'Kevin',
+    'Amanda',
+    'Brian',
+    'Melissa',
+    'Edward',
+    'Deborah',
+    'Ronald',
+    'Stephanie',
+    'Timothy',
+    'Rebecca',
+    'Jason',
+    'Laura',
+    'Jeffrey',
+    'Sharon',
+    'Ryan',
+    'Cynthia',
+    'Jacob',
+    'Kathleen',
+    'Gary',
+    'Amy',
+    'Nicholas',
+    'Shirley',
+    'Eric',
+    'Angela',
+    'Jonathan',
+    'Helen',
+    'Stephen',
+    'Anna',
+    'Larry',
+    'Brenda',
+    'Justin',
+    'Pamela',
+    'Scott',
+    'Nicole',
+    'Brandon',
+    'Emma',
+    'Frank',
+    'Samantha',
+    'Benjamin',
+    'Katherine',
+    'Gregory',
+    'Christine',
+    'Raymond',
+    'Debra',
+    'Samuel',
+    'Rachel',
+    'Patrick',
+    'Catherine',
+    'Alexander',
+    'Carolyn',
+    'Jack',
+    'Janet',
+    'Dennis',
+    'Ruth',
+    'Jerry',
+    'Maria',
+  ];
+
+  for (let i = 0; i < namesToAdd.length; i++) {
+    const name = namesToAdd[i];
+    await prisma.user.create({
+      data: {
+        name,
+        email: `lucas.germano+${i}@gmail.com`,
         isFirstLogin: true,
         emailVerified: new Date(),
         password: await bcrypt.hash('12345678', 10),
@@ -570,162 +688,83 @@ async function main() {
         departmentId: departments[1].id,
         roleId: roleBackendDeveloper.id,
         isActive: true,
-        perfilId: listPerfil[0].id,
+        perfilId: listPerfil[1].id,
         startCompanyAt: new Date(),
       },
-      {
-        name: 'Pedro',
-        email: 'pedro@gmail.com',
-        isFirstLogin: true,
-        emailVerified: new Date(),
-        password: await bcrypt.hash('123456', 10),
-        image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
-        organizationId: organization.id,
-        departmentId: departments[0].id,
-        roleId: roleHRAnalyst.id,
-        isActive: true,
-        perfilId: listPerfil[0].id,
-        startCompanyAt: new Date(),
-      },
-      {
-        name: 'Adriana',
-        email: 'adriana@gmail.com',
-        isFirstLogin: true,
-        emailVerified: new Date(),
-        password: await bcrypt.hash('123456', 10),
-        image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
-        organizationId: organization.id,
-        departmentId: departments[0].id,
-        roleId: roleHRAnalyst.id,
-        isActive: true,
-        perfilId: listPerfil[0].id,
-        startCompanyAt: new Date(),
-      },
-      {
-        name: 'Manoel',
-        email: 'manoel@gmail.com',
-        isFirstLogin: true,
-        emailVerified: new Date(),
-        password: await bcrypt.hash('123456', 10),
-        image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
-        organizationId: organization.id,
-        departmentId: departments[1].id,
-        roleId: roleBackendDeveloper.id,
-        isActive: true,
-        perfilId: listPerfil[0].id,
-        startCompanyAt: new Date(),
-      },
-    ],
-  });
+    });
+  }
 
   const users = await prisma.user.findMany({
     where: {
       organizationId: organization.id,
     },
   });
-  // const evaluationTypes = await prisma.evaluationType.findMany({
-  //   where: {
-  //     organizationId: organization.id,
-  //   },
-  // });
-
-  await prisma.userLeader.createMany({
-    data: [
-      {
-        leaderId: users[1].id,
-        userId: users[0].id,
-        evaluationCycleId: evaluationCycle.id,
-      },
-      {
-        leaderId: users[1].id,
-        userId: users[2].id,
-        evaluationCycleId: evaluationCycle.id,
-      },
-      {
-        leaderId: users[1].id,
-        userId: users[3].id,
-        evaluationCycleId: evaluationCycle.id,
-      },
-    ],
-  });
-
-  await prisma.userPairs.create({
-    data: {
-      pairId: users[2].id,
-      userId: users[0].id,
-      evaluationCycleId: evaluationCycle.id,
+  const evaluationTypes = await prisma.evaluationType.findMany({
+    where: {
+      organizationId: organization.id,
     },
   });
 
-  await prisma.userPairs.create({
-    data: {
-      pairId: users[3].id,
-      userId: users[0].id,
-      evaluationCycleId: evaluationCycle.id,
-    },
-  });
+  for (let i = 1; i < users.length; i++) {
+    const user = users[i];
+    await prisma.userLeader.create({
+      data: {
+        leaderId: users[0].id,
+        userId: user.id,
+        evaluationCycleId: null,
+      },
+    });
+    await prisma.userLeader.create({
+      data: {
+        leaderId: users[0].id,
+        userId: user.id,
+        evaluationCycleId: evaluationCycle.id,
+      },
+    });
 
-  // await prisma.evaluation.createMany({
-  //   data: [
-  //     {
-  //       evaluationCycleId: evaluationCycle.id,
-  //       userId: users[0].id,
-  //       evaluatorId: users[0].id,
-  //       evaluationTypeId: evaluationTypes[0].id,
-  //       status: EvaluationStatusEnum.IN_PROGRESS,
-  //     },
-  //     {
-  //       evaluationCycleId: evaluationCycle.id,
-  //       userId: users[0].id,
-  //       evaluatorId: users[1].id,
-  //       evaluationTypeId: evaluationTypes[1].id,
-  //       status: EvaluationStatusEnum.IN_PROGRESS,
-  //     },
-  //     {
-  //       evaluationCycleId: evaluationCycle.id,
-  //       userId: users[0].id,
-  //       evaluatorId: users[2].id,
-  //       evaluationTypeId: evaluationTypes[2].id,
-  //       status: EvaluationStatusEnum.IN_PROGRESS,
-  //     },
-  //     {
-  //       evaluationCycleId: evaluationCycle.id,
-  //       userId: users[0].id,
-  //       evaluatorId: users[3].id,
-  //       evaluationTypeId: evaluationTypes[2].id,
-  //       status: EvaluationStatusEnum.IN_PROGRESS,
-  //     },
-  //   ],
-  // });
+    await prisma.evaluation.create({
+      data: {
+        evaluationCycleId: evaluationCycle.id,
+        userId: user.id,
+        evaluatorId: user.id,
+        evaluationTypeId: evaluationTypes[0].id,
+        status: EvaluationStatusEnum.IN_PROGRESS,
+      },
+    });
 
-  // const evaluations = await prisma.evaluation.findMany();
-  // const itemCompetences = await prisma.itemCompetences.findMany();
-  // const scoreGood = await prisma.scoreRange.findFirst({
-  //   where: {
-  //     scoreName: 'Good',
-  //   },
-  // });
-  // for (const evaluation of evaluations) {
-  //   for (const itemCompetence of itemCompetences) {
-  //     let weight = 0;
-  //     if (evaluation.evaluationTypeId === evaluationTypes[0].id) {
-  //       weight = itemCompetence.autoWeight;
-  //     } else if (evaluation.evaluationTypeId === evaluationTypes[1].id) {
-  //       weight = itemCompetence.leaderWeight;
-  //     } else if (evaluation.evaluationTypeId === evaluationTypes[2].id) {
-  //       weight = itemCompetence.pairsWeight;
-  //     }
+    await prisma.evaluation.create({
+      data: {
+        evaluationCycleId: evaluationCycle.id,
+        userId: user.id,
+        evaluatorId: users[0].id,
+        evaluationTypeId: evaluationTypes[1].id,
+        status: EvaluationStatusEnum.IN_PROGRESS,
+      },
+    });
+  }
 
-  //     await prisma.evaluationItemCompetences.create({
-  //       data: {
-  //         evaluationId: evaluation.id,
-  //         itemCompetenceId: itemCompetence.id,
-  //         scoreRangeId: scoreGood.id,
-  //         partialScore: (3 * weight) / 100,
-  //       },
-  //     });
-  //   }
-  // }
+  const evaluations = await prisma.evaluation.findMany();
+  const itemCompetences = await prisma.itemCompetences.findMany();
+  const scores = await prisma.scoreRange.findMany();
+  for (const evaluation of evaluations) {
+    for (const itemCompetence of itemCompetences) {
+      let weight = 0;
+      if (evaluation.evaluationTypeId === evaluationTypes[0].id) {
+        weight = itemCompetence.autoWeight;
+      } else if (evaluation.evaluationTypeId === evaluationTypes[1].id) {
+        weight = itemCompetence.leaderWeight;
+      }
+
+      await prisma.evaluationItemCompetences.create({
+        data: {
+          evaluationId: evaluation.id,
+          itemCompetenceId: itemCompetence.id,
+          scoreRangeId: scores[Math.floor(Math.random() * 4)].id,
+          partialScore: (2 * weight) / 100, // 1 auto + 1 leader * weight
+        },
+      });
+    }
+  }
 
   await prisma.feature.createMany({
     data: [

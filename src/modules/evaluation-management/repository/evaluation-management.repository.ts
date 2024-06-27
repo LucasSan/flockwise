@@ -10,7 +10,7 @@ export class EvaluationManagementRepository {
   async findAll(user: User, queryParams?: QueryParams) {
     const { orderBy, pagination, evaluationCycleId } = queryParams ?? {};
 
-    const countTotal = await this.prisma.evaluationType.count({
+    const countTotal = await this.prisma.user.count({
       where: {
         organizationId: user.organizationId,
       },
