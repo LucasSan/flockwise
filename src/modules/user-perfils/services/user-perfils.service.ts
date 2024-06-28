@@ -11,8 +11,8 @@ export class UserPerfilsService {
     return this.userPerfilsRepository.create(data, user);
   }
 
-  async findAll() {
-    return this.userPerfilsRepository.findAll();
+  async findAll(user: User) {
+    return this.userPerfilsRepository.findAll(user);
   }
 
   async findOne(where: Prisma.UserPerfilWhereInput) {

@@ -39,10 +39,9 @@ export class ScoreRangesController {
   })
   async create(@Body() body: GroupScoreRangeDto, @CurrentUser() user: User) {
     await this.scoreRangesService.create(body, user);
-    return this.scoreRangesService.findAll(
-      {},
-      { pagination: new Pagination(0, 10) },
-    );
+    return this.scoreRangesService.findAll({}, user, {
+      pagination: new Pagination(0, 10),
+    });
   }
 
   @Get()
@@ -57,13 +56,14 @@ export class ScoreRangesController {
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @CurrentUser() user: User,
     @Query('sort', new ParseSortPipe()) sort?: string,
   ) {
     const queryParams: QueryParams = {
       pagination,
       orderBy: sort as Prisma.ScoreRangeOrderByWithRelationInput,
     };
-    return this.scoreRangesService.findAll({}, queryParams);
+    return this.scoreRangesService.findAll({}, user, queryParams);
   }
 
   @Patch(':id')
@@ -79,12 +79,12 @@ export class ScoreRangesController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: GroupScoreRangeDto,
+    @CurrentUser() user: User,
   ) {
     await this.scoreRangesService.update({ id }, body);
-    return this.scoreRangesService.findAll(
-      { id },
-      { pagination: new Pagination(0, 10) },
-    );
+    return this.scoreRangesService.findAll({ id }, user, {
+      pagination: new Pagination(0, 10),
+    });
   }
 
   @Delete(':id')

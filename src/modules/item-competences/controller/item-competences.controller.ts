@@ -29,6 +29,8 @@ import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { Pagination } from '@common/helpers/pagination';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
+import { User } from '@modules/users/entities/user.entity';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
 
 @Controller('item-competences')
 export class ItemCompetencesController {
@@ -65,6 +67,7 @@ export class ItemCompetencesController {
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @CurrentUser() user: User,
     @Query('sort', new ParseSortPipe()) sort?: string,
     @Query('competenceId', new IntDefaultValuePipe()) competenceId?: number,
   ): Promise<PaginatedServiceResponse<ItemCompetenceResponseDto>> {
@@ -77,6 +80,7 @@ export class ItemCompetencesController {
         competenceId,
       }) ||
         {},
+      user,
       queryParams,
     );
   }

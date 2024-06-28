@@ -12,7 +12,6 @@ import {
 } from '@nestjs/common';
 import { UserPerfilsService } from '../services/user-perfils.service';
 import { UserPerfilDto } from '../dto/user-perfil.dto';
-import { Permission } from '../../../auth/decorators/permission.decorator';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
 import { ApiNoContentResponse, ApiNotFoundResponse } from '@nestjs/swagger';
@@ -29,8 +28,8 @@ export class UserPerfilsController {
 
   @Get()
   // @Permission('user-perfils:list')
-  async findAll() {
-    return this.userPerfilsService.findAll();
+  async findAll(@CurrentUser() user: User) {
+    return this.userPerfilsService.findAll(user);
   }
 
   @Get(':id')

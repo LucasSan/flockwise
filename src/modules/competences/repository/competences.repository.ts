@@ -5,6 +5,7 @@ import { Competences, Prisma } from '@prisma/client';
 import { CompetenceResponseDto } from '../dto/competenceReponse.dto';
 import { QueryParams } from '@common/interfaces/reusable';
 import { PaginationResponse } from '@common/helpers/pagination';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class CompetencesRepository {
@@ -17,17 +18,28 @@ export class CompetencesRepository {
 
   async findAll(
     where: Prisma.CompetencesWhereInput,
+    user: User,
     queryParams?: QueryParams,
   ): Promise<PaginationResponse<CompetenceResponseDto>> {
     const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.competences.count({
-      where,
+      where: {
+        ...where,
+        rolesCompetence: {
+          some: {
+            roles: {
+              department: {
+                organizationId: user.organizationId,
+              },
+            },
+          },
+        },
+      },
     });
     const data = await this.prisma.competences.findMany({
       take: pagination?.limit ? +pagination.limit : undefined,
       skip: pagination?.offset ? +pagination.offset : undefined,
-      where,
       orderBy,
       select: {
         id: true,
@@ -57,6 +69,18 @@ export class CompetencesRepository {
             autoWeight: true,
             leaderWeight: true,
             pairsWeight: true,
+          },
+        },
+      },
+      where: {
+        ...where,
+        rolesCompetence: {
+          some: {
+            roles: {
+              department: {
+                organizationId: user.organizationId,
+              },
+            },
           },
         },
       },

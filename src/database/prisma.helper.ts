@@ -32,4 +32,5 @@ export function extractLogLevel(): Prisma.LogLevel[] {
     }
   }
   return ['warn', 'error']; // No "--log-level" argument given, fallback to ['warn', 'error']
+  // return ['info', 'query', 'warn', 'error'];
 }

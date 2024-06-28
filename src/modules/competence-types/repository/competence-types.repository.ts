@@ -5,33 +5,47 @@ import { QueryParams } from '@common/interfaces/reusable';
 import { PaginationResponse } from '@common/helpers/pagination';
 import { CompetenceTypesDto } from '../dto/competence-types.dto';
 import { CompetenceTypesResponseDto } from '../dto/competence-typesResponse.dto';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class CompetenceTypesRepository {
   constructor(private readonly prisma: PrismaService) {}
-  async create(data: CompetenceTypesDto): Promise<CompetenceTypesResponseDto> {
+  async create(
+    data: CompetenceTypesDto,
+    user: User,
+  ): Promise<CompetenceTypesResponseDto> {
     return this.prisma.competenceType.create({
-      data,
+      data: {
+        ...data,
+        organizationId: user.organizationId,
+      },
     });
   }
 
   async findAll(
     where: Prisma.CompetenceTypeWhereInput,
+    user: User,
     queryParams?: QueryParams,
   ): Promise<PaginationResponse<CompetenceTypesResponseDto>> {
     const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.competenceType.count({
-      where,
+      where: {
+        ...where,
+        organizationId: user.organizationId,
+      },
     });
     const data = await this.prisma.competenceType.findMany({
       take: pagination?.limit ? +pagination.limit : undefined,
       skip: pagination?.offset ? +pagination.offset : undefined,
-      where,
       orderBy,
       select: {
         id: true,
         name: true,
+      },
+      where: {
+        ...where,
+        organizationId: user.organizationId,
       },
     });
 

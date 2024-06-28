@@ -10,7 +10,6 @@ import {
   ParseIntPipe,
   NotFoundException,
   Query,
-  UseGuards,
 } from '@nestjs/common';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { CompetencesService } from '../services/competences.service';
@@ -27,6 +26,8 @@ import { Pagination, PaginationResponse } from '@common/helpers/pagination';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { QueryParams } from '@common/interfaces/reusable';
 import { Prisma } from '@prisma/client';
+import { User } from '@modules/users/entities/user.entity';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
 
 @Controller('competences')
 export class CompetencesController {
@@ -57,6 +58,7 @@ export class CompetencesController {
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @CurrentUser() user: User,
     @Query('sort', new ParseSortPipe()) sort?: string,
     @Query('roleId') roleId?: number,
   ): Promise<PaginationResponse<CompetenceResponseDto>> {
@@ -73,7 +75,7 @@ export class CompetencesController {
         },
       }) ||
       {};
-    return this.competencesService.findAll(where, queryParams);
+    return this.competencesService.findAll(where, user, queryParams);
   }
 
   @Get(':id')

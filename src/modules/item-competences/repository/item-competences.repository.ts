@@ -3,6 +3,7 @@ import { PrismaService } from '@database/prisma.service';
 import { ItemCompetenceDto } from '../dto/item-competence.dto';
 import { ItemCompetences, Prisma } from '@prisma/client';
 import { QueryParams } from '@common/interfaces/reusable';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class ItemCompetencesRepository {
@@ -48,12 +49,26 @@ export class ItemCompetencesRepository {
 
   async findAll(
     where: Prisma.ItemCompetencesWhereInput,
+    user: User,
     queryParams?: QueryParams,
   ) {
     const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.itemCompetences.count({
-      where,
+      where: {
+        ...where,
+        rolesItemCompetence: {
+          some: {
+            rolesCompetences: {
+              roles: {
+                department: {
+                  organizationId: user.organizationId,
+                },
+              },
+            },
+          },
+        },
+      },
     });
     const data = await this.prisma.itemCompetences.findMany({
       take: pagination?.limit ? +pagination.limit : undefined,
@@ -88,7 +103,20 @@ export class ItemCompetencesRepository {
           },
         },
       },
-      where,
+      where: {
+        ...where,
+        rolesItemCompetence: {
+          some: {
+            rolesCompetences: {
+              roles: {
+                department: {
+                  organizationId: user.organizationId,
+                },
+              },
+            },
+          },
+        },
+      },
     });
 
     return {

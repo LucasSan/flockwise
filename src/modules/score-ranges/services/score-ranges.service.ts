@@ -21,8 +21,12 @@ export class ScoreRangesService {
     }
   }
 
-  async findAll(where: Prisma.ScoreRangeWhereInput, queryParams?: QueryParams) {
-    return this.scoreRangesRepository.findAll(where, queryParams);
+  async findAll(
+    where: Prisma.ScoreRangeWhereInput,
+    user: User,
+    queryParams?: QueryParams,
+  ) {
+    return this.scoreRangesRepository.findAll(where, user, queryParams);
   }
 
   async findOne(where: Prisma.ScoreRangeWhereUniqueInput) {

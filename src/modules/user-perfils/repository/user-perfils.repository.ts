@@ -16,12 +16,13 @@ export class UserPerfilsRepository {
     });
   }
 
-  async findAll() {
+  async findAll(user: User) {
     const arrResponse = [];
     const transformed = [];
     const userPerfils = await this.prisma.userPerfil.findMany({
       where: {
         name: { not: 'God' },
+        organizationId: user.organizationId,
       },
     });
     const features = await this.prisma.feature.findMany();

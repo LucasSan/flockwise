@@ -7,6 +7,7 @@ import {
   PaginatedServiceResponse,
   QueryParams,
 } from '@common/interfaces/reusable';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class ItemCompetencesService {
@@ -19,10 +20,12 @@ export class ItemCompetencesService {
 
   async findAll(
     where: Prisma.ItemCompetencesWhereInput,
+    user: User,
     queryParams: QueryParams,
   ): Promise<PaginatedServiceResponse<ItemCompetenceResponseDto>> {
     const result = await this.itemCompetencesRepository.findAll(
       where,
+      user,
       queryParams,
     );
     this.formatItemCompetenceResponse(result);
@@ -48,9 +51,10 @@ export class ItemCompetencesService {
 
   async findItemCompetencesByCompetenceId(
     where: Prisma.ItemCompetencesWhereInput,
+    user: User,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<ItemCompetenceResponseDto>> {
-    return this.findAll(where, queryParams);
+    return this.findAll(where, user, queryParams);
   }
 
   formatItemCompetenceResponse(data) {

@@ -5,6 +5,7 @@ import { PaginationResponse } from '@common/helpers/pagination';
 import { CompetenceTypesRepository } from '../repository/competence-types.repository';
 import { CompetenceTypesDto } from '../dto/competence-types.dto';
 import { CompetenceTypesResponseDto } from '../dto/competence-typesResponse.dto';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class CompetenceTypesService {
@@ -12,15 +13,19 @@ export class CompetenceTypesService {
     private readonly competenceTypesRepository: CompetenceTypesRepository,
   ) {}
 
-  async create(data: CompetenceTypesDto): Promise<CompetenceTypesResponseDto> {
-    return this.competenceTypesRepository.create(data);
+  async create(
+    data: CompetenceTypesDto,
+    user: User,
+  ): Promise<CompetenceTypesResponseDto> {
+    return this.competenceTypesRepository.create(data, user);
   }
 
   async findAll(
     where: Prisma.CompetenceTypeWhereInput,
+    user: User,
     queryParams?: QueryParams,
   ): Promise<PaginationResponse<CompetenceTypesResponseDto>> {
-    return this.competenceTypesRepository.findAll(where, queryParams);
+    return this.competenceTypesRepository.findAll(where, user, queryParams);
   }
 
   async findOne(

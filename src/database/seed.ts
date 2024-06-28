@@ -9,6 +9,213 @@ import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
+const namesToAddEnglish = [
+  'Lucas',
+  'Mary',
+  'John',
+  'Patricia',
+  'Robert',
+  'Jennifer',
+  'Michael',
+  'Linda',
+  'William',
+  'Elizabeth',
+  'David',
+  'Barbara',
+  'Richard',
+  'Susan',
+  'Joseph',
+  'Jessica',
+  'Thomas',
+  'Sarah',
+  'Charles',
+  'Karen',
+  'Christopher',
+  'Nancy',
+  'Daniel',
+  'Lisa',
+  'Matthew',
+  'Betty',
+  'Anthony',
+  'Margaret',
+  'Donald',
+  'Sandra',
+  'Mark',
+  'Ashley',
+  'Paul',
+  'Dorothy',
+  'Steven',
+  'Kimberly',
+  'Andrew',
+  'Emily',
+  'Kenneth',
+  'Donna',
+  'Joshua',
+  'Michelle',
+  'George',
+  'Carol',
+  'Kevin',
+  'Amanda',
+  'Brian',
+  'Melissa',
+  'Edward',
+  'Deborah',
+  'Ronald',
+  'Stephanie',
+  'Timothy',
+  'Rebecca',
+  'Jason',
+  'Laura',
+  'Jeffrey',
+  'Sharon',
+  'Ryan',
+  'Cynthia',
+  'Jacob',
+  'Kathleen',
+  'Gary',
+  'Amy',
+  'Nicholas',
+  'Shirley',
+  'Eric',
+  'Angela',
+  'Jonathan',
+  'Helen',
+  'Stephen',
+  'Anna',
+  'Larry',
+  'Brenda',
+  'Justin',
+  'Pamela',
+  'Scott',
+  'Nicole',
+  'Brandon',
+  'Emma',
+  'Frank',
+  'Samantha',
+  'Benjamin',
+  'Katherine',
+  'Gregory',
+  'Christine',
+  'Raymond',
+  'Debra',
+  'Samuel',
+  'Rachel',
+  'Patrick',
+  'Catherine',
+  'Alexander',
+  'Carolyn',
+  'Jack',
+  'Janet',
+  'Dennis',
+  'Ruth',
+  'Jerry',
+  'Maria',
+];
+
+const namesToAddPortuguese = [
+  'Ana',
+  'Bruno',
+  'Carla',
+  'Daniel',
+  'Eduarda',
+  'Fernando',
+  'Gabriela',
+  'Henrique',
+  'Isabela',
+  'João',
+  'Larissa',
+  'Marcelo',
+  'Natália',
+  'Otávio',
+  'Paula',
+  'Ricardo',
+  'Sara',
+  'Tiago',
+  'Ursula',
+  'Vanessa',
+  'Wagner',
+  'Ximena',
+  'Yasmin',
+  'Zeca',
+  'Beatriz',
+  'Carlos',
+  'Diana',
+  'Elias',
+  'Fabiana',
+  'Gustavo',
+  'Helena',
+  'Igor',
+  'Juliana',
+  'Kleber',
+  'Lúcia',
+  'Maurício',
+  'Nicole',
+  'Orlando',
+  'Patrícia',
+  'Rafael',
+  'Sofia',
+  'Tadeu',
+  'Valéria',
+  'Wilson',
+  'Xavier',
+  'Yuri',
+  'Zuleica',
+  'Artur',
+  'Bianca',
+  'César',
+  'Débora',
+  'Eduardo',
+  'Felipe',
+  'Glória',
+  'Hugo',
+  'Inês',
+  'Jorge',
+  'Karina',
+  'Luiz',
+  'Marta',
+  'Nicolas',
+  'Olga',
+  'Pedro',
+  'Renata',
+  'Sérgio',
+  'Tatiana',
+  'Vicente',
+  'Wesley',
+  'Zilda',
+  'Antônio',
+  'Bárbara',
+  'Cristiano',
+  'Denise',
+  'Ernesto',
+  'Flávia',
+  'Giovanni',
+  'Horácio',
+  'Iara',
+  'Jonas',
+  'Kátia',
+  'Leandro',
+  'Marina',
+  'Nélson',
+  'Oscar',
+  'Paulo',
+  'Raquel',
+  'Simone',
+  'Telma',
+  'Verônica',
+  'William',
+  'Zenaide',
+  'Alice',
+  'Bruna',
+  'Caio',
+  'Davi',
+  'Eliane',
+  'Fernando',
+  'Graziella',
+  'Heloísa',
+  'Ivan',
+  'Júlio',
+];
+
 async function deleteOldData() {
   await prisma.userIDP.deleteMany();
   await prisma.iDPStatus.deleteMany();
@@ -57,10 +264,15 @@ async function createDevelopmentPlanStatus() {
 }
 
 async function createOrganization() {
-  return prisma.organization.create({
-    data: {
-      name: 'ACME Organizations',
-    },
+  return prisma.organization.createMany({
+    data: [
+      {
+        name: 'ACME Organizations',
+      },
+      {
+        name: 'Portuguese Organizations',
+      },
+    ],
   });
 }
 
@@ -216,14 +428,16 @@ async function createUserPerfil(organizationId: number) {
   });
 }
 
-async function createCompetenceTypes() {
+async function createCompetenceTypes(organizationId: number) {
   await prisma.competenceType.createMany({
     data: [
       {
         name: 'Soft Skills',
+        organizationId,
       },
       {
         name: 'HardSkills',
+        organizationId,
       },
     ],
   });
@@ -329,22 +543,20 @@ async function createMessageTemplateOrganization(organizationId: number) {
   });
 }
 
-async function main() {
-  await deleteOldData();
-  const organization = await createOrganization();
-  await createDevelopmentPlanStatus();
-  await createMessageType();
-  await createMessageTemplate();
+async function setUpOrganization(organization, namesToAdd) {
   await createMessageTemplateOrganization(organization.id);
   await createDepartments(organization.id);
-  const departments = await prisma.department.findMany();
+
+  const departments = await prisma.department.findMany({
+    where: { organizationId: organization.id },
+  });
   const roleHRAnalyst = await createRoles('HR Analyst', departments[0].id);
   const roleBackendDeveloper = await createRoles(
     'Backend Developer',
     departments[1].id,
   );
   await createUserPerfil(organization.id);
-  await createCompetenceTypes();
+  await createCompetenceTypes(organization.id);
   const competecenceTypes = await prisma.competenceType.findMany();
 
   await createCompetences(competecenceTypes);
@@ -571,115 +783,12 @@ async function main() {
     },
   });
 
-  const namesToAdd = [
-    'Lucas',
-    'Mary',
-    'John',
-    'Patricia',
-    'Robert',
-    'Jennifer',
-    'Michael',
-    'Linda',
-    'William',
-    'Elizabeth',
-    'David',
-    'Barbara',
-    'Richard',
-    'Susan',
-    'Joseph',
-    'Jessica',
-    'Thomas',
-    'Sarah',
-    'Charles',
-    'Karen',
-    'Christopher',
-    'Nancy',
-    'Daniel',
-    'Lisa',
-    'Matthew',
-    'Betty',
-    'Anthony',
-    'Margaret',
-    'Donald',
-    'Sandra',
-    'Mark',
-    'Ashley',
-    'Paul',
-    'Dorothy',
-    'Steven',
-    'Kimberly',
-    'Andrew',
-    'Emily',
-    'Kenneth',
-    'Donna',
-    'Joshua',
-    'Michelle',
-    'George',
-    'Carol',
-    'Kevin',
-    'Amanda',
-    'Brian',
-    'Melissa',
-    'Edward',
-    'Deborah',
-    'Ronald',
-    'Stephanie',
-    'Timothy',
-    'Rebecca',
-    'Jason',
-    'Laura',
-    'Jeffrey',
-    'Sharon',
-    'Ryan',
-    'Cynthia',
-    'Jacob',
-    'Kathleen',
-    'Gary',
-    'Amy',
-    'Nicholas',
-    'Shirley',
-    'Eric',
-    'Angela',
-    'Jonathan',
-    'Helen',
-    'Stephen',
-    'Anna',
-    'Larry',
-    'Brenda',
-    'Justin',
-    'Pamela',
-    'Scott',
-    'Nicole',
-    'Brandon',
-    'Emma',
-    'Frank',
-    'Samantha',
-    'Benjamin',
-    'Katherine',
-    'Gregory',
-    'Christine',
-    'Raymond',
-    'Debra',
-    'Samuel',
-    'Rachel',
-    'Patrick',
-    'Catherine',
-    'Alexander',
-    'Carolyn',
-    'Jack',
-    'Janet',
-    'Dennis',
-    'Ruth',
-    'Jerry',
-    'Maria',
-  ];
-
   for (let i = 0; i < namesToAdd.length; i++) {
     const name = namesToAdd[i];
     await prisma.user.create({
       data: {
         name,
-        email: `lucas.germano+${i}@gmail.com`,
+        email: `${name}+${i}@gmail.com`,
         isFirstLogin: true,
         emailVerified: new Date(),
         password: await bcrypt.hash('12345678', 10),
@@ -850,27 +959,30 @@ async function main() {
       organizationId: organization.id,
     },
   });
-  for (const feature of features) {
-    await prisma.permissions.createMany({
-      data: [
-        {
-          name: `${feature.name.toLowerCase().replace(' ', '-')}:create`,
-          description: `Create ${feature.name}`,
-        },
-        {
-          name: `${feature.name.toLowerCase().replace(' ', '-')}:list`,
-          description: `List ${feature.name}`,
-        },
-        {
-          name: `${feature.name.toLowerCase().replace(' ', '-')}:update`,
-          description: `Update ${feature.name}`,
-        },
-        {
-          name: `${feature.name.toLowerCase().replace(' ', '-')}:delete`,
-          description: `Delete ${feature.name}`,
-        },
-      ],
-    });
+  const permissionsExist = await prisma.permissions.findMany();
+  if (!permissionsExist.length) {
+    for (const feature of features) {
+      await prisma.permissions.createMany({
+        data: [
+          {
+            name: `${feature.name.toLowerCase().replace(' ', '-')}:create`,
+            description: `Create ${feature.name}`,
+          },
+          {
+            name: `${feature.name.toLowerCase().replace(' ', '-')}:list`,
+            description: `List ${feature.name}`,
+          },
+          {
+            name: `${feature.name.toLowerCase().replace(' ', '-')}:update`,
+            description: `Update ${feature.name}`,
+          },
+          {
+            name: `${feature.name.toLowerCase().replace(' ', '-')}:delete`,
+            description: `Delete ${feature.name}`,
+          },
+        ],
+      });
+    }
   }
 
   for (const feature of features) {
@@ -919,6 +1031,21 @@ async function main() {
         },
       });
     }
+  }
+}
+
+async function main() {
+  await deleteOldData();
+  await createOrganization();
+  const organizations = await prisma.organization.findMany();
+  await createDevelopmentPlanStatus();
+  await createMessageType();
+  await createMessageTemplate();
+
+  for (let i = 0; i < organizations.length; i++) {
+    const organization = organizations[i];
+    const namesToAdd = i === 0 ? namesToAddEnglish : namesToAddPortuguese;
+    await setUpOrganization(organization, namesToAdd);
   }
 }
 

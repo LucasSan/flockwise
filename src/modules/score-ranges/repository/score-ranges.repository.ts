@@ -22,12 +22,16 @@ export class ScoreRangesRepository {
 
   async findAll(
     where: Prisma.ScoreRangeWhereInput,
+    user: User,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<ScoreRangeResponseDto>> {
     const { orderBy, pagination } = queryParams ?? {};
 
     const countTotal = await this.prisma.scoreRange.count({
-      where,
+      where: {
+        ...where,
+        organizationId: user.organizationId,
+      },
     });
     const data = await this.prisma.scoreRange.findMany({
       take: pagination?.limit ? +pagination.limit : undefined,
@@ -39,7 +43,10 @@ export class ScoreRangesRepository {
         scoreName: true,
         score: true,
       },
-      where,
+      where: {
+        ...where,
+        organizationId: user.organizationId,
+      },
     });
 
     return {

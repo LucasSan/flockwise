@@ -20,6 +20,27 @@ export class ImportController {
 
   @Post()
   async importFeedbackToExcel(@Body() body: ImportExcelDto) {
+    const currentUser = {
+      id: 1,
+      email: 'lucas@gmail.com',
+      name: 'Lucas Germano',
+      organizationId: 2,
+      roleId: undefined,
+      departmentId: 4,
+      perfilId: 4,
+      permissions: [''],
+      roles: {
+        id: 1,
+        name: '',
+        departmentId: 1,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      image: '',
+      isFirstLogin: false,
+      password: '1',
+    };
+
     const sheets = await readSheetNames(body.filePath);
     for (const sheet of sheets) {
       const hasRoles = await this.rolesRepository.findAll({
@@ -30,26 +51,7 @@ export class ImportController {
         {
           organization: { name: body.organizationName },
         },
-        {
-          id: 1,
-          email: 'lucas@gmail.com',
-          name: 'Lucas Germano',
-          organizationId: 2,
-          roleId: undefined,
-          departmentId: 4,
-          perfilId: 4,
-          permissions: [''],
-          roles: {
-            id: 1,
-            name: '',
-            departmentId: 1,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          },
-          image: '',
-          isFirstLogin: false,
-          password: '1',
-        },
+        currentUser,
       );
       let rolesDatabase;
       if (!hasRoles.data.length) {
@@ -72,6 +74,7 @@ export class ImportController {
 
         const hasCompetence = await this.competencesRepository.findAll(
           { name: competence },
+          currentUser,
           {},
         );
 
@@ -88,6 +91,7 @@ export class ImportController {
         // 2. Item Competence
         const hasItemCompetence = await this.itemCompetencesRepository.findAll(
           { name: itemCompetence, competenceId: competenceDatabase.id },
+          currentUser,
           {},
         );
         let itemCompetenceDatabase;
@@ -128,10 +132,12 @@ export class ImportController {
 
       const competencesList = await this.competencesRepository.findAll(
         {},
+        currentUser,
         { pagination: new Pagination(0, 1000) },
       );
       const itemsCompetences = await this.itemCompetencesRepository.findAll(
         {},
+        currentUser,
         { pagination: new Pagination(0, 1000) },
       );
       for (const competence of competencesList.data) {
