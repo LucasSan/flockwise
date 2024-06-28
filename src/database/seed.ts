@@ -560,7 +560,21 @@ async function setUpOrganization(organization, namesToAdd) {
   const competecenceTypes = await prisma.competenceType.findMany();
 
   await createCompetences(competecenceTypes);
-  const listCompetences = await prisma.competences.findMany();
+  const listCompetences = await prisma.competences.findMany({
+    where: {
+      rolesCompetence: {
+        none: {
+          roles: {
+            department: {
+              NOT: {
+                organizationId: organization.id,
+              },
+            },
+          },
+        },
+      },
+    },
+  });
 
   for (const competence of listCompetences) {
     const rolesCompetenceOne = await createRolesCompetence(
@@ -758,7 +772,9 @@ async function setUpOrganization(organization, namesToAdd) {
     }
 
     const itemCompetencesList = await prisma.itemCompetences.findMany({
-      where: { competenceId: competence.id },
+      where: {
+        competenceId: competence.id,
+      },
     });
 
     for (const itemCompetence of itemCompetencesList) {
@@ -783,6 +799,7 @@ async function setUpOrganization(organization, namesToAdd) {
     },
   });
 
+  // Create Users.
   for (let i = 0; i < namesToAdd.length; i++) {
     const name = namesToAdd[i];
     await prisma.user.create({
@@ -814,6 +831,7 @@ async function setUpOrganization(organization, namesToAdd) {
     },
   });
 
+  // Create Evaluations
   for (let i = 1; i < users.length; i++) {
     const user = users[i];
     await prisma.userLeader.create({
@@ -853,7 +871,21 @@ async function setUpOrganization(organization, namesToAdd) {
   }
 
   const evaluations = await prisma.evaluation.findMany();
-  const itemCompetences = await prisma.itemCompetences.findMany();
+  const itemCompetences = await prisma.itemCompetences.findMany({
+    where: {
+      competence: {
+        rolesCompetence: {
+          some: {
+            roles: {
+              department: {
+                organizationId: organization.id,
+              },
+            },
+          },
+        },
+      },
+    },
+  });
   const scores = await prisma.scoreRange.findMany();
   for (const evaluation of evaluations) {
     for (const itemCompetence of itemCompetences) {
