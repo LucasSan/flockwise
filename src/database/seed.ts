@@ -490,8 +490,8 @@ async function createItemCompetences(
   pairsWeight: number,
 ) {
   const finalWeight =
-    (autoWeight + leaderWeight + (!!pairsWeight ? pairsWeight : 0)) / 200 +
-    (!!pairsWeight ? 100 : 0);
+    (autoWeight + leaderWeight + (!!pairsWeight ? pairsWeight : 0)) /
+    (200 + (!!pairsWeight ? 100 : 0));
   await prisma.itemCompetences.create({
     data: {
       name,
@@ -805,7 +805,7 @@ async function setUpOrganization(organization, namesToAdd) {
     await prisma.user.create({
       data: {
         name,
-        email: `${name}+${i}@gmail.com`,
+        email: `${name.toLowerCase()}+${i}@gmail.com`,
         isFirstLogin: true,
         emailVerified: new Date(),
         password: await bcrypt.hash('12345678', 10),
@@ -870,7 +870,13 @@ async function setUpOrganization(organization, namesToAdd) {
     });
   }
 
-  const evaluations = await prisma.evaluation.findMany();
+  const evaluations = await prisma.evaluation.findMany({
+    where: {
+      user: {
+        organizationId: organization.id,
+      },
+    },
+  });
   const itemCompetences = await prisma.itemCompetences.findMany({
     where: {
       competence: {
@@ -887,6 +893,8 @@ async function setUpOrganization(organization, namesToAdd) {
     },
   });
   const scores = await prisma.scoreRange.findMany();
+
+  // Create EvaluationItemCompetences
   for (const evaluation of evaluations) {
     for (const itemCompetence of itemCompetences) {
       let weight = 0;
@@ -896,12 +904,13 @@ async function setUpOrganization(organization, namesToAdd) {
         weight = itemCompetence.leaderWeight;
       }
 
+      const score = scores[Math.floor(Math.random() * 4)];
       await prisma.evaluationItemCompetences.create({
         data: {
           evaluationId: evaluation.id,
           itemCompetenceId: itemCompetence.id,
-          scoreRangeId: scores[Math.floor(Math.random() * 4)].id,
-          partialScore: (2 * weight) / 100, // 1 auto + 1 leader * weight
+          scoreRangeId: score.id,
+          partialScore: (score.score * weight) / 100, // (item score * item weigth) * weight
         },
       });
     }
