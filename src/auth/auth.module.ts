@@ -26,7 +26,7 @@ import { EvaluationCyclesRepository } from '@modules/evaluation-cycles/repositor
     JwtModule.register({
       secret: process.env.JWT_SECRET,
       signOptions: {
-        expiresIn: '2h',
+        expiresIn: '8h',
       },
     }),
   ],

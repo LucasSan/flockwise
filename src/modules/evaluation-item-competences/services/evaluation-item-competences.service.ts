@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { EvaluationItemCompetenceDto } from '../dto/evaluation-item-competence.dto';
+import {
+  EvaluationItemCompetenceDto,
+  EvaluationItemCompetenceUpdateDto,
+} from '../dto/evaluation-item-competence.dto';
 import { EvaluationTypeEnum, Prisma } from '@prisma/client';
 import { EvaluationItemCompetencesRepository } from '../repository/evaluation-item-competences.repository';
 import { ScoreService } from '@modules/score/score.service';
 import { User } from '@modules/users/entities/user.entity';
-import { IEvaluationItemCompetence } from '../interfaces/evaluation-item-competence.interface';
 import { QueryParams } from '@common/interfaces/reusable';
 import { EvaluationsRepository } from '@modules/evaluations/repository/evaluations.repository';
 import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
@@ -50,92 +52,98 @@ export class EvaluationItemCompetencesService {
     return this.evaluationItemCompetencesRepository.findOne(where);
   }
 
-  async update(
-    where: Prisma.EvaluationItemCompetencesWhereInput,
-    data: IEvaluationItemCompetence,
-    user: User,
-  ) {
+  async update(data: EvaluationItemCompetenceUpdateDto, user: User) {
     let evaluationItemCompetence;
-    const evaluationItemCompetenceDetail =
-      await this.evaluationItemCompetencesRepository.findOne(where);
-    const evaluationDetail = await this.evaluationRepository.findOne({
-      id: evaluationItemCompetenceDetail.evaluationId,
-    });
     const {
-      evaluationType,
-      evaluationCycle,
-      user: userEvaluated,
-    } = evaluationDetail;
-
-    // TODO: Fazer isso fora do loop que ta no controller
+      userEvaluatedId,
+      evaluationCycleId,
+      evaluationId,
+      evaluationTypeId,
+      evaluationTypeName,
+      scores: itemCompetences,
+    } = data;
     await this.getEvaluationTypesWeights(
-      userEvaluated.id,
-      evaluationCycle.id,
+      userEvaluatedId,
+      evaluationCycleId,
       user,
-      evaluationType.name as EvaluationTypeEnum,
+      evaluationTypeName as EvaluationTypeEnum,
     );
 
-    const evaluationTypeDetail = await this.evaluationTypesRepository.findOne(
-      { id: evaluationType.id },
-      user,
-    );
-    if (evaluationTypeDetail.name === EvaluationTypeEnum.PAIR) {
-      const avgPairScore = await this.getAvgPairScoreByItemCompetenceId(
-        evaluationCycle.id,
-        userEvaluated.id,
-        evaluationTypeDetail.id,
-        evaluationItemCompetenceDetail.itemCompetenceId,
-      );
-      const generatePartialScore = await this.scoreService.generatePartialScore(
-        evaluationItemCompetenceDetail.itemCompetenceId,
-        avgPairScore,
-        evaluationTypeDetail.name,
-      );
-      data.partialScore = generatePartialScore.partialScore;
-      const pairEvaluations = await this.evaluationRepository.findAll(
-        {
-          evaluationCycleId: evaluationCycle.id,
-          userId: userEvaluated.id,
-          evaluationTypeId: evaluationTypeDetail.id,
-        },
-        user,
-      );
-      const evaluationItem =
-        await this.evaluationItemCompetencesRepository.findAll({
-          evaluationId: {
-            in: pairEvaluations.data.map((evaluation) => evaluation.id),
-          },
-          itemCompetenceId: evaluationItemCompetenceDetail.itemCompetenceId,
-        });
-      // await this.evaluationItemCompetencesRepository.update(where, data);
-      evaluationItemCompetence =
-        await this.evaluationItemCompetencesRepository.update(
-          { id: { in: evaluationItem.data.map((item) => item.id) } },
-          {
-            partialScore: data.partialScore,
-            // TODO: Add finalItemCompetenceScore when Pairs, need to update getEvaluationTypesWeights
-          },
+    if (evaluationTypeName === EvaluationTypeEnum.PAIR) {
+      for (const itemCompetence of itemCompetences) {
+        const { itemCompetenceId } = itemCompetence;
+        this.evaluationItemCompetencesRepository.getAvgPairScoreByItemCompetenceId(
+          evaluationCycleId,
+          userEvaluatedId,
+          evaluationTypeId,
+          itemCompetenceId,
         );
+        const avgPairScore = await this.getAvgPairScoreByItemCompetenceId(
+          evaluationCycleId,
+          userEvaluatedId,
+          evaluationTypeId,
+          itemCompetenceId,
+        );
+        const generatePartialScore =
+          await this.scoreService.generatePartialScore(
+            itemCompetenceId,
+            avgPairScore,
+            evaluationTypeName,
+          );
+        const partialScore = generatePartialScore.partialScore;
+        const pairEvaluations = await this.evaluationRepository.findAll(
+          {
+            evaluationCycleId: evaluationCycleId,
+            userId: userEvaluatedId,
+            evaluationTypeId,
+          },
+          user,
+        );
+        const evaluationItem =
+          await this.evaluationItemCompetencesRepository.findAll({
+            evaluationId: {
+              in: pairEvaluations.data.map((evaluation) => evaluation.id),
+            },
+            itemCompetenceId: itemCompetenceId,
+          });
+        evaluationItemCompetence =
+          await this.evaluationItemCompetencesRepository.update(
+            { id: { in: evaluationItem.data.map((item) => item.id) } },
+            {
+              partialScore,
+              // TODO: Add finalItemCompetenceScore when Pairs, need to update getEvaluationTypesWeights
+            },
+          );
+      }
     } else {
-      const generatePartialScore = await this.scoreService.generatePartialScore(
-        evaluationItemCompetenceDetail.itemCompetenceId,
-        data.scoreRangeId,
-        evaluationTypeDetail.name,
-      );
-      data.partialScore = generatePartialScore.partialScore;
-      delete data.evaluationId;
-      delete data.itemCompetenceId;
-      evaluationItemCompetence =
-        await this.evaluationItemCompetencesRepository.update(where, data);
+      for (const itemCompetence of itemCompetences) {
+        const { itemCompetenceId, scoreRangeId } = itemCompetence;
+        const generatePartialScore =
+          await this.scoreService.generatePartialScore(
+            itemCompetenceId,
+            scoreRangeId,
+            evaluationTypeName as EvaluationTypeEnum,
+          );
+
+        const partialScore = generatePartialScore.partialScore;
+        evaluationItemCompetence =
+          await this.evaluationItemCompetencesRepository.update(
+            { evaluationId, itemCompetenceId },
+            {
+              scoreRangeId,
+              partialScore,
+            },
+          );
+      }
     }
 
     const partialFinalScore = await this.scoreService.generatePartialTotalScore(
-      evaluationCycle.id,
-      userEvaluated.id,
+      evaluationCycleId,
+      userEvaluatedId,
     );
     await this.scoreService.generateFinalScorePerEvaluationType(
-      evaluationCycle.id,
-      userEvaluated.id,
+      evaluationCycleId,
+      userEvaluatedId,
       partialFinalScore,
     );
     return evaluationItemCompetence;

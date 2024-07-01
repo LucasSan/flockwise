@@ -12,7 +12,7 @@ import {
 import { EvaluationItemCompetencesService } from '../services/evaluation-item-competences.service';
 import { ApiNoContentResponse } from '@nestjs/swagger';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
-import { EvaluationItemCompetenceDto } from '../dto/evaluation-item-competence.dto';
+import { EvaluationItemCompetenceUpdateDto } from '../dto/evaluation-item-competence.dto';
 import { User } from '@modules/users/entities/user.entity';
 import { Pagination } from '@common/helpers/pagination';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
@@ -51,23 +51,13 @@ export class EvaluationItemCompetencesController {
   @Patch()
   // // @Permission('competence:update')
   async update(
-    @Body() body: Array<EvaluationItemCompetenceDto>,
+    @Body() body: EvaluationItemCompetenceUpdateDto,
     @CurrentUser() user: User,
   ) {
-    const evaluationId = body[0].evaluationId;
-    for (const item of body) {
-      await this.evaluationItemCompetencesService.update(
-        {
-          evaluationId: item.evaluationId,
-          itemCompetenceId: item.itemCompetenceId,
-        },
-        item,
-        user,
-      );
-    }
+    await this.evaluationItemCompetencesService.update(body, user);
     await this.evaluationsRepository.update(
       {
-        id: evaluationId,
+        id: body.evaluationId,
       },
       { status: EvaluationStatusEnum.COMPLETED },
     );

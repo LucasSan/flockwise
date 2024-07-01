@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional } from 'class-validator';
+import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class EvaluationItemCompetenceDto {
   @ApiProperty({
@@ -29,4 +29,61 @@ export class EvaluationItemCompetenceDto {
   @IsNumber()
   @IsOptional()
   readonly scoreRangeId?: number;
+}
+
+export class EvaluationItemCompetenceUpdateDto {
+  @ApiProperty({
+    type: Number,
+    description: 'Evaluation ID',
+    nullable: false,
+    required: true,
+  })
+  @IsNumber()
+  readonly evaluationId: number;
+
+  @ApiProperty({
+    type: Number,
+    description: 'User Evaluated ID',
+    nullable: false,
+    required: true,
+  })
+  @IsNumber()
+  readonly userEvaluatedId: number;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Evaluation Cycle ID',
+    nullable: false,
+    required: true,
+  })
+  @IsNumber()
+  readonly evaluationCycleId: number;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Evaluation Type ID',
+    nullable: false,
+    required: true,
+  })
+  @IsNumber()
+  readonly evaluationTypeId: number;
+
+  @ApiProperty({
+    type: String,
+    description: 'Evaluation Type Name',
+    nullable: false,
+    required: true,
+  })
+  @IsString()
+  readonly evaluationTypeName: string;
+
+  @ApiProperty({
+    type: Array,
+    description: 'User Evaluated ID',
+    nullable: false,
+    required: true,
+    isArray: true,
+  })
+  @IsArray()
+  readonly scores: Array<{ itemCompetenceId: number; scoreRangeId?: number }>;
 }
