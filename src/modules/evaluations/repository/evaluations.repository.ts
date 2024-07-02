@@ -378,6 +378,17 @@ export class EvaluationsRepository {
     for (const item of evaluations.data) {
       const itemData = formatEvaluation(item);
       if (!result) result = itemData;
+
+      if (itemData.evaluationType.name === EvaluationTypeEnum.AUTO) {
+        result.improvementAuto = itemData.improvement;
+        result.strengthAuto = itemData.strength;
+      } else if (itemData.evaluationType.name === EvaluationTypeEnum.LEADER) {
+        result.improvementLeader = itemData.improvement;
+        result.strengthLeader = itemData.strength;
+      }
+      delete result.improvement;
+      delete result.strength;
+
       if (userScore.data.length) {
         result.finalScore = userScore.data[0].firstFinalScore;
         result.autoScore = userScore.data[0].autoScore;
