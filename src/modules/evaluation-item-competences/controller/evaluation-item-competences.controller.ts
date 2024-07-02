@@ -59,7 +59,11 @@ export class EvaluationItemCompetencesController {
       {
         id: body.evaluationId,
       },
-      { status: EvaluationStatusEnum.COMPLETED },
+      {
+        status: EvaluationStatusEnum.COMPLETED,
+        strength: body.strength,
+        improvement: body.improvement,
+      },
     );
   }
 

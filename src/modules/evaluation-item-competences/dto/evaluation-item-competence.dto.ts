@@ -86,4 +86,24 @@ export class EvaluationItemCompetenceUpdateDto {
   })
   @IsArray()
   readonly scores: Array<{ itemCompetenceId: number; scoreRangeId?: number }>;
+
+  @ApiProperty({
+    type: String,
+    description: 'Evaluated strength',
+    nullable: true,
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  readonly strength?: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'Evaluated improvement',
+    nullable: true,
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  readonly improvement?: string;
 }

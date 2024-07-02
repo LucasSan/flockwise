@@ -76,6 +76,8 @@ export class EvaluationsRepository {
       select: {
         id: true,
         status: true,
+        strength: true,
+        improvement: true,
         user: {
           select: {
             id: true,
@@ -158,6 +160,8 @@ export class EvaluationsRepository {
       select: {
         id: true,
         status: true,
+        strength: true,
+        improvement: true,
         user: {
           select: {
             id: true,

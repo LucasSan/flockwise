@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { EvaluationStatusEnum } from '@prisma/client';
-import { IsEnum } from 'class-validator';
+import { IsEnum, IsOptional, IsString } from 'class-validator';
 
 export class EvaluationUpdateDto {
   @ApiProperty({
@@ -11,4 +11,24 @@ export class EvaluationUpdateDto {
   })
   @IsEnum(EvaluationStatusEnum)
   readonly status: EvaluationStatusEnum;
+
+  @ApiProperty({
+    type: String,
+    description: 'Evaluated strength',
+    nullable: true,
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  readonly strength?: string;
+
+  @ApiProperty({
+    type: String,
+    description: 'Evaluated improvement',
+    nullable: true,
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  readonly improvement?: string;
 }
