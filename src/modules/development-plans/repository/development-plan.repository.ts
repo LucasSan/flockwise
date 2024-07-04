@@ -29,8 +29,29 @@ export class DevelopmentPlanRepository {
   ): Promise<PaginatedServiceResponse<DevelopmentPlanResponseDto>> {
     const { orderBy, pagination } = queryParams ?? {};
 
+    const userLeader = await this.prisma.userLeader.findMany({
+      where: {
+        leaderId: where.userId as number,
+      },
+    });
+
+    const whereUser = {
+      ...where,
+      userId: { in: [where.userId] },
+    };
+
+    const userId = Object.keys(where).find((key) => key === 'userId');
+    if (userId) whereUser.userId.in.push(Number(where.userId));
+    if (userLeader && userLeader.length) {
+      for (const itemUserLeader of userLeader) {
+        if (itemUserLeader.evaluationCycleId !== null) {
+          whereUser.userId.in.push(itemUserLeader.userId);
+        }
+      }
+    }
+
     const countTotal = await this.prisma.userIDP.count({
-      where,
+      where: whereUser as Prisma.UserIDPWhereInput,
     });
     const data = await this.prisma.userIDP.findMany({
       take: pagination?.limit ? +pagination.limit : undefined,
@@ -67,7 +88,7 @@ export class DevelopmentPlanRepository {
           },
         },
       },
-      where,
+      where: whereUser as Prisma.UserIDPWhereInput,
     });
 
     return {
