@@ -37,6 +37,23 @@ export class DevelopmentPlanController {
     private readonly developmentPlanService: DevelopmentPlanService,
   ) {}
 
+  @Get(':id/approve')
+  @ApiResponse({
+    status: 200,
+    description: 'Update Individual Development Plan by Id',
+    type: DevelopmentPlanResponseDto,
+  })
+  @Permission({
+    feature: 'Development Plans',
+    permissions: ['development-plans:create'],
+  })
+  async approveDevelopmentPlan(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<DevelopmentPlanResponseDto> {
+    await this.developmentPlanService.approveDevelopmentPlan({ id });
+    return this.developmentPlanService.findOne({ id });
+  }
+
   @Post()
   @ApiResponse({
     status: 201,
@@ -49,8 +66,9 @@ export class DevelopmentPlanController {
   })
   async create(
     @Body() body: DevelopmentPlanDto,
+    @CurrentUser() user: User,
   ): Promise<DevelopmentPlanResponseDto> {
-    const result = await this.developmentPlanService.create(body);
+    const result = await this.developmentPlanService.create(body, user);
     return this.developmentPlanService.findOne({ id: result.id });
   }
 

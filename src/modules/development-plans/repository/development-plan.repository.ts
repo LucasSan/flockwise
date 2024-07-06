@@ -1,24 +1,32 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@database/prisma.service';
 import { DevelopmentPlanDto } from '../dto/development-plan.dto';
-import { Prisma, UserIDP } from '@prisma/client';
+import { IDPStatusEnum, Prisma, UserIDP } from '@prisma/client';
 import { DevelopmentPlanResponseDto } from '../dto/development-planResponse.dto';
 import {
   PaginatedServiceResponse,
   QueryParams,
 } from '@common/interfaces/reusable';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class DevelopmentPlanRepository {
   constructor(private readonly prisma: PrismaService) {}
-  async create(data: DevelopmentPlanDto): Promise<UserIDP> {
-    const statusId = await this.prisma.iDPStatus.findFirst({
-      where: { name: 'To Do' },
+  async create(data: DevelopmentPlanDto, user: User): Promise<UserIDP> {
+    let status: IDPStatusEnum = IDPStatusEnum.TO_DO;
+    const organizationConfig = await this.prisma.organizationConfig.findFirst({
+      where: {
+        organizationId: user.organizationId,
+      },
     });
+
+    if (data.userId === user.id && organizationConfig.idpLeaderApproval)
+      status = IDPStatusEnum.PENDING_APPROVAL;
     return this.prisma.userIDP.create({
       data: {
         ...data,
-        statusId: statusId?.id,
+        createdByUserId: user.id,
+        status,
       },
     });
   }
@@ -63,6 +71,7 @@ export class DevelopmentPlanRepository {
         progress: true,
         startDate: true,
         endDate: true,
+        status: true,
         user: {
           select: {
             id: true,
@@ -75,13 +84,19 @@ export class DevelopmentPlanRepository {
             },
           },
         },
-        competence: {
+        createdByUser: {
           select: {
             id: true,
             name: true,
+            roles: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
-        status: {
+        competence: {
           select: {
             id: true,
             name: true,
@@ -103,6 +118,7 @@ export class DevelopmentPlanRepository {
     return this.prisma.userIDP.findUnique({
       select: {
         id: true,
+        status: true,
         description: true,
         progress: true,
         startDate: true,
@@ -116,21 +132,27 @@ export class DevelopmentPlanRepository {
     where: Prisma.UserIDPWhereUniqueInput,
     data: DevelopmentPlanDto,
   ): Promise<UserIDP> {
-    const idpStatus = await this.prisma.iDPStatus.findMany();
-    let statusId = 0;
-    if (data.progress < 100 && data.progress > 0) {
-      statusId = idpStatus.find((status) => status.name === 'In Progress')?.id;
-    } else if (data.progress === 100) {
-      statusId = idpStatus.find((status) => status.name === 'Done')?.id;
-    } else {
-      statusId = idpStatus.find((status) => status.name === 'To Do')?.id;
+    let status: IDPStatusEnum = IDPStatusEnum.IN_PROGRESS;
+    if (data.progress === 100) {
+      status = IDPStatusEnum.DONE;
+    } else if (data.progress === 0) {
+      status = IDPStatusEnum.TO_DO;
     }
 
     return this.prisma.userIDP.update({
       where,
       data: {
         ...data,
-        statusId,
+        status,
+      },
+    });
+  }
+
+  async approveDevelopmentPlan(where: Prisma.UserIDPWhereUniqueInput) {
+    return this.prisma.userIDP.update({
+      where,
+      data: {
+        status: IDPStatusEnum.TO_DO,
       },
     });
   }

@@ -1,0 +1,2 @@
+-- AddForeignKey
+ALTER TABLE `UserIDP` ADD CONSTRAINT `UserIDP_createdByUserId_fkey` FOREIGN KEY (`createdByUserId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

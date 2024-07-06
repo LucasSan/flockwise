@@ -218,7 +218,6 @@ const namesToAddPortuguese = [
 
 async function deleteOldData() {
   await prisma.userIDP.deleteMany();
-  await prisma.iDPStatus.deleteMany();
   await prisma.userScore.deleteMany();
   await prisma.evaluationItemCompetences.deleteMany();
   await prisma.evaluation.deleteMany();
@@ -247,22 +246,6 @@ async function deleteOldData() {
   await prisma.organization.deleteMany();
 }
 
-async function createDevelopmentPlanStatus() {
-  await prisma.iDPStatus.createMany({
-    data: [
-      {
-        name: 'To Do',
-      },
-      {
-        name: 'In Progress',
-      },
-      {
-        name: 'Done',
-      },
-    ],
-  });
-}
-
 async function createOrganization() {
   return prisma.organization.createMany({
     data: [
@@ -273,6 +256,15 @@ async function createOrganization() {
         name: 'Portuguese Organizations',
       },
     ],
+  });
+}
+
+async function organizationConfig(organizationId: number) {
+  return prisma.organizationConfig.create({
+    data: {
+      organizationId,
+      idpLeaderApproval: false,
+    },
   });
 }
 
@@ -1079,12 +1071,12 @@ async function main() {
   await deleteOldData();
   await createOrganization();
   const organizations = await prisma.organization.findMany();
-  await createDevelopmentPlanStatus();
   await createMessageType();
   await createMessageTemplate();
 
   for (let i = 0; i < organizations.length; i++) {
     const organization = organizations[i];
+    await organizationConfig(organization.id);
     const namesToAdd = i === 0 ? namesToAddEnglish : namesToAddPortuguese;
     await setUpOrganization(organization, namesToAdd);
   }

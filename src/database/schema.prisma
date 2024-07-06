@@ -38,6 +38,7 @@ model User {
   userScores               UserScore[]
   evaluations              Evaluation[]
   userIDP                  UserIDP[]
+  createdByUserID          UserIDP[] @relation("createdByUser")
   userLeaders              UserLeader[]
   userLeadersLeader        UserLeader[] @relation("leader")
   userPairs                UserPairs[]
@@ -63,6 +64,18 @@ model Organization {
   feature          Feature[]
   messageTemplateOrganizations MessageTemplateOrganization[]
   competencesTypes CompetenceType[]
+  organizationConfigs OrganizationConfig[]
+}
+
+model OrganizationConfig {
+  id                Int  @id @default(autoincrement())
+  organizationId    Int
+  idpLeaderApproval Boolean @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt @default(now())
+  organization      Organization @relation(fields: [organizationId], references: [id])
+  
+  @@unique([organizationId])
 }
 
 model UserLeader {
@@ -107,25 +120,18 @@ model UserPerfil {
 model UserIDP {
   id                Int  @id @default(autoincrement())
   userId            Int
+  createdByUserId   Int
   competenceId      Int?
   description       String
   startDate         DateTime
   endDate           DateTime
   progress          Int
-  statusId          Int
+  status            IDPStatusEnum
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt @default(now())
   user              User @relation(fields: [userId], references: [id])
+  createdByUser     User @relation("createdByUser", fields: [createdByUserId], references: [id])
   competence        Competences? @relation(fields: [competenceId], references: [id])
-  status            IDPStatus @relation(fields: [statusId], references: [id])
-}
-
-model IDPStatus {
-  id              Int  @id @default(autoincrement())
-  name            String
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt @default(now())
-  userIDP         UserIDP[]
 }
 
 model Department {
@@ -393,6 +399,13 @@ model UserNotification {
   updatedAt                     DateTime @updatedAt @default(now())
   user                          User @relation(fields: [userId], references: [id])
   messageTemplateOrganization   MessageTemplateOrganization @relation(fields: [messageTemplateOrganizationId], references: [id])
+}
+
+enum IDPStatusEnum {
+  PENDING_APPROVAL
+  TO_DO
+  IN_PROGRESS
+  DONE
 }
 
 enum EvaluationTypeEnum {
