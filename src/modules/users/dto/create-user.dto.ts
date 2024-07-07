@@ -27,6 +27,7 @@ export class CreateUserDto {
     required: true,
   })
   @IsEmail()
+  @MinLength(3)
   @MaxLength(150)
   @EmailNotRegisteredRule({ message: 'Email already registered' })
   readonly email: string;

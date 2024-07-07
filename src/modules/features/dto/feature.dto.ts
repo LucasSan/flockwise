@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class FeatureDto {
   @ApiProperty({
@@ -9,6 +16,8 @@ export class FeatureDto {
     required: true,
   })
   @IsString()
+  @MaxLength(191)
+  @MinLength(3)
   readonly name: string;
 
   @ApiProperty({

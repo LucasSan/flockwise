@@ -1,6 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { MessageTemplateEnum } from '@prisma/client';
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 
 export class MessageTemplateDto {
   @ApiProperty({
@@ -39,5 +45,6 @@ export class MessageTemplateDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(191)
   readonly subject: string;
 }

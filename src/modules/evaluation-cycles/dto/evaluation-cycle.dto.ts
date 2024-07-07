@@ -1,6 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDate, IsOptional, IsString } from 'class-validator';
+import {
+  IsDate,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class EvaluationCycleDto {
   @ApiProperty({
@@ -10,6 +16,8 @@ export class EvaluationCycleDto {
     required: true,
   })
   @IsString()
+  @MaxLength(191)
+  @MinLength(3)
   readonly name: string;
 
   @ApiProperty({
@@ -49,5 +57,7 @@ export class EvaluationCycleDto {
     required: true,
   })
   @IsString()
+  @MaxLength(191)
+  @MinLength(3)
   readonly scoreRangeName: string;
 }

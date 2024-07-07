@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 
 export class EvaluationItemCompetenceDto {
   @ApiProperty({
@@ -95,6 +101,7 @@ export class EvaluationItemCompetenceUpdateDto {
   })
   @IsString()
   @IsOptional()
+  @MaxLength(1500)
   readonly strength?: string;
 
   @ApiProperty({
@@ -105,5 +112,6 @@ export class EvaluationItemCompetenceUpdateDto {
   })
   @IsString()
   @IsOptional()
+  @MaxLength(1500)
   readonly improvement?: string;
 }

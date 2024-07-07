@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsString } from 'class-validator';
+import { IsNumber, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class RoleDto {
   @ApiProperty({
@@ -9,6 +9,8 @@ export class RoleDto {
     required: true,
   })
   @IsString()
+  @MaxLength(191)
+  @MinLength(3)
   readonly name: string;
 
   @ApiProperty({

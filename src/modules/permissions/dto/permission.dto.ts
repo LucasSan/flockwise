@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { IsString, MaxLength, MinLength } from 'class-validator';
 
 export class PermissionDto {
   @ApiProperty({
@@ -9,5 +9,7 @@ export class PermissionDto {
     required: true,
   })
   @IsString()
+  @MaxLength(191)
+  @MinLength(3)
   readonly name: string;
 }
