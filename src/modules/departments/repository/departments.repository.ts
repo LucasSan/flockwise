@@ -16,7 +16,7 @@ export class DepartmentsRepository {
     return this.prisma.department.create({
       data: {
         ...data,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
   }
@@ -42,7 +42,7 @@ export class DepartmentsRepository {
       orderBy,
       where: {
         ...where,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
 
@@ -64,7 +64,7 @@ export class DepartmentsRepository {
       },
       where: {
         ...where,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
   }
@@ -77,7 +77,7 @@ export class DepartmentsRepository {
     return this.prisma.department.update({
       where: {
         ...where,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
       data,
     });
@@ -90,7 +90,7 @@ export class DepartmentsRepository {
     await this.prisma.department.delete({
       where: {
         ...where,
-        ...(user.perfilId !== 3 && { organizationId: user.organizationId }),
+        organizationId: user.organizationId,
       },
     });
   }

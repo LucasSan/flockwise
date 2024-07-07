@@ -36,8 +36,8 @@ export class UsersService {
     return result.result;
   }
 
-  async findAll(queryParams?: QueryParams) {
-    const result = await this.usersRepository.findAll(queryParams);
+  async findAll(user: User, queryParams?: QueryParams) {
+    const result = await this.usersRepository.findAll(user, queryParams);
     const data = result.data.map((user) => this.formatUser(user));
     return {
       data,

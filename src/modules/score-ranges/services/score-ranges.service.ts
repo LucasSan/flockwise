@@ -14,7 +14,7 @@ export class ScoreRangesService {
         {
           name: data.name,
           scoreName: item.name,
-          score: +item.score,
+          score: Number(item.score),
         },
         user,
       );

@@ -10,7 +10,6 @@ import {
   HttpCode,
   NotFoundException,
   Query,
-  UseGuards,
 } from '@nestjs/common';
 import { EvaluationCyclesService } from '../services/evaluation-cycles.service';
 import { EvaluationCycleDto } from '../dto/evaluation-cycle.dto';
@@ -31,7 +30,6 @@ import { Pagination } from '@common/helpers/pagination';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { Prisma } from '@prisma/client';
-import { AuthGuard } from '@nestjs/passport';
 import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
 
 @Controller('evaluation-cycles')
@@ -59,17 +57,15 @@ export class EvaluationCyclesController {
   }
 
   @Get()
-  @UseGuards(AuthGuard('jwt'))
   @ApiResponse({
     status: 200,
     description: 'List Evaluation Cycle',
     type: [EvaluationCycleResponseDto],
   })
-  // @UseGuards(new AuthGuard())
-  // @Permission({
-  //   feature: 'Evaluation Cycles',
-  //   permissions: ['evaluation-cycles:list'],
-  // })
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,
@@ -91,10 +87,10 @@ export class EvaluationCyclesController {
   @ApiNotFoundResponse({
     description: 'Evaluation Cycle not found!',
   })
-  // @Permission({
-  //   feature: 'Evaluation Cycles',
-  //   permissions: ['evaluation-cycles:list'],
-  // })
+  @Permission({
+    feature: 'Evaluation Cycles',
+    permissions: ['evaluation-cycles:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,

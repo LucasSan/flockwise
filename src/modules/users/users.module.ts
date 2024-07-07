@@ -6,6 +6,7 @@ import { UsersRepository } from './repository/users.repository';
 import { MailerService } from '@modules/mailer/services/mailer.service';
 import { MessageTemplateOrganizationRepository } from '@modules/message-template-organization/repository/message-template-organization.repository';
 import { EvaluationCyclesRepository } from '@modules/evaluation-cycles/repository/evaluation-cycle.repository';
+import { IsEmailNotRegistered } from '@common/decorators/emailNotRegisteredRule.decorator';
 
 @Module({
   controllers: [UsersController],
@@ -16,6 +17,7 @@ import { EvaluationCyclesRepository } from '@modules/evaluation-cycles/repositor
     EvaluationCyclesRepository,
     MailerService,
     MessageTemplateOrganizationRepository,
+    IsEmailNotRegistered,
   ],
 })
 export class UsersModule {}

@@ -18,7 +18,7 @@ model Session {
 }
 
 model User {
-  id                       Int        @id @default(autoincrement())
+  id                       Int          @id @default(autoincrement())
   name                     String       @db.VarChar(150)
   email                    String       @unique @db.VarChar(150)
   emailVerified            DateTime?
@@ -49,6 +49,8 @@ model User {
   roles                    Roles @relation(fields: [roleId], references: [id])
   userNotification         UserNotification[]
   UserPerfil               UserPerfil? @relation(fields: [perfilId], references: [id])
+
+  @@unique([email, organizationId])
 }
 
 model Organization {

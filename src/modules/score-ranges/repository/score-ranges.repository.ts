@@ -11,6 +11,7 @@ import {
 @Injectable()
 export class ScoreRangesRepository {
   constructor(private readonly prisma: PrismaService) {}
+
   async create(data, user: User): Promise<ScoreRange> {
     return this.prisma.scoreRange.create({
       data: {

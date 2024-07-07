@@ -27,10 +27,14 @@ export class UsersRepository {
     return { result: result, pwd };
   }
 
-  async findAll(queryParams?: QueryParams) {
+  async findAll(user: User, queryParams?: QueryParams) {
     const { orderBy, pagination, evaluationCycleId } = queryParams ?? {};
 
-    const countTotal = await this.prisma.user.count();
+    const countTotal = await this.prisma.user.count({
+      where: {
+        organizationId: user.organizationId,
+      },
+    });
     const data = await this.prisma.user.findMany({
       take: pagination?.limit ? +pagination.limit : undefined,
       skip: pagination?.offset ? +pagination.offset : undefined,
@@ -59,6 +63,9 @@ export class UsersRepository {
             evaluationCycleId: evaluationCycleId,
           },
         },
+      },
+      where: {
+        organizationId: user.organizationId,
       },
     });
 

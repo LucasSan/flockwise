@@ -16,7 +16,6 @@ import { CompetencesService } from '../services/competences.service';
 import { CompetenceDto } from '../dto/competence.dto';
 import { CompetenceResponseDto } from '../dto/competenceReponse.dto';
 import {
-  ApiBearerAuth,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiResponse,
@@ -48,13 +47,15 @@ export class CompetencesController {
     return this.competencesService.findOne({ id: result.id });
   }
 
-  @ApiBearerAuth('bearer')
-  // @UseGuards(AuthorizationGuard)
   @Get()
   @ApiResponse({
     status: 200,
     description: 'List of Competences',
     type: [CompetenceResponseDto],
+  })
+  @Permission({
+    feature: 'Competences',
+    permissions: ['competences:list'],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,

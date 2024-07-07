@@ -20,6 +20,7 @@ import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { EvaluationStatusEnum, Prisma } from '@prisma/client';
 import { QueryParams } from '@common/interfaces/reusable';
 import { EvaluationsRepository } from '@modules/evaluations/repository/evaluations.repository';
+import { Permission } from '@auth/decorators/permission.decorator';
 
 @Controller('evaluation-item-competences')
 export class EvaluationItemCompetencesController {
@@ -29,7 +30,10 @@ export class EvaluationItemCompetencesController {
   ) {}
 
   @Get()
-  // @Permission('competences:list')
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,
@@ -43,13 +47,19 @@ export class EvaluationItemCompetencesController {
   }
 
   @Get(':id')
-  // @Permission('competences:list')
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:list'],
+  })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.evaluationItemCompetencesService.findOne({ id });
   }
 
   @Patch()
-  // // @Permission('competence:update')
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:update'],
+  })
   async update(
     @Body() body: EvaluationItemCompetenceUpdateDto,
     @CurrentUser() user: User,
@@ -70,7 +80,10 @@ export class EvaluationItemCompetencesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  // @Permission('competences:delete')
+  @Permission({
+    feature: 'Evaluations',
+    permissions: ['evaluations:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.evaluationItemCompetencesService.delete({ id });
   }

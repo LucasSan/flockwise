@@ -65,6 +65,7 @@ export class UsersController {
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
+    @CurrentUser() user: User,
     @Query('sort', new ParseSortPipe()) sort?: string,
     @Query('evaluationCycleId', new IntDefaultValuePipe())
     evaluationCycleId?: number,
@@ -74,7 +75,7 @@ export class UsersController {
       orderBy: sort as Prisma.UserOrderByWithRelationInput,
       evaluationCycleId,
     };
-    return this.usersService.findAll(queryParams);
+    return this.usersService.findAll(user, queryParams);
   }
 
   @Get('stats/all')

@@ -40,7 +40,7 @@ export class DevelopmentPlanController {
   @Get(':id/approve')
   @ApiResponse({
     status: 200,
-    description: 'Update Individual Development Plan by Id',
+    description: 'Approve Individual Development Plan by Id',
     type: DevelopmentPlanResponseDto,
   })
   @Permission({

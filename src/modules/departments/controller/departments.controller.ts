@@ -53,10 +53,10 @@ export class DepartmentsController {
     description: 'List of Departments',
     type: [DepartmentResponseDto],
   })
-  // @Permission({
-  //   feature: 'Departments',
-  //   permissions: ['departments:list'],
-  // })
+  @Permission({
+    feature: 'Departments',
+    permissions: ['departments:list'],
+  })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,
@@ -78,10 +78,10 @@ export class DepartmentsController {
   @ApiNotFoundResponse({
     description: 'Department not found!',
   })
-  // @Permission({
-  //   feature: 'Departments',
-  //   permissions: ['departments:list'],
-  // })
+  @Permission({
+    feature: 'Departments',
+    permissions: ['departments:list'],
+  })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,

@@ -15,19 +15,26 @@ import { UserPerfilDto } from '../dto/user-perfil.dto';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
 import { ApiNoContentResponse, ApiNotFoundResponse } from '@nestjs/swagger';
+import { Permission } from '@auth/decorators/permission.decorator';
 
 @Controller('user-perfils')
 export class UserPerfilsController {
   constructor(private readonly userPerfilsService: UserPerfilsService) {}
 
   @Post()
-  // @Permission('user-perfils:create')
+  @Permission({
+    feature: 'User Perfils',
+    permissions: ['user-perfils:create'],
+  })
   async create(@Body() body: UserPerfilDto, @CurrentUser() user: User) {
     return this.userPerfilsService.create(body, user);
   }
 
   @Get()
-  // @Permission('user-perfils:list')
+  @Permission({
+    feature: 'User Perfils',
+    permissions: ['user-perfils:list'],
+  })
   async findAll(@CurrentUser() user: User) {
     return this.userPerfilsService.findAll(user);
   }
@@ -36,7 +43,10 @@ export class UserPerfilsController {
   @ApiNotFoundResponse({
     description: 'User Perfil not found!',
   })
-  // @Permission('user-perfils:list')
+  @Permission({
+    feature: 'User Perfils',
+    permissions: ['user-perfils:list'],
+  })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const result = await this.userPerfilsService.findOne({ id });
     if (!result) throw new NotFoundException('User Perfil not found!');
@@ -44,7 +54,10 @@ export class UserPerfilsController {
   }
 
   @Patch(':id')
-  // @Permission('user-perfils:update')
+  @Permission({
+    feature: 'User Perfils',
+    permissions: ['user-perfils:update'],
+  })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UserPerfilDto,
@@ -56,7 +69,10 @@ export class UserPerfilsController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  // @Permission('user-perfils:delete')
+  @Permission({
+    feature: 'User Perfils',
+    permissions: ['user-perfils:delete'],
+  })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.userPerfilsService.delete({ id });
   }

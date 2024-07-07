@@ -72,10 +72,10 @@ export class PerfilPermissionsController {
   }
 
   @Patch(':perfilId')
-  // @Permission({
-  //   feature: 'Perfil Permissions',
-  //   permissions: ['perfil-permissions:update'],
-  // })
+  @Permission({
+    feature: 'Perfil Permissions',
+    permissions: ['perfil-permissions:update'],
+  })
   async update(
     @Param('perfilId', ParseIntPipe) perfilId: number,
     @Body() body: UpdatePerfilPermissionDto,
