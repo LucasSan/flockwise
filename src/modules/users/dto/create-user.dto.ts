@@ -2,7 +2,8 @@ import { EmailNotRegisteredRule } from '@common/decorators/emailNotRegisteredRul
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
-  IsNumber,
+  IsInt,
+  IsNotEmpty,
   IsString,
   MaxLength,
   MinLength,
@@ -16,6 +17,7 @@ export class CreateUserDto {
     required: true,
   })
   @IsString()
+  @IsNotEmpty()
   @MinLength(3)
   @MaxLength(150)
   readonly name: string;
@@ -27,6 +29,7 @@ export class CreateUserDto {
     required: true,
   })
   @IsEmail()
+  @IsNotEmpty()
   @MinLength(3)
   @MaxLength(150)
   @EmailNotRegisteredRule({ message: 'Email already registered' })
@@ -38,7 +41,8 @@ export class CreateUserDto {
     nullable: false,
     required: true,
   })
-  @IsNumber()
+  @IsInt()
+  @IsNotEmpty()
   readonly departmentId: number;
 
   @ApiProperty({
@@ -47,7 +51,8 @@ export class CreateUserDto {
     nullable: false,
     required: true,
   })
-  @IsNumber()
+  @IsInt()
+  @IsNotEmpty()
   readonly roleId: number;
 
   @ApiProperty({
@@ -56,6 +61,7 @@ export class CreateUserDto {
     nullable: false,
     required: true,
   })
-  @IsNumber()
+  @IsInt()
+  @IsNotEmpty()
   readonly perfilId: number;
 }

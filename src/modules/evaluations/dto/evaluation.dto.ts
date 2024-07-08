@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { EvaluationStatusEnum } from '@prisma/client';
-import { IsEnum, IsNumber } from 'class-validator';
+import { IsEnum, IsInt } from 'class-validator';
 
 export class EvaluationDto {
   @ApiProperty({
@@ -9,7 +9,7 @@ export class EvaluationDto {
     nullable: false,
     required: true,
   })
-  @IsNumber()
+  @IsInt()
   readonly evaluationCycleId: number;
 
   @ApiProperty({
@@ -18,7 +18,7 @@ export class EvaluationDto {
     nullable: false,
     required: true,
   })
-  @IsNumber()
+  @IsInt()
   readonly userId: number;
 
   @ApiProperty({
@@ -27,7 +27,7 @@ export class EvaluationDto {
     nullable: false,
     required: true,
   })
-  @IsNumber()
+  @IsInt()
   readonly evaluatorId: number;
 
   @ApiProperty({
@@ -36,7 +36,7 @@ export class EvaluationDto {
     nullable: false,
     required: true,
   })
-  @IsNumber()
+  @IsInt()
   readonly evaluationTypeId: number;
 
   @ApiProperty({
