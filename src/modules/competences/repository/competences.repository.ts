@@ -52,8 +52,6 @@ export class CompetencesRepository {
         },
         rolesCompetence: {
           select: {
-            id: true,
-            roleId: true,
             roles: {
               select: {
                 id: true,
