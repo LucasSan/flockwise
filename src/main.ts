@@ -32,7 +32,7 @@ async function bootstrap() {
 
   const app = await NestFactory.create<NestFastifyApplication>(
     CoreAppModule,
-    new FastifyAdapter(),
+    new FastifyAdapter({ logger: true }),
   );
 
   buildDocs(app);
