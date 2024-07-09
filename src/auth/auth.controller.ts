@@ -2,10 +2,10 @@ import {
   Controller,
   Post,
   UseGuards,
-  Request,
   HttpCode,
   HttpStatus,
   Get,
+  Req,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { IsPublic } from './decorators/is-public.decorator';
@@ -20,14 +20,14 @@ export class AuthController {
   @UseGuards(LocalAuthGuard, LoginValidationGuard)
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  async login(@Request() req) {
+  async login(@Req() req) {
     return this.authService.login(req.user);
   }
 
   @IsPublic()
   @Get('me')
   @HttpCode(HttpStatus.OK)
-  async me(@Request() req) {
+  async me(@Req() req) {
     return this.authService.me(req.headers.authorization);
   }
 }

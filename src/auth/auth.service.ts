@@ -78,6 +78,7 @@ export class AuthService {
   }
 
   async me(token: string) {
+    if (!token) return null;
     const formatToken = token.replace('Bearer ', '');
     const user = this.jwtService.decode(formatToken);
     return {
