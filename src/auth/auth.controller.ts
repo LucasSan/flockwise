@@ -10,13 +10,14 @@ import {
 import { AuthService } from './auth.service';
 import { IsPublic } from './decorators/is-public.decorator';
 import { LocalAuthGuard } from './guards/local-auth.guard';
+import { LoginValidationGuard } from './guards/login-validation.guard';
 
 @Controller()
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @IsPublic()
-  @UseGuards(LocalAuthGuard)
+  @UseGuards(LocalAuthGuard, LoginValidationGuard)
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Request() req) {

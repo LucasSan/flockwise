@@ -1,11 +1,16 @@
-import { NestApplication, NestFactory } from '@nestjs/core';
+import { NestFactory } from '@nestjs/core';
 import { CoreAppModule } from './core-app.module';
 import { ValidationPipe } from '@nestjs/common';
 import 'dotenv/config';
 import { PrismaService } from './database/prisma.service';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { useContainer } from 'class-validator';
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify';
 
-function buildDocs(app: NestApplication): void {
+function buildDocs(app: NestFastifyApplication): void {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Talent API')
     .setDescription('Talent API')
@@ -16,7 +21,7 @@ function buildDocs(app: NestApplication): void {
   SwaggerModule.setup('docs', app, doc);
 }
 
-function setGlobalPipes(app: NestApplication): void {
+function setGlobalPipes(app: NestFastifyApplication): void {
   app.useGlobalPipes(new ValidationPipe({ transform: true }));
 }
 
@@ -25,7 +30,10 @@ async function bootstrap() {
     console.log(`About to exit - code: ${code}`);
   });
 
-  const app = await NestFactory.create<NestApplication>(CoreAppModule);
+  const app = await NestFactory.create<NestFastifyApplication>(
+    CoreAppModule,
+    new FastifyAdapter(),
+  );
 
   buildDocs(app);
   setGlobalPipes(app);
@@ -34,8 +42,10 @@ async function bootstrap() {
   await prismaService.enableShutdownHooks(app);
 
   app.enableCors();
-  await app.listen(process.env.PORT || '0.0.0.0', process.env.HOST);
-  // await app.listen(process.env.PORT || '3000', process.env.HOST);
+  useContainer(app.select(CoreAppModule), { fallbackOnErrors: true });
+
+  // await app.listen(process.env.PORT || '0.0.0.0', process.env.HOST);
+  await app.listen(process.env.PORT || '3000', process.env.HOST);
 }
 
 (async () => {

@@ -40,3 +40,5 @@ serverless-core-app.tmp.yml
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+.clinic

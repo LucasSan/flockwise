@@ -20,13 +20,14 @@
     "db:create": "npx prisma migrate dev --name "
   },
   "dependencies": {
+    "@fastify/static": "^6.12.0",
     "@nestjs/common": "^10.3.0",
     "@nestjs/config": "^3.1.1",
     "@nestjs/core": "^10.3.0",
     "@nestjs/jwt": "^10.2.0",
     "@nestjs/mapped-types": "^2.0.4",
     "@nestjs/passport": "^10.0.3",
-    "@nestjs/platform-express": "^10.3.0",
+    "@nestjs/platform-fastify": "^10.3.10",
     "@nestjs/swagger": "^7.1.17",
     "@prisma/client": "^5.16.1",
     "@types/bcrypt": "^5.0.0",

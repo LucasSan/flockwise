@@ -1,9 +1,4 @@
-import {
-  MiddlewareConsumer,
-  Module,
-  NestModule,
-  RequestMethod,
-} from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { PrismaService } from '@database/prisma.service';
@@ -11,7 +6,6 @@ import { UsersModule } from '../modules/users/users.module';
 import { UsersService } from '../modules/users/services/users.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { LoginValidationMiddleware } from './middlewares/login-validation.middleware';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { UsersRepository } from '@modules/users/repository/users.repository';
@@ -43,10 +37,4 @@ import { EvaluationCyclesRepository } from '@modules/evaluation-cycles/repositor
     EvaluationCyclesRepository,
   ],
 })
-export class AuthModule implements NestModule {
-  configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(LoginValidationMiddleware)
-      .forRoutes({ path: 'login', method: RequestMethod.POST });
-  }
-}
+export class AuthModule {}
