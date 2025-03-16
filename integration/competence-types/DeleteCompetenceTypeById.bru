@@ -1,0 +1,15 @@
+meta {
+  name: DeleteCompetenceTypeById
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{BASE_URL}}/competence-types/78
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}

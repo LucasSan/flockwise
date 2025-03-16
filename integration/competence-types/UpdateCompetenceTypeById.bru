@@ -1,0 +1,21 @@
+meta {
+  name: UpdateCompetenceTypeById
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{BASE_URL}}/competence-types/78
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "name": "Super Super Soft"
+  }
+}

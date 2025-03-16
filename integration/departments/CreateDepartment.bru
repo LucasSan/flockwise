@@ -1,0 +1,22 @@
+meta {
+  name: CreateDepartment
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/departments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "name": "Bruno",
+    "level": "1.0.0"
+  }
+}

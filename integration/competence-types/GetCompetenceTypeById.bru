@@ -1,0 +1,15 @@
+meta {
+  name: GetCompetenceTypeById
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/competence-types/73
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}

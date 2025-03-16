@@ -1,0 +1,15 @@
+meta {
+  name: GetDepartmentById
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/departments/71
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}

@@ -57,7 +57,7 @@ export class OrganizationController {
     type: [OrganizationResponseDto],
   })
   @Permission({
-    feature: 'Organization',
+    feature: 'organization',
     permissions: ['organization:list'],
   })
   async findAll(

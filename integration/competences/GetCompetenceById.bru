@@ -1,0 +1,15 @@
+meta {
+  name: GetCompetenceById
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/competences/281
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}

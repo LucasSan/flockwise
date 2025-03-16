@@ -1,0 +1,21 @@
+meta {
+  name: CreateCompetenceTypes
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/competence-types
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "name": "Super Soft"
+  }
+}

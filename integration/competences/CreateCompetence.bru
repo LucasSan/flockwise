@@ -1,0 +1,22 @@
+meta {
+  name: CreateCompetence
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/competences
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "name": "Bruno Competence",
+    "competenceTypeId": 73
+  }
+}

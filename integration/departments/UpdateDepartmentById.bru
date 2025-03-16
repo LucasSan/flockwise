@@ -1,0 +1,22 @@
+meta {
+  name: UpdateDepartmentById
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/departments/75
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "name": "Bruno",
+    "level": "2.0.0"
+  }
+}

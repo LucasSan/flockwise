@@ -68,7 +68,7 @@ export class MailerService {
       subject: messageTemplate.data[0].messageTemplate.subject,
       html,
     };
-    const transporter = this.mailTransport();
-    return transporter.sendMail(mailOptions);
+    // const transporter = this.mailTransport();
+    // return transporter.sendMail(mailOptions);
   }
 }

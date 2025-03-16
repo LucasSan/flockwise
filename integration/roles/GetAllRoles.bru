@@ -1,0 +1,20 @@
+meta {
+  name: GetAllRoles
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}/roles?limit=10&offset=0
+  body: none
+  auth: bearer
+}
+
+params:query {
+  limit: 10
+  offset: 0
+}
+
+auth:bearer {
+  token: {{access_token}}
+}

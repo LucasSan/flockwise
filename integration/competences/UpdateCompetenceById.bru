@@ -1,0 +1,21 @@
+meta {
+  name: UpdateCompetenceById
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/competences/297
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "name": "Bruno"
+  }
+}
