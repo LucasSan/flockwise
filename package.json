@@ -13,7 +13,7 @@
     "prisma:update": "npx prisma generate",
     "prisma:seed": "npx prisma db seed",
     "start": "nest start",
-    "test": "jest --runInBand --detectOpenHandles",
+    "test": "jest --detectOpenHandles",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",

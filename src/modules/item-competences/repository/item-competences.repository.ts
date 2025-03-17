@@ -17,9 +17,9 @@ export class ItemCompetencesRepository {
     data.finalWeight =
       (data.autoWeight +
         data.leaderWeight +
-        (!!pairsWeight.weight ? data.pairsWeight : 0)) /
+        (!!pairsWeight?.weight ? data.pairsWeight : 0)) /
         200 +
-      (!!pairsWeight.weight ? 100 : 0);
+      (!!pairsWeight?.weight ? 100 : 0);
 
     const { rolesId, ...rest } = data;
     const result = await this.prisma.itemCompetences.create({
@@ -172,9 +172,9 @@ export class ItemCompetencesRepository {
     data.finalWeight =
       (data.autoWeight +
         data.leaderWeight +
-        (!!pairsWeight.weight ? data.pairsWeight : 0)) /
+        (!!pairsWeight?.weight ? data.pairsWeight : 0)) /
         200 +
-      (!!pairsWeight.weight ? 100 : 0);
+      (!!pairsWeight?.weight ? 100 : 0);
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { rolesId, ...rest } = data;
