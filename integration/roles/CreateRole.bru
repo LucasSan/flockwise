@@ -1,0 +1,22 @@
+meta {
+  name: CreateRole
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/roles
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "name": "HR Analyst",
+    "departmentId": 71
+  }
+}

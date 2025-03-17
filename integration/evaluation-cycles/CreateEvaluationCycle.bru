@@ -1,0 +1,25 @@
+meta {
+  name: CreateEvaluationCycle
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/evaluation-cycles
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "name": "new evaluation cycle",
+    "description": "new evaluation cycle",
+    "cycleStartAt": "2025-01-01",
+    "cycleEndAt": "2025-12-31",
+    "scoreRangeName": "Teste"
+  }
+}

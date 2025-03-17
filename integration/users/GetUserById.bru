@@ -1,0 +1,15 @@
+meta {
+  name: GetUserById
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/users/3519
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}

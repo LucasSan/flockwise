@@ -1,0 +1,26 @@
+meta {
+  name: UpdateDevelopmentPlanById
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/idps/5
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "userId": 3519,
+    "competenceId": 281,
+    "description": "teste2",
+    "startDate": "2025-01-01",
+    "endDate": "2025-01-02",
+    "progress": 0
+  }
+}

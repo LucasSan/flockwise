@@ -1,0 +1,15 @@
+meta {
+  name: GetRoleById
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/roles/75
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}

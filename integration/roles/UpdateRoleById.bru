@@ -1,0 +1,22 @@
+meta {
+  name: UpdateRoleById
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/roles/75
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "name": "Remove HR Analyst",
+    "departmentId": 71
+  }
+}
