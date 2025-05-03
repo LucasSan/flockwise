@@ -10,6 +10,7 @@ import {
   HttpCode,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { DevelopmentPlanService } from '../services/development-plan.service';
 import { DevelopmentPlanDto } from '../dto/development-plan.dto';
@@ -30,6 +31,8 @@ import {
 import { Prisma } from '@prisma/client';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('idps')
 export class DevelopmentPlanController {
@@ -73,6 +76,8 @@ export class DevelopmentPlanController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('talent:development-plans')
   @ApiResponse({
     status: 200,
     description: 'List Individual Development Plan',

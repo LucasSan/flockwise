@@ -10,6 +10,7 @@ import {
   ParseIntPipe,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { Permission } from '../../../auth/decorators/permission.decorator';
 import { CompetencesService } from '../services/competences.service';
@@ -27,6 +28,8 @@ import { QueryParams } from '@common/interfaces/reusable';
 import { Prisma } from '@prisma/client';
 import { User } from '@modules/users/entities/user.entity';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('competences')
 export class CompetencesController {
@@ -48,6 +51,8 @@ export class CompetencesController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('talent:competences')
   @ApiResponse({
     status: 200,
     description: 'List of Competences',

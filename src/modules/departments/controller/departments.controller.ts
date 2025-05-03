@@ -10,6 +10,7 @@ import {
   HttpCode,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
 import { Permission } from '../../../auth/decorators/permission.decorator';
@@ -27,6 +28,8 @@ import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { QueryParams } from '@common/interfaces/reusable';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { Prisma } from '@prisma/client';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('departments')
 export class DepartmentsController {
@@ -48,6 +51,8 @@ export class DepartmentsController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('talent:departments')
   @ApiResponse({
     status: 200,
     description: 'List of Departments',

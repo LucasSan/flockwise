@@ -1,0 +1,23 @@
+meta {
+  name: Login Local
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "lucas+0@gmail.com",
+    "password": "12345678"
+  }
+}
+
+script:post-response {
+  bru.setVar("access_token", res.body.access_token);
+}
+

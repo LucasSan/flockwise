@@ -10,6 +10,7 @@ import {
   HttpCode,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { EvaluationCyclesService } from '../services/evaluation-cycles.service';
 import { EvaluationCycleDto } from '../dto/evaluation-cycle.dto';
@@ -31,6 +32,8 @@ import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { Prisma } from '@prisma/client';
 import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('evaluation-cycles')
 export class EvaluationCyclesController {
@@ -57,6 +60,8 @@ export class EvaluationCyclesController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('talent:evaluation-cycles')
   @ApiResponse({
     status: 200,
     description: 'List Evaluation Cycle',

@@ -14,7 +14,7 @@ import { EvaluationItemCompetencesModule } from './modules/evaluation-item-compe
 import { ScoreModule } from './modules/score/score.module';
 import { DevelopmentPlanModule } from './modules/development-plans/development-plan.module';
 import { AuthModule } from './auth/auth.module';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ScoreRangesModule } from './modules/score-ranges/score-ranges.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { PerfilPermissionsModule } from './modules/perfil-permissions/perfil-permissions.module';
@@ -36,9 +36,14 @@ import { MessageTemplateModule } from '@modules/message-template/message-templat
 import { MessageTemplateOrganizationModule } from '@modules/message-template-organization/message-template-organization.module';
 import { UserNotificationModule } from '@modules/user-notification/user-notification.module';
 import { ImportModule } from '@modules/import-excel/import.module';
+import { CacheInterceptor, CacheModule } from '@nestjs/cache-manager';
+import { CommonModule } from '@common/common.module';
 
 @Module({
   imports: [
+    CacheModule.register({
+      isGlobal: true,
+    }),
     ConfigModule.forRoot({
       envFilePath: [
         join(__dirname, '..', `.env.${process.env.NODE_ENV}`),
@@ -46,6 +51,7 @@ import { ImportModule } from '@modules/import-excel/import.module';
       ],
       isGlobal: true,
     }),
+    CommonModule,
     PrismaModule,
     AuthModule,
     OrganizationModule,
@@ -80,6 +86,10 @@ import { ImportModule } from '@modules/import-excel/import.module';
   controllers: [CoreAppController],
   providers: [
     CoreAppService,
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: CacheInterceptor,
+    },
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
