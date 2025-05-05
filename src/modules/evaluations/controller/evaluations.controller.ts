@@ -10,6 +10,7 @@ import {
   HttpCode,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { EvaluationsService } from '../services/evaluations.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
@@ -31,6 +32,8 @@ import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
 import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('evaluations')
 export class EvaluationsController {
@@ -52,6 +55,8 @@ export class EvaluationsController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('evaluations:list')
   @ApiResponse({
     status: 200,
     description: 'List Evaluations',

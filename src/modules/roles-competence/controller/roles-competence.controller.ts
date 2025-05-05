@@ -10,6 +10,7 @@ import {
   HttpCode,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiNotFoundResponse } from '@nestjs/swagger';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
@@ -20,6 +21,8 @@ import { Prisma } from '@prisma/client';
 import { RolesCompetenceService } from '../services/roles-competence.service';
 import { RolesCompetenceDto } from '../dto/roles-competence.dto';
 import { Permission } from '@auth/decorators/permission.decorator';
+import { CacheKey } from '@common/decorators/cache.decorator';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
 
 @Controller('roles-competence')
 export class RolesCompetenceController {
@@ -38,6 +41,8 @@ export class RolesCompetenceController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('roles-competence:list')
   @Permission({
     feature: 'Competences',
     permissions: ['competences:list'],

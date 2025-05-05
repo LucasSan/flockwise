@@ -10,6 +10,7 @@ import {
   HttpCode,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { PermissionsService } from '../services/permissions.service';
 import { PermissionDto } from '../dto/permission.dto';
@@ -28,6 +29,8 @@ import {
 import { Prisma } from '@prisma/client';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('permissions')
 export class PermissionsController {
@@ -49,6 +52,8 @@ export class PermissionsController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('permissions:list')
   @ApiResponse({
     status: 200,
     description: 'List Permissions',

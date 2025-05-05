@@ -10,6 +10,7 @@ import {
   HttpCode,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { UsersService } from '../services/users.service';
 import { CreateUserDto } from '../dto/create-user.dto';
@@ -30,6 +31,8 @@ import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { Prisma } from '@prisma/client';
 import { ChangePasswordDto } from '../dto/change-password.dto';
 import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('users')
 export class UsersController {
@@ -54,6 +57,8 @@ export class UsersController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('users:list')
   @ApiResponse({
     status: 200,
     description: 'List Users',

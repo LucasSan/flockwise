@@ -77,7 +77,7 @@ export class DevelopmentPlanController {
 
   @Get()
   @UseInterceptors(CacheInterceptor)
-  @CacheKey('talent:development-plans')
+  @CacheKey('development-plans:list')
   @ApiResponse({
     status: 200,
     description: 'List Individual Development Plan',

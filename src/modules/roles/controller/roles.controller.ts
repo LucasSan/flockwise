@@ -10,6 +10,7 @@ import {
   HttpCode,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { RolesService } from '../services/roles.service';
 import { RoleDto } from '../dto/role.dto';
@@ -30,6 +31,8 @@ import {
   PaginatedServiceResponse,
   QueryParams,
 } from '@common/interfaces/reusable';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('roles')
 export class RolesController {
@@ -51,6 +54,8 @@ export class RolesController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('roles:list')
   @ApiResponse({
     status: 200,
     description: 'List Roles',

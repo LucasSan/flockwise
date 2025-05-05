@@ -52,7 +52,7 @@ export class CompetencesController {
 
   @Get()
   @UseInterceptors(CacheInterceptor)
-  @CacheKey('talent:competences')
+  @CacheKey('competences:list')
   @ApiResponse({
     status: 200,
     description: 'List of Competences',

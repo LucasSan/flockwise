@@ -52,7 +52,7 @@ export class DepartmentsController {
 
   @Get()
   @UseInterceptors(CacheInterceptor)
-  @CacheKey('talent:departments')
+  @CacheKey('departments:list')
   @ApiResponse({
     status: 200,
     description: 'List of Departments',

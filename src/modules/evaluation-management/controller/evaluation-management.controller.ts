@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, UseInterceptors } from '@nestjs/common';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
 import { User } from '../../users/entities/user.entity';
 import { Pagination } from '@common/helpers/pagination';
@@ -8,6 +8,8 @@ import { QueryParams } from '@common/interfaces/reusable';
 import { Prisma } from '@prisma/client';
 import { EvaluationManagementService } from '../services/evaluation-management.service';
 import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('evaluation-management')
 export class EvaluationManagementController {
@@ -16,6 +18,8 @@ export class EvaluationManagementController {
   ) {}
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('evaluation-management:list')
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
     @CurrentUser() user: User,

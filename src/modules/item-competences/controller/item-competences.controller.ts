@@ -10,6 +10,7 @@ import {
   HttpCode,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ItemCompetencesService } from '../services/item-competences.service';
 import { ItemCompetenceDto } from '../dto/item-competence.dto';
@@ -31,6 +32,8 @@ import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
 import { User } from '@modules/users/entities/user.entity';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('item-competences')
 export class ItemCompetencesController {
@@ -56,6 +59,8 @@ export class ItemCompetencesController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('item-competences:list')
   @ApiResponse({
     status: 200,
     description: 'List Item Competence',

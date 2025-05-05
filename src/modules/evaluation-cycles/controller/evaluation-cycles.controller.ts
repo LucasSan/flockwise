@@ -61,7 +61,7 @@ export class EvaluationCyclesController {
 
   @Get()
   @UseInterceptors(CacheInterceptor)
-  @CacheKey('talent:evaluation-cycles')
+  @CacheKey('evaluation-cycles:list')
   @ApiResponse({
     status: 200,
     description: 'List Evaluation Cycle',

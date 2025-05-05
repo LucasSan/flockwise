@@ -8,6 +8,7 @@ import {
   Patch,
   Body,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { EvaluationItemCompetencesService } from '../services/evaluation-item-competences.service';
 import { ApiNoContentResponse } from '@nestjs/swagger';
@@ -21,6 +22,8 @@ import { EvaluationStatusEnum, Prisma } from '@prisma/client';
 import { QueryParams } from '@common/interfaces/reusable';
 import { EvaluationsRepository } from '@modules/evaluations/repository/evaluations.repository';
 import { Permission } from '@auth/decorators/permission.decorator';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('evaluation-item-competences')
 export class EvaluationItemCompetencesController {
@@ -30,6 +33,8 @@ export class EvaluationItemCompetencesController {
   ) {}
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('evaluation-item-competences:list')
   @Permission({
     feature: 'Evaluations',
     permissions: ['evaluations:list'],

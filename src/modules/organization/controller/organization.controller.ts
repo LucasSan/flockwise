@@ -10,6 +10,7 @@ import {
   HttpCode,
   NotFoundException,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import { OrganizationService } from '../services/organization.service';
 import { OrganizationDto } from '../dto/organization.dto';
@@ -28,6 +29,8 @@ import {
   PaginatedServiceResponse,
   QueryParams,
 } from '@common/interfaces/reusable';
+import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
+import { CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('organization')
 export class OrganizationController {
@@ -51,6 +54,8 @@ export class OrganizationController {
   }
 
   @Get()
+  @UseInterceptors(CacheInterceptor)
+  @CacheKey('organization:list')
   @ApiResponse({
     status: 200,
     description: 'List Organizations',
