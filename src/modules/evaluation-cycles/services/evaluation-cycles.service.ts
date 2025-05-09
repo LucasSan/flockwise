@@ -15,15 +15,29 @@ export class EvaluationCyclesService {
     private readonly evaluationCycleRepository: EvaluationCyclesRepository,
   ) {}
 
-  async create(data: EvaluationCycleDto, user: User): Promise<EvaluationCycle> {
+  async create(
+    data: EvaluationCycleDto,
+    user: User,
+  ): Promise<EvaluationCycle | EvaluationCycleResponseDto> {
+    const exists = await this.findAll(
+      {
+        name: data.name,
+        description: data.description,
+        cycleStartAt: data.cycleStartAt,
+        cycleEndAt: data.cycleEndAt,
+      },
+      user,
+    );
+    if (exists.total !== 0) return exists.data[0];
     return this.evaluationCycleRepository.create(data, user);
   }
 
   async findAll(
+    where: Prisma.EvaluationCycleWhereInput,
     user: User,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<EvaluationCycleResponseDto>> {
-    return this.evaluationCycleRepository.findAll(user, queryParams);
+    return this.evaluationCycleRepository.findAll(where, user, queryParams);
   }
 
   async findOne(

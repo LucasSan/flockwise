@@ -58,8 +58,9 @@ describe('CompetencesController', () => {
 
       mockService.create.mockResolvedValue(expectedResult);
       mockService.findOne.mockResolvedValue(expectedResult);
+      const user: User = { id: 1, organizationId: 1 } as User;
 
-      const result = await controller.create(dto);
+      const result = await controller.create(dto, user);
       expect(result).toEqual(expectedResult);
       expect(service.create).toHaveBeenCalledWith(dto);
     });

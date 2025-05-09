@@ -45,8 +45,11 @@ export class CompetencesController {
     feature: 'Competences',
     permissions: ['competences:create'],
   })
-  async create(@Body() body: CompetenceDto): Promise<CompetenceResponseDto> {
-    const result = await this.competencesService.create(body);
+  async create(
+    @Body() body: CompetenceDto,
+    @CurrentUser() user: User,
+  ): Promise<CompetenceResponseDto> {
+    const result = await this.competencesService.create(body, user);
     return this.competencesService.findOne({ id: result.id });
   }
 

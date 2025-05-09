@@ -73,8 +73,8 @@ describe('EvaluationCyclesRepository', () => {
     it('should return all evaluation cycles', async () => {
       mockPrismaService.evaluationCycle.findMany.mockResolvedValue([]);
       mockPrismaService.evaluationCycle.count.mockResolvedValue(0);
-
-      const result = await repository.findAll({ id: 1 } as User, {});
+      const user: User = { id: 1, organizationId: 1 } as User;
+      const result = await repository.findAll({}, user, {});
       expect(result).toEqual({ data: [], total: 0 });
     });
   });

@@ -41,8 +41,9 @@ describe('CompetencesService', () => {
     const dto: CompetenceDto = { name: 'Test Competence' };
     const expectedResult = { id: 1, name: 'Test Competence' };
     mockRepository.create.mockResolvedValue(expectedResult);
+    const user: User = { id: 1, organizationId: 1 } as User;
 
-    const result = await service.create(dto);
+    const result = await service.create(dto, user);
     expect(result).toEqual(expectedResult);
     expect(repository.create).toHaveBeenCalledWith(dto);
   });

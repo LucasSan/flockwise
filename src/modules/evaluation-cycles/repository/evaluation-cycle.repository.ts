@@ -40,6 +40,7 @@ export class EvaluationCyclesRepository {
   }
 
   async findAll(
+    where: Prisma.EvaluationCycleWhereInput,
     user: User,
     queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<EvaluationCycleResponseDto>> {
@@ -47,6 +48,7 @@ export class EvaluationCyclesRepository {
 
     const countTotal = await this.prisma.evaluationCycle.count({
       where: {
+        ...where,
         organizationId: user.organizationId,
       },
     });

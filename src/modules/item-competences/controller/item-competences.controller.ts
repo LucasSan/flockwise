@@ -53,8 +53,9 @@ export class ItemCompetencesController {
   })
   async create(
     @Body() body: ItemCompetenceDto,
+    @CurrentUser() user: User,
   ): Promise<ItemCompetenceResponseDto> {
-    const result = await this.itemCompetencesService.create(body);
+    const result = await this.itemCompetencesService.create(body, user);
     return this.itemCompetencesService.findOne({ id: result.id });
   }
 

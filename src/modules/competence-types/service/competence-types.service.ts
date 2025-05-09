@@ -17,6 +17,8 @@ export class CompetenceTypesService {
     data: CompetenceTypesDto,
     user: User,
   ): Promise<CompetenceTypesResponseDto> {
+    const exists = await this.findAll({ name: data.name }, user);
+    if (exists.total !== 0) return exists.data[0];
     return this.competenceTypesRepository.create(data, user);
   }
 

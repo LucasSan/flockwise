@@ -60,7 +60,7 @@ describe('EvaluationCyclesService', () => {
     const queryParams: QueryParams = {};
     const expectedResult = { data: [], total: 0 };
     mockRepository.findAll.mockResolvedValue(expectedResult);
-    const result = await service.findAll(user, queryParams);
+    const result = await service.findAll({}, user, queryParams);
     expect(result).toEqual(expectedResult);
     expect(repository.findAll).toHaveBeenCalledWith(user, queryParams);
   });

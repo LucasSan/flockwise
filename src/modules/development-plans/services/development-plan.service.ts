@@ -14,7 +14,22 @@ export class DevelopmentPlanService {
   constructor(
     private readonly developmentPlanRepository: DevelopmentPlanRepository,
   ) {}
-  async create(data: DevelopmentPlanDto, user: User): Promise<UserIDP> {
+  async create(
+    data: DevelopmentPlanDto,
+    user: User,
+  ): Promise<UserIDP | DevelopmentPlanResponseDto> {
+    const exists = await this.findAll(
+      {
+        competenceId: data.competenceId,
+        userId: data.userId,
+        description: data.description,
+        endDate: data.endDate,
+        startDate: data.startDate,
+        progress: data.progress,
+      },
+      user,
+    );
+    if (exists.total !== 0) return exists.data[0];
     return this.developmentPlanRepository.create(data, user);
   }
 

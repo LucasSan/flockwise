@@ -10,7 +10,12 @@ import { PaginationResponse } from '@common/helpers/pagination';
 @Injectable()
 export class DepartmentsService {
   constructor(private readonly departmentRepository: DepartmentsRepository) {}
-  async create(data: DepartmentDto, user: User): Promise<Department> {
+  async create(
+    data: DepartmentDto,
+    user: User,
+  ): Promise<Department | DepartmentResponseDto> {
+    const exists = await this.findAll({ name: data.name }, user);
+    if (exists.total !== 0) return exists.data[0];
     return this.departmentRepository.create(data, user);
   }
 

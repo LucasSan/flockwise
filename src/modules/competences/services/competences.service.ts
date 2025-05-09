@@ -11,7 +11,12 @@ import { User } from '@modules/users/entities/user.entity';
 export class CompetencesService {
   constructor(private readonly competencesRepository: CompetencesRepository) {}
 
-  async create(data: CompetenceDto): Promise<Competences> {
+  async create(
+    data: CompetenceDto,
+    user: User,
+  ): Promise<Competences | CompetenceResponseDto> {
+    const exists = await this.findAll({ name: data.name }, user);
+    if (exists.total !== 0) return exists.data[0];
     return this.competencesRepository.create(data);
   }
 

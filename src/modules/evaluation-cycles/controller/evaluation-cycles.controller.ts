@@ -80,7 +80,7 @@ export class EvaluationCyclesController {
       pagination,
       orderBy: sort as Prisma.EvaluationCycleOrderByWithRelationInput,
     };
-    return this.evaluationCyclesService.findAll(user, queryParams);
+    return this.evaluationCyclesService.findAll({}, user, queryParams);
   }
 
   @Get(':id')

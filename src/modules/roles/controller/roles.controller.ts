@@ -48,8 +48,11 @@ export class RolesController {
     feature: 'Roles',
     permissions: ['roles:create'],
   })
-  async create(@Body() body: RoleDto): Promise<RoleResponseDto> {
-    const result = await this.rolesService.create(body);
+  async create(
+    @Body() body: RoleDto,
+    @CurrentUser() user: User,
+  ): Promise<RoleResponseDto> {
+    const result = await this.rolesService.create(body, user);
     return this.rolesService.findOne({ id: result.id });
   }
 

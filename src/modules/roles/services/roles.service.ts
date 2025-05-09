@@ -12,7 +12,12 @@ import {
 @Injectable()
 export class RolesService {
   constructor(private readonly rolesRepository: RolesRepository) {}
-  async create(data: RoleDto): Promise<Roles> {
+  async create(data: RoleDto, user?: User): Promise<Roles | RoleResponseDto> {
+    const exists = await this.findAll(
+      { name: data.name, departmentId: data.departmentId },
+      user,
+    );
+    if (exists.total !== 0) return exists.data[0];
     return this.rolesRepository.create(data);
   }
 

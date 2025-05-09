@@ -14,14 +14,22 @@ export class ItemCompetencesService {
   constructor(
     private readonly itemCompetencesRepository: ItemCompetencesRepository,
   ) {}
-  async create(data: ItemCompetenceDto): Promise<ItemCompetences> {
+  async create(
+    data: ItemCompetenceDto,
+    user: User,
+  ): Promise<ItemCompetences | ItemCompetenceResponseDto> {
+    const exists = await this.findAll(
+      { name: data.name, competenceId: data.competenceId },
+      user,
+    );
+    if (exists.total !== 0) return exists.data[0];
     return this.itemCompetencesRepository.create(data);
   }
 
   async findAll(
     where: Prisma.ItemCompetencesWhereInput,
     user: User,
-    queryParams: QueryParams,
+    queryParams?: QueryParams,
   ): Promise<PaginatedServiceResponse<ItemCompetenceResponseDto>> {
     const result = await this.itemCompetencesRepository.findAll(
       where,
