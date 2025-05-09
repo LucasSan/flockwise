@@ -15,8 +15,8 @@ import {
 import { RolesService } from '../services/roles.service';
 import { RoleDto } from '../dto/role.dto';
 import { User } from '../../users/entities/user.entity';
-import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
-import { Permission } from '../../../auth/decorators/permission.decorator';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { Permission } from '@auth/decorators/permission.decorator';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,

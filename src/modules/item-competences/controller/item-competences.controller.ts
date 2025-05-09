@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { ItemCompetencesService } from '../services/item-competences.service';
 import { ItemCompetenceDto } from '../dto/item-competence.dto';
-import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permission } from '@auth/decorators/permission.decorator';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,

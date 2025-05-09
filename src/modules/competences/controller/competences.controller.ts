@@ -12,7 +12,7 @@ import {
   Query,
   UseInterceptors,
 } from '@nestjs/common';
-import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permission } from '@auth/decorators/permission.decorator';
 import { CompetencesService } from '../services/competences.service';
 import { CompetenceDto } from '../dto/competence.dto';
 import { CompetenceResponseDto } from '../dto/competenceReponse.dto';

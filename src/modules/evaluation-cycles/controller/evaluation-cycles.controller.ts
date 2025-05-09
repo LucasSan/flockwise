@@ -15,8 +15,8 @@ import {
 import { EvaluationCyclesService } from '../services/evaluation-cycles.service';
 import { EvaluationCycleDto } from '../dto/evaluation-cycle.dto';
 import { User } from '../../users/entities/user.entity';
-import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
-import { Permission } from '../../../auth/decorators/permission.decorator';
+import { CurrentUser } from '@auth/decorators/current-user.decorator';
+import { Permission } from '@auth/decorators/permission.decorator';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,
