@@ -1,0 +1,25 @@
+meta {
+  name: CreateEvaluation
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}/evaluations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "evaluationCycleId": 1,
+    "userId": 1,
+    "evaluatorId": 1,
+    "evaluationTypeId": 1,
+    "status": "PENDING"
+  }
+}
