@@ -17,7 +17,7 @@ export class RolesService {
       { name: data.name, departmentId: data.departmentId },
       user,
     );
-    if (exists.total !== 0) return exists.data[0];
+    if (exists.total) return exists.data[0];
     return this.rolesRepository.create(data);
   }
 

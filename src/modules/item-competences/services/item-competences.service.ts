@@ -22,7 +22,7 @@ export class ItemCompetencesService {
       { name: data.name, competenceId: data.competenceId },
       user,
     );
-    if (exists.total !== 0) return exists.data[0];
+    if (exists.total) return exists.data[0];
     return this.itemCompetencesRepository.create(data);
   }
 

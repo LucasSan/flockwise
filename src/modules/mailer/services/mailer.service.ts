@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
-import { SendEmailDto } from '../interface/mail.interface';
+import { SendEmailDto } from '../dto/send-email.dto';
 import Mail from 'nodemailer/lib/mailer';
 import { MessageTemplateOrganizationRepository } from '@modules/message-template-organization/repository/message-template-organization.repository';
 import { MessageTemplateEnum, MessageTypeEnum } from '@prisma/client';

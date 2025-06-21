@@ -8,6 +8,7 @@ import {
   PaginatedServiceResponse,
   QueryParams,
 } from '@common/interfaces/reusable';
+import { OnEvent } from '@nestjs/event-emitter';
 
 @Injectable()
 export class EvaluationTypesRepository {

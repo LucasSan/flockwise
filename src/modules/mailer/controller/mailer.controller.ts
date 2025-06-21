@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { MailerService } from '../services/mailer.service';
-import { SendEmailDto } from '../interface/mail.interface';
+import { SendEmailDto } from '../dto/send-email.dto';
 
 @Controller('mailer')
 export class MailerController {

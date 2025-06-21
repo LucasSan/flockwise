@@ -29,7 +29,7 @@ export class DevelopmentPlanService {
       },
       user,
     );
-    if (exists.total !== 0) return exists.data[0];
+    if (exists.total) return exists.data[0];
     return this.developmentPlanRepository.create(data, user);
   }
 

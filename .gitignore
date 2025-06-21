@@ -36,6 +36,8 @@ serverless-core-app.tmp.yml
 *.launch
 .settings/
 *.sublime-workspace
+.junie
+docs
 
 # IDE - VSCode
 .vscode/*

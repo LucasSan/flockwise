@@ -35,7 +35,7 @@ import { UserPairModule } from '@modules/user-pair/user-pair.module';
 import { MessageTemplateModule } from '@modules/message-template/message-template.module';
 import { MessageTemplateOrganizationModule } from '@modules/message-template-organization/message-template-organization.module';
 import { UserNotificationModule } from '@modules/user-notification/user-notification.module';
-import { ImportModule } from '@modules/import-excel/import.module';
+import { ImportExcelModule } from '@modules/import-excel/import-excel.module';
 import { CacheInterceptor, CacheModule } from '@nestjs/cache-manager';
 import { CommonModule } from '@common/common.module';
 
@@ -81,7 +81,7 @@ import { CommonModule } from '@common/common.module';
     MessageTemplateModule,
     MessageTemplateOrganizationModule,
     UserNotificationModule,
-    ImportModule,
+    ImportExcelModule,
   ],
   controllers: [CoreAppController],
   providers: [
