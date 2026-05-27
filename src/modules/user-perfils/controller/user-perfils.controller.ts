@@ -16,6 +16,7 @@ import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
 import { ApiNoContentResponse, ApiNotFoundResponse } from '@nestjs/swagger';
 import { Permission } from '@auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 
 @Controller('user-perfils')
 export class UserPerfilsController {
@@ -23,8 +24,8 @@ export class UserPerfilsController {
 
   @Post()
   @Permission({
-    feature: 'User Perfils',
-    permissions: ['user-perfils:create'],
+    feature: Features.UserPerfils,
+    permissions: [Permissions.UserPerfils.CREATE],
   })
   async create(@Body() body: UserPerfilDto, @CurrentUser() user: User) {
     return this.userPerfilsService.create(body, user);
@@ -32,8 +33,8 @@ export class UserPerfilsController {
 
   @Get()
   @Permission({
-    feature: 'User Perfils',
-    permissions: ['user-perfils:list'],
+    feature: Features.UserPerfils,
+    permissions: [Permissions.UserPerfils.LIST],
   })
   async findAll(@CurrentUser() user: User) {
     return this.userPerfilsService.findAll(user);
@@ -44,8 +45,8 @@ export class UserPerfilsController {
     description: 'User Perfil not found!',
   })
   @Permission({
-    feature: 'User Perfils',
-    permissions: ['user-perfils:list'],
+    feature: Features.UserPerfils,
+    permissions: [Permissions.UserPerfils.LIST],
   })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const result = await this.userPerfilsService.findOne({ id });
@@ -55,8 +56,8 @@ export class UserPerfilsController {
 
   @Patch(':id')
   @Permission({
-    feature: 'User Perfils',
-    permissions: ['user-perfils:update'],
+    feature: Features.UserPerfils,
+    permissions: [Permissions.UserPerfils.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -70,8 +71,8 @@ export class UserPerfilsController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'User Perfils',
-    permissions: ['user-perfils:delete'],
+    feature: Features.UserPerfils,
+    permissions: [Permissions.UserPerfils.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.userPerfilsService.delete({ id });

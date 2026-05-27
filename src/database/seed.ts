@@ -217,6 +217,14 @@ const namesToAddPortuguese = [
 ];
 
 async function deleteOldData() {
+  await prisma.cultureFitScore.deleteMany();
+  await prisma.socialSignal.deleteMany();
+  await prisma.socialAnalysisReport.deleteMany();
+  await prisma.socialProfile.deleteMany();
+  await prisma.application.deleteMany();
+  await prisma.candidate.deleteMany();
+  await prisma.hiringStage.deleteMany();
+  await prisma.talentMatrixPosition.deleteMany();
   await prisma.userIDP.deleteMany();
   await prisma.userScore.deleteMany();
   await prisma.evaluationItemCompetences.deleteMany();
@@ -255,6 +263,20 @@ async function createOrganization() {
       {
         name: 'Portuguese Organizations',
       },
+    ],
+  });
+}
+
+async function createDefaultHiringStages(organizationId: number) {
+  await prisma.hiringStage.createMany({
+    data: [
+      { organizationId, name: 'Applied', order: 0, color: '#6366f1', isActive: true },
+      { organizationId, name: 'Screening', order: 1, color: '#f59e0b', isActive: true },
+      { organizationId, name: 'Interview', order: 2, color: '#3b82f6', isActive: true },
+      { organizationId, name: 'Technical', order: 3, color: '#8b5cf6', isActive: true },
+      { organizationId, name: 'Offer', order: 4, color: '#10b981', isActive: true },
+      { organizationId, name: 'Hired', order: 5, color: '#22c55e', isActive: true },
+      { organizationId, name: 'Rejected', order: 6, color: '#ef4444', isActive: true },
     ],
   });
 }
@@ -946,7 +968,7 @@ async function setUpOrganization(organization, namesToAdd) {
         isActive: true,
       },
       {
-        name: 'organization',
+        name: 'Organization',
         organizationId: organization.id,
         isActive: true,
       },
@@ -982,6 +1004,51 @@ async function setUpOrganization(organization, namesToAdd) {
       },
       {
         name: 'Users',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Talent Matrix',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Candidates',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Applications',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Hiring Stages',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Social Analysis',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Reward Marketplace',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Reward Products',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'Reward Redemptions',
+        organizationId: organization.id,
+        isActive: true,
+      },
+      {
+        name: 'User Points',
         organizationId: organization.id,
         isActive: true,
       },
@@ -1050,19 +1117,58 @@ async function setUpOrganization(organization, namesToAdd) {
   }
 
   const userPerfils = await prisma.userPerfil.findMany({
-    where: {
-      organizationId: organization.id,
-    },
+    where: { organizationId: organization.id },
   });
-  const permissions = await prisma.permissionFeature.findMany();
+
+  const allPermissions = await prisma.permissionFeature.findMany({
+    include: { permission: true },
+  });
+
+  // Permissions restricted to Admin (destructive system ops)
+  const adminBlockedPermissions = [
+    'user-perfils:delete',
+    'permissions:delete',
+    'perfil-permissions:delete',
+  ];
+
+  // Permissions available to the User profile (read-only on their domain)
+  const userAllowedPermissions = [
+    'evaluations:list',
+    'development-plans:list',
+    'talent-matrix:list',
+    'reward-marketplace:list',
+    'reward-products:list',
+    'reward-redemptions:list',
+    'reward-redemptions:create',
+    'user-points:list',
+  ];
+
   for (const userPerfil of userPerfils) {
-    for (const permission of permissions) {
-      await prisma.perfilPermissions.create({
-        data: {
-          perfilId: userPerfil.id,
-          permissionFeatureId: permission.id,
-        },
-      });
+    const perfilNameLower = userPerfil.name.toLowerCase();
+
+    for (const permission of allPermissions) {
+      const permName = permission.permission.name;
+
+      if (perfilNameLower === 'god') {
+        // God gets all permissions
+        await prisma.perfilPermissions.create({
+          data: { perfilId: userPerfil.id, permissionFeatureId: permission.id },
+        });
+      } else if (perfilNameLower === 'admin') {
+        // Admin gets all except destructive system ops
+        if (!adminBlockedPermissions.includes(permName)) {
+          await prisma.perfilPermissions.create({
+            data: { perfilId: userPerfil.id, permissionFeatureId: permission.id },
+          });
+        }
+      } else {
+        // User gets read-only access to their domain
+        if (userAllowedPermissions.includes(permName)) {
+          await prisma.perfilPermissions.create({
+            data: { perfilId: userPerfil.id, permissionFeatureId: permission.id },
+          });
+        }
+      }
     }
   }
 }
@@ -1077,6 +1183,7 @@ async function main() {
   for (let i = 0; i < organizations.length; i++) {
     const organization = organizations[i];
     await organizationConfig(organization.id);
+    await createDefaultHiringStages(organization.id);
     const namesToAdd = i === 0 ? namesToAddEnglish : namesToAddPortuguese;
     await setUpOrganization(organization, namesToAdd);
   }

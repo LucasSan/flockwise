@@ -9,20 +9,19 @@ import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { RequestIdInterceptor } from './common/interceptors/request-id.interceptor';
 
 function buildDocs(app: NestFastifyApplication): void {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Talent API')
     .setDescription('Talent API')
     .setVersion('1.0')
+    .addBearerAuth()
     .build();
 
   const doc = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('docs', app, doc);
-}
-
-function setGlobalPipes(app: NestFastifyApplication): void {
-  app.useGlobalPipes(new ValidationPipe({ transform: true }));
 }
 
 async function bootstrap() {
@@ -36,16 +35,27 @@ async function bootstrap() {
   );
 
   buildDocs(app);
-  setGlobalPipes(app);
+
+  app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
+  app.useGlobalFilters(new GlobalExceptionFilter());
+  app.useGlobalInterceptors(new RequestIdInterceptor());
 
   const prismaService = app.get(PrismaService);
   await prismaService.enableShutdownHooks(app);
 
-  app.enableCors();
+  const allowedOrigins = process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
+    : true;
+
+  app.enableCors({
+    origin: allowedOrigins,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    credentials: true,
+  });
+
   useContainer(app.select(CoreAppModule), { fallbackOnErrors: true });
 
-  // await app.listen(process.env.PORT || '0.0.0.0', process.env.HOST);
-  await app.listen(process.env.PORT || '3000', process.env.HOST);
+  await app.listen(process.env.PORT ?? '3000', process.env.HOST ?? '0.0.0.0');
 }
 
 (async () => {

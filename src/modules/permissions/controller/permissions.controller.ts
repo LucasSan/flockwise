@@ -15,6 +15,7 @@ import {
 import { PermissionsService } from '../services/permissions.service';
 import { PermissionDto } from '../dto/permission.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -43,8 +44,8 @@ export class PermissionsController {
     type: PermissionResponseDto,
   })
   @Permission({
-    feature: 'Permissions',
-    permissions: ['permissions:create'],
+    feature: Features.Permissions,
+    permissions: [Permissions.Permissions.CREATE],
   })
   async create(@Body() body: PermissionDto): Promise<PermissionResponseDto> {
     const result = await this.permissionsService.create(body);
@@ -60,8 +61,8 @@ export class PermissionsController {
     type: [PermissionResponseDto],
   })
   @Permission({
-    feature: 'Permissions',
-    permissions: ['permissions:list'],
+    feature: Features.Permissions,
+    permissions: [Permissions.Permissions.LIST],
   })
   async findAll(
     @CurrentUser() user: User,
@@ -83,8 +84,8 @@ export class PermissionsController {
     description: 'Permission not found!',
   })
   @Permission({
-    feature: 'Permissions',
-    permissions: ['permissions:list'],
+    feature: Features.Permissions,
+    permissions: [Permissions.Permissions.LIST],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -101,8 +102,8 @@ export class PermissionsController {
     type: PermissionResponseDto,
   })
   @Permission({
-    feature: 'Permissions',
-    permissions: ['permissions:update'],
+    feature: Features.Permissions,
+    permissions: [Permissions.Permissions.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -116,8 +117,8 @@ export class PermissionsController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Permissions',
-    permissions: ['permissions:delete'],
+    feature: Features.Permissions,
+    permissions: [Permissions.Permissions.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.permissionsService.delete({ id });

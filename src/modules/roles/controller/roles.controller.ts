@@ -17,6 +17,7 @@ import { RoleDto } from '../dto/role.dto';
 import { User } from '../../users/entities/user.entity';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { Permission } from '@auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -45,8 +46,8 @@ export class RolesController {
     type: RoleResponseDto,
   })
   @Permission({
-    feature: 'Roles',
-    permissions: ['roles:create'],
+    feature: Features.Roles,
+    permissions: [Permissions.Roles.CREATE],
   })
   async create(
     @Body() body: RoleDto,
@@ -65,8 +66,8 @@ export class RolesController {
     type: [RoleResponseDto],
   })
   @Permission({
-    feature: 'Roles',
-    permissions: ['roles:list'],
+    feature: Features.Roles,
+    permissions: [Permissions.Roles.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -90,8 +91,8 @@ export class RolesController {
     description: 'Role not found!',
   })
   @Permission({
-    feature: 'Roles',
-    permissions: ['roles:list'],
+    feature: Features.Roles,
+    permissions: [Permissions.Roles.LIST],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -108,8 +109,8 @@ export class RolesController {
     type: RoleResponseDto,
   })
   @Permission({
-    feature: 'Roles',
-    permissions: ['roles:update'],
+    feature: Features.Roles,
+    permissions: [Permissions.Roles.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -123,8 +124,8 @@ export class RolesController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Roles',
-    permissions: ['roles:delete'],
+    feature: Features.Roles,
+    permissions: [Permissions.Roles.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.rolesService.delete({ id });
@@ -132,8 +133,8 @@ export class RolesController {
 
   @Get(':id/competences')
   @Permission({
-    feature: 'Roles',
-    permissions: ['roles:list'],
+    feature: Features.Roles,
+    permissions: [Permissions.Roles.LIST],
   })
   async findCompetencesByRole(@Param('id', ParseIntPipe) id: number) {
     return this.rolesService.findCompetencesByRole({ id });

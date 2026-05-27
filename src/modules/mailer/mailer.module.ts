@@ -8,5 +8,6 @@ import { MessageTemplateOrganizationRepository } from '@modules/message-template
   imports: [ConfigModule],
   controllers: [MailerController],
   providers: [MailerService, MessageTemplateOrganizationRepository],
+  exports: [MailerService],
 })
 export class MailerModule {}

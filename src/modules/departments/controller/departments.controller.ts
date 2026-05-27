@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import { User } from '../../users/entities/user.entity';
 import { DepartmentsService } from '../services/departments.service';
 import { DepartmentDto } from '../dto/department.dto';
@@ -42,8 +43,8 @@ export class DepartmentsController {
     type: DepartmentResponseDto,
   })
   @Permission({
-    feature: 'Departments',
-    permissions: ['departments:create'],
+    feature: Features.Departments,
+    permissions: [Permissions.Departments.CREATE],
   })
   async create(@Body() body: DepartmentDto, @CurrentUser() user: User) {
     const result = await this.departmentsService.create(body, user);
@@ -59,8 +60,8 @@ export class DepartmentsController {
     type: [DepartmentResponseDto],
   })
   @Permission({
-    feature: 'Departments',
-    permissions: ['departments:list'],
+    feature: Features.Departments,
+    permissions: [Permissions.Departments.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -84,8 +85,8 @@ export class DepartmentsController {
     description: 'Department not found!',
   })
   @Permission({
-    feature: 'Departments',
-    permissions: ['departments:list'],
+    feature: Features.Departments,
+    permissions: [Permissions.Departments.LIST],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -103,8 +104,8 @@ export class DepartmentsController {
     type: DepartmentResponseDto,
   })
   @Permission({
-    feature: 'Departments',
-    permissions: ['departments:update'],
+    feature: Features.Departments,
+    permissions: [Permissions.Departments.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -119,8 +120,8 @@ export class DepartmentsController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Departments',
-    permissions: ['departments:delete'],
+    feature: Features.Departments,
+    permissions: [Permissions.Departments.DELETE],
   })
   async delete(
     @Param('id', ParseIntPipe) id: number,

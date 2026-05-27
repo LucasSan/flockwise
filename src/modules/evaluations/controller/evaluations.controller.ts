@@ -15,6 +15,7 @@ import {
 import { EvaluationsService } from '../services/evaluations.service';
 import { EvaluationDto } from '../dto/evaluation.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -46,8 +47,8 @@ export class EvaluationsController {
     type: EvaluationResponseDto,
   })
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:create'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.CREATE],
   })
   async create(@Body() body: EvaluationDto, @CurrentUser() user: User) {
     const result = await this.evaluationsService.create(body, user);
@@ -63,8 +64,8 @@ export class EvaluationsController {
     type: [EvaluationResponseDto],
   })
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:list'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -84,8 +85,8 @@ export class EvaluationsController {
 
   @Get('feedback')
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:list'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.LIST],
   })
   async findFeedbackList(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -109,8 +110,8 @@ export class EvaluationsController {
 
   @Get('feedback/:evaluatedId')
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:list'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.LIST],
   })
   async findFeedbackByEvaluatedId(
     @Param('evaluatedId', new IntDefaultValuePipe()) evaluatedId: number,
@@ -134,8 +135,8 @@ export class EvaluationsController {
     description: 'Evaluation not found!',
   })
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:list'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.LIST],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -147,8 +148,8 @@ export class EvaluationsController {
 
   @Get(':id/item-competences')
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:list'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.LIST],
   })
   async findItemCompetencesByEvaluationId(
     @Param('id', ParseIntPipe) id: number,
@@ -167,8 +168,8 @@ export class EvaluationsController {
     type: EvaluationResponseDto,
   })
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:update'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -185,8 +186,8 @@ export class EvaluationsController {
     type: EvaluationResponseDto,
   })
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:update'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.UPDATE],
   })
   async updateStatus(@Param('id', ParseIntPipe) id: number) {
     await this.evaluationsService.updateStatus({ id });
@@ -197,8 +198,8 @@ export class EvaluationsController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:delete'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.evaluationsService.delete({ id });

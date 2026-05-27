@@ -14,6 +14,7 @@ import {
 import { FeaturesService } from '../services/features.service';
 import { FeatureDto } from '../dto/feature.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -40,8 +41,8 @@ export class FeaturesController {
     type: FeatureResponseDto,
   })
   @Permission({
-    feature: 'Features',
-    permissions: ['features:create'],
+    feature: Features.Features,
+    permissions: [Permissions.Features.CREATE],
   })
   async create(@Body() body: FeatureDto): Promise<FeatureResponseDto> {
     const result = await this.featuresService.create(body);
@@ -55,8 +56,8 @@ export class FeaturesController {
     type: [FeatureResponseDto],
   })
   @Permission({
-    feature: 'Features',
-    permissions: ['features:list'],
+    feature: Features.Features,
+    permissions: [Permissions.Features.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -79,8 +80,8 @@ export class FeaturesController {
     description: 'Feature not found!',
   })
   @Permission({
-    feature: 'Features',
-    permissions: ['features:list'],
+    feature: Features.Features,
+    permissions: [Permissions.Features.LIST],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -97,8 +98,8 @@ export class FeaturesController {
     type: FeatureResponseDto,
   })
   @Permission({
-    feature: 'Features',
-    permissions: ['features:update'],
+    feature: Features.Features,
+    permissions: [Permissions.Features.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -112,8 +113,8 @@ export class FeaturesController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Features',
-    permissions: ['features:delete'],
+    feature: Features.Features,
+    permissions: [Permissions.Features.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.featuresService.delete({ id });

@@ -15,6 +15,7 @@ import {
 import { OrganizationService } from '../services/organization.service';
 import { OrganizationDto } from '../dto/organization.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -43,8 +44,8 @@ export class OrganizationController {
     type: OrganizationResponseDto,
   })
   @Permission({
-    feature: 'Organization',
-    permissions: ['organization:create'],
+    feature: Features.Organization,
+    permissions: [Permissions.Organization.CREATE],
   })
   async create(
     @Body() body: OrganizationDto,
@@ -62,8 +63,8 @@ export class OrganizationController {
     type: [OrganizationResponseDto],
   })
   @Permission({
-    feature: 'organization',
-    permissions: ['organization:list'],
+    feature: Features.Organization,
+    permissions: [Permissions.Organization.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -86,8 +87,8 @@ export class OrganizationController {
     description: 'Evaluation not found!',
   })
   @Permission({
-    feature: 'Organization',
-    permissions: ['organization:list'],
+    feature: Features.Organization,
+    permissions: [Permissions.Organization.LIST],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -104,8 +105,8 @@ export class OrganizationController {
     type: OrganizationResponseDto,
   })
   @Permission({
-    feature: 'Organization',
-    permissions: ['organization:update'],
+    feature: Features.Organization,
+    permissions: [Permissions.Organization.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -119,8 +120,8 @@ export class OrganizationController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Organization',
-    permissions: ['organization:delete'],
+    feature: Features.Organization,
+    permissions: [Permissions.Organization.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.organizationService.delete({ id });

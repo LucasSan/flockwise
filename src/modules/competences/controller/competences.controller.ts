@@ -13,6 +13,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { Permission } from '@auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import { CompetencesService } from '../services/competences.service';
 import { CompetenceDto } from '../dto/competence.dto';
 import { CompetenceResponseDto } from '../dto/competenceReponse.dto';
@@ -42,8 +43,8 @@ export class CompetencesController {
     type: CompetenceResponseDto,
   })
   @Permission({
-    feature: 'Competences',
-    permissions: ['competences:create'],
+    feature: Features.Competences,
+    permissions: [Permissions.Competences.CREATE],
   })
   async create(
     @Body() body: CompetenceDto,
@@ -62,8 +63,8 @@ export class CompetencesController {
     type: [CompetenceResponseDto],
   })
   @Permission({
-    feature: 'Competences',
-    permissions: ['competences:list'],
+    feature: Features.Competences,
+    permissions: [Permissions.Competences.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -97,8 +98,8 @@ export class CompetencesController {
     description: 'Competence not found!',
   })
   @Permission({
-    feature: 'Competences',
-    permissions: ['competences:list'],
+    feature: Features.Competences,
+    permissions: [Permissions.Competences.LIST],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -115,8 +116,8 @@ export class CompetencesController {
     type: CompetenceResponseDto,
   })
   @Permission({
-    feature: 'Competences',
-    permissions: ['competences:update'],
+    feature: Features.Competences,
+    permissions: [Permissions.Competences.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -130,8 +131,8 @@ export class CompetencesController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Competences',
-    permissions: ['competences:delete'],
+    feature: Features.Competences,
+    permissions: [Permissions.Competences.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.competencesService.delete({ id });

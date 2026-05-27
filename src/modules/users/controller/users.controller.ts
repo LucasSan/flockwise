@@ -16,7 +16,9 @@ import { UsersService } from '../services/users.service';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator';
+import { AllowFirstLogin } from '../../../auth/decorators/allow-first-login.decorator';
 import { User } from '../entities/user.entity';
 import {
   ApiNoContentResponse,
@@ -45,8 +47,8 @@ export class UsersController {
     type: UserResponseDto,
   })
   @Permission({
-    feature: 'Users',
-    permissions: ['users:create'],
+    feature: Features.Users,
+    permissions: [Permissions.Users.CREATE],
   })
   async create(
     @Body() body: CreateUserDto,
@@ -65,8 +67,8 @@ export class UsersController {
     type: [UserResponseDto],
   })
   @Permission({
-    feature: 'Users',
-    permissions: ['users:list'],
+    feature: Features.Users,
+    permissions: [Permissions.Users.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -85,8 +87,8 @@ export class UsersController {
 
   @Get('stats/all')
   @Permission({
-    feature: 'Users',
-    permissions: ['users:list'],
+    feature: Features.Users,
+    permissions: [Permissions.Users.LIST],
   })
   async getStats(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -121,8 +123,8 @@ export class UsersController {
 
   @Get(':id/permissions')
   @Permission({
-    feature: 'Users',
-    permissions: ['users:list'],
+    feature: Features.Users,
+    permissions: [Permissions.Users.LIST],
   })
   async getPermissionsByUserId(@Param('id', ParseIntPipe) id: number) {
     return this.usersService.getPermissionsByUserId({ id });
@@ -135,8 +137,8 @@ export class UsersController {
     type: UserResponseDto,
   })
   @Permission({
-    feature: 'Users',
-    permissions: ['users:update'],
+    feature: Features.Users,
+    permissions: [Permissions.Users.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -150,8 +152,8 @@ export class UsersController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Users',
-    permissions: ['users:delete'],
+    feature: Features.Users,
+    permissions: [Permissions.Users.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.usersService.delete({ id });
@@ -160,6 +162,7 @@ export class UsersController {
   @Patch()
   @HttpCode(204)
   @ApiNoContentResponse()
+  @AllowFirstLogin()
   async changePassword(
     @Body() body: ChangePasswordDto,
     @CurrentUser() user: User,

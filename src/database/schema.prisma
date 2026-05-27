@@ -49,6 +49,13 @@ model User {
   roles                    Roles @relation(fields: [roleId], references: [id])
   userNotification         UserNotification[]
   UserPerfil               UserPerfil? @relation(fields: [perfilId], references: [id])
+  talentMatrixPositions    TalentMatrixPosition[]
+  recruitedApplications    Application[]          @relation("recruitedApplications")
+  triggeredAnalyses        SocialAnalysisReport[] @relation("socialAnalysisTrigger")
+  interviewFeedbacks       InterviewFeedback[]    @relation("interviewFeedbacks")
+  rewardRedemptions        RewardRedemption[]     @relation("userRedemptions")
+  userPoints               UserPoints[]           @relation("userPoints")
+  referrals                Referral[]             @relation("ReferralReferrer")
 
   @@unique([email, organizationId])
 }
@@ -67,16 +74,25 @@ model Organization {
   messageTemplateOrganizations MessageTemplateOrganization[]
   competencesTypes CompetenceType[]
   organizationConfigs OrganizationConfig[]
+  hiringStages       HiringStage[]
+  candidates         Candidate[]
+  applications       Application[]
+  interviewFeedbacks InterviewFeedback[]
+  rewardProducts     RewardProduct[]
+  rewardRedemptions  RewardRedemption[]
+  userPoints         UserPoints[]
+  referrals          Referral[]
 }
 
 model OrganizationConfig {
-  id                Int  @id @default(autoincrement())
+  id                Int      @id @default(autoincrement())
   organizationId    Int
-  idpLeaderApproval Boolean @default(false)
+  idpLeaderApproval Boolean  @default(false)
+  signalWeights     Json?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt @default(now())
   organization      Organization @relation(fields: [organizationId], references: [id])
-  
+
   @@unique([organizationId])
 }
 
@@ -233,6 +249,7 @@ model EvaluationCycle {
   organization   Organization @relation(fields: [organizationId], references: [id])
   scoreRangeEvaluationCycle ScoreRangeEvaluationCycle[]
   userScores     UserScore[]
+  talentMatrixPositions TalentMatrixPosition[]
 }
 
 model ScoreRange {
@@ -403,6 +420,229 @@ model UserNotification {
   messageTemplateOrganization   MessageTemplateOrganization @relation(fields: [messageTemplateOrganizationId], references: [id])
 }
 
+model TalentMatrixPosition {
+  id                Int             @id @default(autoincrement())
+  userId            Int
+  evaluationCycleId Int
+  performanceLevel  Int             // 1=Low, 2=Medium, 3=High
+  potentialLevel    Int             // 1=Low, 2=Medium, 3=High
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt @default(now())
+  user              User            @relation(fields: [userId], references: [id])
+  evaluationCycle   EvaluationCycle @relation(fields: [evaluationCycleId], references: [id])
+
+  @@unique([userId, evaluationCycleId])
+}
+
+// ─── ATS ──────────────────────────────────────────────────────────────────────
+
+model HiringStage {
+  id             Int           @id @default(autoincrement())
+  organizationId Int
+  name           String        @db.VarChar(100)
+  order          Int
+  color          String        @db.VarChar(20)
+  isActive       Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt @default(now())
+  organization        Organization        @relation(fields: [organizationId], references: [id])
+  applications        Application[]
+  interviewFeedbacks  InterviewFeedback[]
+
+  @@unique([organizationId, order])
+}
+
+model Candidate {
+  id                    Int                    @id @default(autoincrement())
+  organizationId        Int
+  name                  String                 @db.VarChar(150)
+  email                 String                 @db.VarChar(150)
+  phone                 String?                @db.VarChar(30)
+  cvUrl                 String?                @db.VarChar(500)
+  notes                 String?                @db.Text
+  socialAnalysisConsent Boolean                @default(false)
+  consentGrantedAt      DateTime?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt @default(now())
+  organization          Organization           @relation(fields: [organizationId], references: [id])
+  applications          Application[]
+  referrals             Referral[]
+  socialProfiles        SocialProfile[]
+  socialAnalysisReports SocialAnalysisReport[]
+  cultureFitScore       CultureFitScore?
+
+  @@unique([email, organizationId])
+}
+
+model Application {
+  id                 Int                   @id @default(autoincrement())
+  organizationId     Int
+  candidateId        Int
+  currentStageId     Int
+  recruiterId        Int
+  tags               String?               @db.VarChar(500)
+  status             ApplicationStatusEnum @default(ACTIVE)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt @default(now())
+  organization       Organization          @relation(fields: [organizationId], references: [id])
+  candidate          Candidate             @relation(fields: [candidateId], references: [id])
+  currentStage       HiringStage           @relation(fields: [currentStageId], references: [id])
+  recruiter          User                  @relation("recruitedApplications", fields: [recruiterId], references: [id])
+  interviewFeedbacks InterviewFeedback[]
+
+  @@unique([candidateId, organizationId])
+}
+
+// ─── Referrals ────────────────────────────────────────────────────────────────
+
+model Referral {
+  id             Int                @id @default(autoincrement())
+  organizationId Int
+  referrerUserId Int
+  candidateName  String             @db.VarChar(150)
+  candidateEmail String             @db.VarChar(255)
+  jobTitle       String             @db.VarChar(200)
+  candidateId    Int?
+  status         ReferralStatusEnum @default(SUBMITTED)
+  pointsAwarded  Int                @default(0)
+  cvUrl          String?            @db.VarChar(500)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt @default(now())
+  organization   Organization       @relation(fields: [organizationId], references: [id])
+  referrer       User               @relation("ReferralReferrer", fields: [referrerUserId], references: [id])
+  candidate      Candidate?         @relation(fields: [candidateId], references: [id])
+  rewards        ReferralReward[]
+
+  @@unique([candidateEmail, jobTitle, organizationId])
+}
+
+model ReferralReward {
+  id         Int      @id @default(autoincrement())
+  referralId Int      @unique
+  points     Int
+  rewardedAt DateTime @default(now())
+  referral   Referral @relation(fields: [referralId], references: [id])
+}
+
+model InterviewFeedback {
+  id             Int          @id @default(autoincrement())
+  applicationId  Int
+  interviewerId  Int
+  organizationId Int
+  stageId        Int
+  comment        String?      @db.Text
+  score          Int?         // 0-10
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt @default(now())
+  application    Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  interviewer    User         @relation("interviewFeedbacks", fields: [interviewerId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  stage          HiringStage  @relation(fields: [stageId], references: [id])
+
+  @@unique([applicationId, interviewerId, stageId])
+}
+
+model RewardProduct {
+  id             Int                @id @default(autoincrement())
+  organizationId Int
+  name           String             @db.VarChar(150)
+  description    String?            @db.Text
+  imageUrl       String?            @db.VarChar(500)
+  pointsCost     Int
+  isActive       Boolean            @default(true)
+  stock          Int?               // null = unlimited
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt @default(now())
+  organization   Organization       @relation(fields: [organizationId], references: [id])
+  redemptions    RewardRedemption[]
+}
+
+model RewardRedemption {
+  id             Int                  @id @default(autoincrement())
+  organizationId Int
+  userId         Int
+  productId      Int
+  pointsUsed     Int
+  status         RedemptionStatusEnum @default(PENDING)
+  deliveryInfo   String?              @db.VarChar(500)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt @default(now())
+  organization   Organization         @relation(fields: [organizationId], references: [id])
+  user           User                 @relation("userRedemptions", fields: [userId], references: [id])
+  product        RewardProduct        @relation(fields: [productId], references: [id])
+}
+
+model UserPoints {
+  id             Int          @id @default(autoincrement())
+  userId         Int
+  organizationId Int
+  balance        Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt @default(now())
+  user           User         @relation("userPoints", fields: [userId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([userId, organizationId])
+}
+
+model SocialProfile {
+  id          Int       @id @default(autoincrement())
+  candidateId Int
+  platform    String    @db.VarChar(50)
+  url         String    @db.VarChar(500)
+  username    String?   @db.VarChar(150)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt @default(now())
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@unique([candidateId, platform])
+}
+
+model SocialAnalysisReport {
+  id                Int                      @id @default(autoincrement())
+  candidateId       Int
+  organizationId    Int
+  triggeredBy       Int
+  status            SocialAnalysisStatusEnum @default(PENDING)
+  rawData           Json?
+  confidence        Decimal?                 @db.Decimal(4, 3)
+  dataRetentionDays Int                      @default(90)
+  errorMessage      String?                  @db.VarChar(500)
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt @default(now())
+  candidate         Candidate                @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  triggeredByUser   User                     @relation("socialAnalysisTrigger", fields: [triggeredBy], references: [id])
+  signals           SocialSignal[]
+  cultureFitScore   CultureFitScore?
+
+  @@index([candidateId, status])
+}
+
+model SocialSignal {
+  id         Int                  @id @default(autoincrement())
+  reportId   Int
+  type       SocialSignalTypeEnum
+  source     String               @db.VarChar(100)
+  evidence   String               @db.Text
+  confidence Decimal              @db.Decimal(4, 3)
+  weight     Decimal              @db.Decimal(4, 3)
+  score      Decimal              @db.Decimal(5, 2)
+  createdAt  DateTime             @default(now())
+  report     SocialAnalysisReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+model CultureFitScore {
+  id          Int                  @id @default(autoincrement())
+  candidateId Int                  @unique
+  reportId    Int                  @unique
+  overall     Decimal              @db.Decimal(5, 2)
+  breakdown   Json
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt @default(now())
+  candidate   Candidate            @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  report      SocialAnalysisReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
 enum IDPStatusEnum {
   PENDING_APPROVAL
   TO_DO
@@ -434,4 +674,43 @@ enum MessageTemplateEnum {
   NEW_EVALUATION
   NEW_DEVELOPMENT_PLAN
   WELCOME
+  REWARD_REDEEMED
+}
+
+enum RedemptionStatusEnum {
+  PENDING
+  APPROVED
+  SHIPPED
+  CANCELLED
+}
+
+enum ApplicationStatusEnum {
+  ACTIVE
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum SocialAnalysisStatusEnum {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum SocialSignalTypeEnum {
+  COMMUNICATION_STYLE
+  TECHNICAL_DEPTH
+  COLLABORATION
+  TONE
+  RED_FLAG
+}
+
+enum ReferralStatusEnum {
+  SUBMITTED
+  IN_PROCESS
+  HIRED
+  PROBATION
+  COMPLETED
+  REWARDED
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import * as bcrypt from 'bcrypt';
@@ -7,24 +7,24 @@ import { PrismaService } from '@database/prisma.service';
 import { User } from '../entities/user.entity';
 import { QueryParams } from '@common/interfaces/reusable';
 import { ChangePasswordDto } from '../dto/change-password.dto';
+import { isSuperUser } from '@common/enums/perfil.enum';
 
 @Injectable()
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
-  async create(data: CreateUserDto, user: User) {
-    const pwd = this.generateRandomPassword();
+  async create(data: CreateUserDto, user: User, hashedPassword: string) {
     const model = await this.prisma.user.create({
       data: {
         ...data,
         organizationId: user.organizationId,
-        password: await bcrypt.hash(pwd, 10),
+        password: hashedPassword,
         emailVerified: new Date(),
         image: 'https://avatars.githubusercontent.com/u/25294569?v=4',
       },
     });
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, ...result } = model;
-    return { result: result, pwd };
+    return result;
   }
 
   async findAll(user: User, queryParams?: QueryParams) {
@@ -118,16 +118,13 @@ export class UsersRepository {
 
   async findOne(where: Prisma.UserWhereUniqueInput, user?: User) {
     if (user && where?.id !== user.id) {
-      const userPerfil = await this.prisma.userPerfil.findFirst({
-        where: {
-          id: user.perfilId,
-        },
-      });
-      if (
-        userPerfil.name.toLowerCase() !== 'god' &&
-        userPerfil.name.toLowerCase() !== 'admin'
-      ) {
-        throw new Error('Unauthorized');
+      const userPerfil = user.perfilId
+        ? await this.prisma.userPerfil.findFirst({
+            where: { id: user.perfilId },
+          })
+        : null;
+      if (!isSuperUser(userPerfil?.name)) {
+        throw new ForbiddenException('Insufficient permissions to view this user');
       }
     }
     return this.prisma.user.findUnique({
@@ -279,16 +276,13 @@ export class UsersRepository {
   }
 
   async updatePassword(data: ChangePasswordDto, user: User) {
-    const userPerfil = await this.prisma.userPerfil.findFirst({
-      where: {
-        id: user.perfilId,
-      },
-    });
+    const userPerfil = user.perfilId
+      ? await this.prisma.userPerfil.findFirst({
+          where: { id: user.perfilId },
+        })
+      : null;
     const userId =
-      userPerfil.name.toLowerCase() === 'admin' ||
-      userPerfil.name.toLowerCase() === 'god'
-        ? data.userId
-        : user.id;
+      isSuperUser(userPerfil?.name) && data.userId ? data.userId : user.id;
     const model = await this.prisma.user.update({
       where: {
         id: userId,
@@ -303,38 +297,4 @@ export class UsersRepository {
     return result;
   }
 
-  generateRandomPassword() {
-    const uppercaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const lowercaseChars = 'abcdefghijklmnopqrstuvwxyz';
-    const numericChars = '0123456789';
-    const specialChars = '!@#$%^&*()_+{}[]';
-
-    const allChars =
-      uppercaseChars + lowercaseChars + numericChars + specialChars;
-
-    let password = '';
-    password +=
-      uppercaseChars[Math.floor(Math.random() * uppercaseChars.length)];
-    password +=
-      lowercaseChars[Math.floor(Math.random() * lowercaseChars.length)];
-    password += numericChars[Math.floor(Math.random() * numericChars.length)];
-    password += specialChars[Math.floor(Math.random() * specialChars.length)];
-
-    for (let i = 0; i < 4; i++) {
-      const randomIndex = Math.floor(Math.random() * allChars.length);
-      password += allChars[randomIndex];
-    }
-
-    password = this.shuffleString(password);
-    return password;
-  }
-
-  shuffleString(str: string) {
-    const array = str.split('');
-    for (let i = array.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [array[i], array[j]] = [array[j], array[i]];
-    }
-    return array.join('');
-  }
 }

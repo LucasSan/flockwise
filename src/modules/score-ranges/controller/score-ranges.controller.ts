@@ -13,6 +13,7 @@ import {
 import { ScoreRangesService } from '../services/score-ranges.service';
 import { GroupScoreRangeDto } from '../dto/score-range.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { User } from '@modules/users/entities/user.entity';
 import { ApiNoContentResponse, ApiResponse } from '@nestjs/swagger';
@@ -34,8 +35,8 @@ export class ScoreRangesController {
     type: ScoreRangeResponseDto,
   })
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:create'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.CREATE],
   })
   async create(@Body() body: GroupScoreRangeDto, @CurrentUser() user: User) {
     await this.scoreRangesService.create(body, user);
@@ -51,8 +52,8 @@ export class ScoreRangesController {
     type: [ScoreRangeResponseDto],
   })
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:list'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -73,8 +74,8 @@ export class ScoreRangesController {
     type: ScoreRangeResponseDto,
   })
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:update'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -91,8 +92,8 @@ export class ScoreRangesController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:delete'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.scoreRangesService.delete({ id });

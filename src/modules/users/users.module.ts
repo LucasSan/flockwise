@@ -19,5 +19,6 @@ import { IsEmailNotRegistered } from '@common/decorators/emailNotRegisteredRule.
     MessageTemplateOrganizationRepository,
     IsEmailNotRegistered,
   ],
+  exports: [UsersService],
 })
 export class UsersModule {}

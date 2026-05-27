@@ -7,6 +7,7 @@ import { RolesCompetenceRepository } from '@modules/roles-competence/repository/
 import { ImportExcelDto } from '../dto/import.dto';
 import { Pagination } from '@common/helpers/pagination';
 import readXlsxFile, { readSheetNames } from 'read-excel-file/node';
+import { User } from '@modules/users/entities/user.entity';
 
 @Injectable()
 export class ImportExcelService {
@@ -18,28 +19,7 @@ export class ImportExcelService {
     private readonly rolesCompetenceRepository: RolesCompetenceRepository,
   ) {}
 
-  async importFeedbackFromExcel(body: ImportExcelDto) {
-    const currentUser = {
-      id: 1,
-      email: 'lucas@gmail.com',
-      name: 'Lucas Germano',
-      organizationId: 2,
-      roleId: undefined,
-      departmentId: 4,
-      perfilId: 4,
-      permissions: [''],
-      roles: {
-        id: 1,
-        name: '',
-        departmentId: 1,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      image: '',
-      isFirstLogin: false,
-      password: '1',
-    };
-
+  async importFeedbackFromExcel(body: ImportExcelDto, user: User) {
     const sheets = await readSheetNames(body.filePath);
     for (const sheet of sheets) {
       const hasRoles = await this.rolesRepository.findAll({
@@ -50,7 +30,7 @@ export class ImportExcelService {
         {
           organization: { name: body.organizationName },
         },
-        currentUser,
+        user,
       );
       let rolesDatabase;
       if (!hasRoles.data.length) {
@@ -73,7 +53,7 @@ export class ImportExcelService {
 
         const hasCompetence = await this.competencesRepository.findAll(
           { name: competence },
-          currentUser,
+          user,
           {},
         );
 
@@ -90,7 +70,7 @@ export class ImportExcelService {
         // 2. Item Competence
         const hasItemCompetence = await this.itemCompetencesRepository.findAll(
           { name: itemCompetence, competenceId: competenceDatabase.id },
-          currentUser,
+          user,
           {},
         );
         let itemCompetenceDatabase;
@@ -132,12 +112,12 @@ export class ImportExcelService {
 
       const competencesList = await this.competencesRepository.findAll(
         {},
-        currentUser,
+        user,
         { pagination: new Pagination(0, 1000) },
       );
       const itemsCompetences = await this.itemCompetencesRepository.findAll(
         {},
-        currentUser,
+        user,
         { pagination: new Pagination(0, 1000) },
       );
       for (const competence of competencesList.data) {

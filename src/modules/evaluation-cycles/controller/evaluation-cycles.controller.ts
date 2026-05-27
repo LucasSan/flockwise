@@ -17,6 +17,7 @@ import { EvaluationCycleDto } from '../dto/evaluation-cycle.dto';
 import { User } from '../../users/entities/user.entity';
 import { CurrentUser } from '@auth/decorators/current-user.decorator';
 import { Permission } from '@auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -33,7 +34,7 @@ import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { Prisma } from '@prisma/client';
 import { IntDefaultValuePipe } from '@common/pipes/int.pipe';
 import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
-import { CacheKey } from '@common/decorators/cache.decorator';
+import { CacheInvalidate, CacheKey } from '@common/decorators/cache.decorator';
 
 @Controller('evaluation-cycles')
 export class EvaluationCyclesController {
@@ -48,8 +49,8 @@ export class EvaluationCyclesController {
     type: EvaluationCycleResponseDto,
   })
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:create'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.CREATE],
   })
   async create(
     @Body() body: EvaluationCycleDto,
@@ -68,8 +69,8 @@ export class EvaluationCyclesController {
     type: [EvaluationCycleResponseDto],
   })
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:list'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -93,8 +94,8 @@ export class EvaluationCyclesController {
     description: 'Evaluation Cycle not found!',
   })
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:list'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.LIST],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -106,14 +107,16 @@ export class EvaluationCyclesController {
   }
 
   @Patch(':id')
+  @UseInterceptors(CacheInterceptor)
+  @CacheInvalidate('evaluation-cycles:list')
   @ApiResponse({
     status: 200,
     description: 'Update Evaluation Cycle by Id',
     type: EvaluationCycleResponseDto,
   })
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:update'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -125,11 +128,13 @@ export class EvaluationCyclesController {
   }
 
   @Delete(':id')
+  @UseInterceptors(CacheInterceptor)
+  @CacheInvalidate('evaluation-cycles:list')
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:delete'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.evaluationCyclesService.delete({ id });
@@ -137,8 +142,8 @@ export class EvaluationCyclesController {
 
   @Get(':id/evaluations')
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:list'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.LIST],
   })
   async findEvaluationsByEvaluationCycleId(
     @Param('id', ParseIntPipe) id: number,
@@ -152,8 +157,8 @@ export class EvaluationCyclesController {
 
   @Get('stats/all')
   @Permission({
-    feature: 'Evaluation Cycles',
-    permissions: ['evaluation-cycles:list'],
+    feature: Features.EvaluationCycles,
+    permissions: [Permissions.EvaluationCycles.LIST],
   })
   async getStats(
     @CurrentUser() user: User,

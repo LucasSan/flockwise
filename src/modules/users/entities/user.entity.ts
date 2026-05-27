@@ -10,6 +10,7 @@ export class User {
   departmentId: number;
   roleId: number;
   perfilId: number;
+  perfilName: string | null;
   permissions: string[];
   roles: Roles;
   isFirstLogin: boolean;

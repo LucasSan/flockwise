@@ -30,6 +30,7 @@ import {
 } from '@common/interfaces/reusable';
 import { Prisma } from '@prisma/client';
 import { Permission } from '@auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 
 @Controller('evaluation-types')
 export class EvaluationTypesController {
@@ -44,8 +45,8 @@ export class EvaluationTypesController {
     type: EvaluationTypeResponseDto,
   })
   @Permission({
-    feature: 'Evaluation Types',
-    permissions: ['evaluation-types:create'],
+    feature: Features.EvaluationTypes,
+    permissions: [Permissions.EvaluationTypes.CREATE],
   })
   async create(
     @Body() body: EvaluationTypeDto,
@@ -62,8 +63,8 @@ export class EvaluationTypesController {
     type: [EvaluationTypeResponseDto],
   })
   @Permission({
-    feature: 'Evaluation Types',
-    permissions: ['evaluation-types:list'],
+    feature: Features.EvaluationTypes,
+    permissions: [Permissions.EvaluationTypes.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -87,8 +88,8 @@ export class EvaluationTypesController {
     description: 'Evaluation Type not found!',
   })
   @Permission({
-    feature: 'Evaluation Types',
-    permissions: ['evaluation-types:list'],
+    feature: Features.EvaluationTypes,
+    permissions: [Permissions.EvaluationTypes.LIST],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -106,8 +107,8 @@ export class EvaluationTypesController {
     type: EvaluationTypeResponseDto,
   })
   @Permission({
-    feature: 'Evaluation Types',
-    permissions: ['evaluation-types:update'],
+    feature: Features.EvaluationTypes,
+    permissions: [Permissions.EvaluationTypes.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -122,8 +123,8 @@ export class EvaluationTypesController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Evaluation Types',
-    permissions: ['evaluation-types:delete'],
+    feature: Features.EvaluationTypes,
+    permissions: [Permissions.EvaluationTypes.DELETE],
   })
   async delete(
     @Param('id', ParseIntPipe) id: number,

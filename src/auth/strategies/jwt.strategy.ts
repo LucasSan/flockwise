@@ -1,27 +1,34 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(private readonly configService: ConfigService) {
+    const secret = configService.get<string>('JWT_SECRET');
+    if (!secret) {
+      throw new Error('JWT_SECRET environment variable is not set');
+    }
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET || 'boidacarapreta',
+      secretOrKey: secret,
     });
   }
 
-  async validate(payload) {
+  validate(payload: any) {
     return {
-      id: payload.id,
+      id: payload.id ?? payload.sub,
       email: payload.email,
       name: payload.name,
       organizationId: payload.organizationId,
       roleId: payload.roleId,
       departmentId: payload.departmentId,
       perfilId: payload.perfilId,
-      permissions: payload.permissions,
+      perfilName: payload.perfilName ?? null,
+      isFirstLogin: payload.isFirstLogin,
+      permissions: payload.permissions ?? [],
     };
   }
 }

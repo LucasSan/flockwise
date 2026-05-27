@@ -106,13 +106,18 @@ export class CacheInterceptor implements NestInterceptor {
 
     try {
       if (invalidatePrefixes.length > 0) {
+        const store = (this.cacheManager as any).stores as any;
+        const allKeys: string[] =
+          typeof store.keys === 'function' ? await store.keys() : [];
+
         for (const invalidatePrefix of invalidatePrefixes) {
-          const count = this.cacheManager.del(
-            `${this.CACHE_NAMESPACE}:${invalidatePrefix}`,
-          );
-          if (count) {
+          const fullPrefix = `${this.CACHE_NAMESPACE}:${invalidatePrefix}`;
+          const keysToDelete = allKeys.filter((k) => k.startsWith(fullPrefix));
+
+          if (keysToDelete.length > 0) {
+            await Promise.all(keysToDelete.map((k) => this.cacheManager.del(k)));
             console.log(
-              `invalidatePrefix ${invalidatePrefix} count ${count} deleted`,
+              `invalidatePrefix ${invalidatePrefix}: deleted ${keysToDelete.length} key(s)`,
             );
           }
         }

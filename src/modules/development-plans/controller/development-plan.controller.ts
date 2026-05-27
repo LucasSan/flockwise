@@ -15,6 +15,7 @@ import {
 import { DevelopmentPlanService } from '../services/development-plan.service';
 import { DevelopmentPlanDto } from '../dto/development-plan.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import {
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -47,8 +48,8 @@ export class DevelopmentPlanController {
     type: DevelopmentPlanResponseDto,
   })
   @Permission({
-    feature: 'Development Plans',
-    permissions: ['development-plans:create'],
+    feature: Features.DevelopmentPlans,
+    permissions: [Permissions.DevelopmentPlans.CREATE],
   })
   async approveDevelopmentPlan(
     @Param('id', ParseIntPipe) id: number,
@@ -64,8 +65,8 @@ export class DevelopmentPlanController {
     type: DevelopmentPlanResponseDto,
   })
   @Permission({
-    feature: 'Development Plans',
-    permissions: ['development-plans:create'],
+    feature: Features.DevelopmentPlans,
+    permissions: [Permissions.DevelopmentPlans.CREATE],
   })
   async create(
     @Body() body: DevelopmentPlanDto,
@@ -84,8 +85,8 @@ export class DevelopmentPlanController {
     type: [DevelopmentPlanResponseDto],
   })
   @Permission({
-    feature: 'Development Plans',
-    permissions: ['development-plans:list'],
+    feature: Features.DevelopmentPlans,
+    permissions: [Permissions.DevelopmentPlans.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -112,8 +113,8 @@ export class DevelopmentPlanController {
     description: 'Individual Development Plan not found!',
   })
   @Permission({
-    feature: 'Development Plans',
-    permissions: ['development-plans:list'],
+    feature: Features.DevelopmentPlans,
+    permissions: [Permissions.DevelopmentPlans.LIST],
   })
   async findOne(
     @Param('id', ParseIntPipe) id: number,
@@ -131,8 +132,8 @@ export class DevelopmentPlanController {
     type: DevelopmentPlanResponseDto,
   })
   @Permission({
-    feature: 'Development Plans',
-    permissions: ['development-plans:update'],
+    feature: Features.DevelopmentPlans,
+    permissions: [Permissions.DevelopmentPlans.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -146,8 +147,8 @@ export class DevelopmentPlanController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Development Plans',
-    permissions: ['development-plans:delete'],
+    feature: Features.DevelopmentPlans,
+    permissions: [Permissions.DevelopmentPlans.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.developmentPlanService.delete({ id });

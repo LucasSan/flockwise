@@ -9,7 +9,7 @@ import { CompetencesRepository } from '@modules/competences/repository/competenc
 import { EvaluationItemCompetencesService } from '@modules/evaluation-item-competences/services/evaluation-item-competences.service';
 import { EvaluationItemCompetencesRepository } from '@modules/evaluation-item-competences/repository/evaluation-item-competences.repository';
 import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
-import { ScoreService } from '@modules/score/score.service';
+import { ScoreModule } from '@modules/score/score.module';
 import { RolesCompetenceRepository } from '@modules/roles-competence/repository/roles-competence.repository';
 import { MailerService } from '@modules/mailer/services/mailer.service';
 import { UserPairRepository } from '@modules/user-pair/repository/user-pair.repository';
@@ -17,8 +17,10 @@ import { UserLeaderRepository } from '@modules/user-leader/repository/user-leade
 import { UserNotificationRepository } from '@modules/user-notification/repository/user-notification.repository';
 import { MessageTemplateRepository } from '@modules/message-template/repository/message-template.repository';
 import { MessageTemplateOrganizationRepository } from '@modules/message-template-organization/repository/message-template-organization.repository';
+import { EvaluationCreatedListener } from './listeners/evaluation-created.listener';
 
 @Module({
+  imports: [ScoreModule],
   controllers: [EvaluationsController],
   providers: [
     EvaluationsService,
@@ -29,7 +31,6 @@ import { MessageTemplateOrganizationRepository } from '@modules/message-template
     EvaluationItemCompetencesService,
     EvaluationItemCompetencesRepository,
     EvaluationTypesRepository,
-    ScoreService,
     RolesCompetenceRepository,
     PrismaService,
     MailerService,
@@ -38,6 +39,7 @@ import { MessageTemplateOrganizationRepository } from '@modules/message-template
     UserNotificationRepository,
     MessageTemplateRepository,
     MessageTemplateOrganizationRepository,
+    EvaluationCreatedListener,
   ],
   exports: [EvaluationsService],
 })

@@ -1,10 +1,12 @@
 import {
   ExecutionContext,
   Injectable,
+  InternalServerErrorException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
+import { JsonWebTokenError, NotBeforeError, TokenExpiredError } from 'jsonwebtoken';
 import { IS_PUBLIC_KEY } from '../decorators/is-public.decorator';
 
 @Injectable()
@@ -29,14 +31,22 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       return canActivate;
     }
 
-    const canActivatePromise = canActivate as Promise<boolean>;
-
-    return canActivatePromise.catch((error) => {
-      if (error) {
+    return (canActivate as Promise<boolean>).catch((error) => {
+      if (
+        error instanceof TokenExpiredError ||
+        error instanceof JsonWebTokenError ||
+        error instanceof NotBeforeError
+      ) {
         throw new UnauthorizedException(error.message);
       }
 
-      throw new UnauthorizedException();
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Authentication service unavailable.',
+      );
     });
   }
 }

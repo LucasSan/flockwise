@@ -13,6 +13,7 @@ import {
 import { PermissionFeaturesService } from '../services/permission-features.service';
 import { PermissionFeatureDto } from '../dto/permission-feature.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import { ApiNoContentResponse } from '@nestjs/swagger';
 import { Pagination } from '@common/helpers/pagination';
 import { PaginationQuery } from '@common/decorators/paginationQuery.decorator';
@@ -31,8 +32,8 @@ export class PermissionFeaturesController {
 
   @Post()
   @Permission({
-    feature: 'Permission Features',
-    permissions: ['permission-features:create'],
+    feature: Features.PermissionFeatures,
+    permissions: [Permissions.PermissionFeatures.CREATE],
   })
   async create(@Body() body: PermissionFeatureDto) {
     return this.permissionFeaturesService.create(body);
@@ -40,8 +41,8 @@ export class PermissionFeaturesController {
 
   @Get()
   @Permission({
-    feature: 'Permission Features',
-    permissions: ['permission-features:list'],
+    feature: Features.PermissionFeatures,
+    permissions: [Permissions.PermissionFeatures.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -56,8 +57,8 @@ export class PermissionFeaturesController {
 
   @Get(':id')
   @Permission({
-    feature: 'Permission Features',
-    permissions: ['permission-features:list'],
+    feature: Features.PermissionFeatures,
+    permissions: [Permissions.PermissionFeatures.LIST],
   })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.permissionFeaturesService.findOne({ id });
@@ -65,8 +66,8 @@ export class PermissionFeaturesController {
 
   @Patch(':id')
   @Permission({
-    feature: 'Permission Features',
-    permissions: ['permission-features:update'],
+    feature: Features.PermissionFeatures,
+    permissions: [Permissions.PermissionFeatures.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -79,8 +80,8 @@ export class PermissionFeaturesController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Permission Features',
-    permissions: ['permission-features:delete'],
+    feature: Features.PermissionFeatures,
+    permissions: [Permissions.PermissionFeatures.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.permissionFeaturesService.delete({ id });

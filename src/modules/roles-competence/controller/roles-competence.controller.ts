@@ -21,6 +21,7 @@ import { Prisma } from '@prisma/client';
 import { RolesCompetenceService } from '../services/roles-competence.service';
 import { RolesCompetenceDto } from '../dto/roles-competence.dto';
 import { Permission } from '@auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import { CacheKey } from '@common/decorators/cache.decorator';
 import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
 
@@ -32,8 +33,8 @@ export class RolesCompetenceController {
 
   @Post()
   @Permission({
-    feature: 'Competences',
-    permissions: ['competences:create'],
+    feature: Features.Competences,
+    permissions: [Permissions.Competences.CREATE],
   })
   async create(@Body() body: RolesCompetenceDto) {
     const result = await this.rolesCompetenceService.create(body);
@@ -44,8 +45,8 @@ export class RolesCompetenceController {
   @UseInterceptors(CacheInterceptor)
   @CacheKey('roles-competence:list')
   @Permission({
-    feature: 'Competences',
-    permissions: ['competences:list'],
+    feature: Features.Competences,
+    permissions: [Permissions.Competences.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -63,8 +64,8 @@ export class RolesCompetenceController {
     description: 'Roles Competence not found!',
   })
   @Permission({
-    feature: 'Competences',
-    permissions: ['competences:list'],
+    feature: Features.Competences,
+    permissions: [Permissions.Competences.LIST],
   })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const result = await this.rolesCompetenceService.findOne({ id });
@@ -74,8 +75,8 @@ export class RolesCompetenceController {
 
   @Patch(':id')
   @Permission({
-    feature: 'Competences',
-    permissions: ['competences:update'],
+    feature: Features.Competences,
+    permissions: [Permissions.Competences.UPDATE],
   })
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -89,8 +90,8 @@ export class RolesCompetenceController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Competences',
-    permissions: ['competences:delete'],
+    feature: Features.Competences,
+    permissions: [Permissions.Competences.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.rolesCompetenceService.delete({ id });

@@ -9,6 +9,7 @@ import { QueryParams } from '@common/interfaces/reusable';
 import { ChangePasswordDto } from '../dto/change-password.dto';
 import { MailerService } from '@modules/mailer/services/mailer.service';
 import { EvaluationCyclesRepository } from '@modules/evaluation-cycles/repository/evaluation-cycle.repository';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
@@ -18,22 +19,42 @@ export class UsersService {
     private readonly mailerService: MailerService,
   ) {}
   async create(data: CreateUserDto, user: User) {
-    const result = await this.usersRepository.create(data, user);
+    const plainPassword = this.generateRandomPassword();
+    const hashedPassword = await bcrypt.hash(plainPassword, 10);
+
+    const result = await this.usersRepository.create(data, user, hashedPassword);
+
     await this.mailerService.sendMail({
       organizationId: user.organizationId,
       messageType: MessageTemplateEnum.WELCOME,
-      recipients: [
-        {
-          address: data.email,
-          name: data.name,
-        },
-      ],
-      placeholderReplacements: {
-        name: data.name,
-        pwd: result.pwd,
-      },
+      recipients: [{ address: data.email, name: data.name }],
+      placeholderReplacements: { name: data.name, pwd: plainPassword },
     });
-    return result.result;
+
+    return result;
+  }
+
+  private generateRandomPassword(): string {
+    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+    const digits = '0123456789';
+    const special = '!@#$%^&*()_+{}[]';
+    const all = uppercase + lowercase + digits + special;
+
+    let password =
+      uppercase[Math.floor(Math.random() * uppercase.length)] +
+      lowercase[Math.floor(Math.random() * lowercase.length)] +
+      digits[Math.floor(Math.random() * digits.length)] +
+      special[Math.floor(Math.random() * special.length)];
+
+    for (let i = 0; i < 4; i++) {
+      password += all[Math.floor(Math.random() * all.length)];
+    }
+
+    return password
+      .split('')
+      .sort(() => Math.random() - 0.5)
+      .join('');
   }
 
   async findAll(user: User, queryParams?: QueryParams) {

@@ -1,82 +1,115 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Flockwise
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Open-source talent evaluation platform. Run performance reviews, manage competence frameworks, track development plans, and run 360° feedback cycles — self-hosted, no vendor lock-in.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**License:** AGPL-3.0
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Self-hosting quickstart
 
-## Installation
+### Requirements
+
+- Docker and Docker Compose
+- A domain name (optional — works on localhost without one)
+
+### 1. Clone and configure
 
 ```bash
-$ pnpm install
+git clone https://github.com/your-org/flockwise-backend
+cd flockwise-backend
+cp .env.example .env
 ```
 
-## Running the app
+Edit `.env` and fill in at minimum:
+
+```env
+JWT_SECRET=<generate with: openssl rand -hex 64>
+MYSQL_USER=flockwise
+MYSQL_PASSWORD=<strong password>
+MYSQL_ROOT_PASSWORD=<strong password>
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=<your admin password>
+```
+
+### 2. Start
 
 ```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
+docker compose up -d
 ```
 
-## Test
+The app starts on port 3000. Caddy listens on 80/443.
+
+If you have a domain, set `DOMAIN=yourdomain.com` in `.env` — Caddy provisions a Let's Encrypt certificate automatically.
+
+### 3. Log in
+
+Use the `ADMIN_EMAIL` and `ADMIN_PASSWORD` you configured. The admin account is created automatically on first boot if no users exist.
+
+---
+
+## Environment variables
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `JWT_SECRET` | Yes | — | Secret for signing JWT tokens. Use `openssl rand -hex 64`. |
+| `MYSQL_HOST` | Yes | `localhost` | MySQL host |
+| `MYSQL_PORT` | No | `3306` | MySQL port |
+| `MYSQL_USER` | Yes | — | MySQL user |
+| `MYSQL_PASSWORD` | Yes | — | MySQL password |
+| `MYSQL_ROOT_PASSWORD` | Yes | — | MySQL root password (Docker only) |
+| `SERVICE_MASTERY_MYSQL_DATABASE` | No | `talent` | Database name |
+| `ADMIN_EMAIL` | No | — | Email for the auto-created admin on first boot |
+| `ADMIN_PASSWORD` | No | — | Password for the auto-created admin on first boot |
+| `DOMAIN` | No | `localhost` | Public domain for Caddy HTTPS |
+| `ALLOWED_ORIGINS` | No | `http://localhost:8080` | Comma-separated CORS origins |
+| `PORT` | No | `3000` | App port |
+| `MAIL_ENABLED` | No | `false` | Set to `true` to send emails via SMTP |
+| `MAIL_HOST` | No | — | SMTP host |
+| `MAIL_PORT` | No | `587` | SMTP port |
+| `MAIL_USER` | No | — | SMTP username |
+| `MAIL_PASSWORD` | No | — | SMTP password |
+| `DEFAULT_MAIL_FROM` | No | — | Default sender address |
+| `REDIS_URL` | No | — | Redis URL for shared cache (e.g. `redis://redis:6379`). Required for multi-instance deployments. |
+| `THROTTLE_TTL` | No | `60000` | Rate limit window in ms (auth endpoints) |
+| `THROTTLE_LIMIT` | No | `10` | Max requests per window (auth endpoints) |
+
+---
+
+## Enable Redis cache (optional)
+
+Required only when running multiple app instances. Start with the Redis profile:
 
 ```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+docker compose --profile redis up -d
 ```
 
-## Support
+Then set in `.env`:
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```env
+REDIS_URL=redis://redis:6379
+```
 
-## Stay in touch
+---
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## API docs
+
+Swagger UI is available at `http://localhost:3000/docs` when the app is running.
+
+---
+
+## Development setup
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for the vulnerability disclosure policy and hardening recommendations.
+
+---
 
 ## License
 
-Nest is [MIT licensed](LICENSE).
-
-## TODO
-
-- create table to store mail templates for each type of email
-- queue to send emails
-- send emails
-- database for tests
-- docker files to ec2
-- github action
+[AGPL-3.0](LICENSE) — if you run a modified version as a network service, you must publish your modifications under the same license.

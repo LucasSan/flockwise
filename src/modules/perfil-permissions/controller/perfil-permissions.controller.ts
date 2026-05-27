@@ -14,6 +14,7 @@ import { PerfilPermissionsService } from '../services/perfil-permissions.service
 import { CreatePerfilPermissionDto } from '../dto/create-perfil-permission.dto';
 import { UpdatePerfilPermissionDto } from '../dto/update-perfil-permission.dto';
 import { Permission } from '../../../auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import { ApiNoContentResponse } from '@nestjs/swagger';
 import { ParseSortPipe } from '@common/pipes/sort.pipe';
 import { QueryParams } from '@common/interfaces/reusable';
@@ -29,8 +30,8 @@ export class PerfilPermissionsController {
 
   @Post()
   @Permission({
-    feature: 'Perfil Permissions',
-    permissions: ['perfil-permissions:create'],
+    feature: Features.PerfilPermissions,
+    permissions: [Permissions.PerfilPermissions.CREATE],
   })
   async create(
     @Body() body: CreatePerfilPermissionDto,
@@ -42,8 +43,8 @@ export class PerfilPermissionsController {
 
   @Get()
   @Permission({
-    feature: 'Perfil Permissions',
-    permissions: ['perfil-permissions:list'],
+    feature: Features.PerfilPermissions,
+    permissions: [Permissions.PerfilPermissions.LIST],
   })
   async findAll(
     @Query('id', ParseIntPipe) id: number,
@@ -64,8 +65,8 @@ export class PerfilPermissionsController {
 
   @Get(':id')
   @Permission({
-    feature: 'Perfil Permissions',
-    permissions: ['perfil-permissions:list'],
+    feature: Features.PerfilPermissions,
+    permissions: [Permissions.PerfilPermissions.LIST],
   })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.perfilPermissionsService.findOne({ id });
@@ -73,8 +74,8 @@ export class PerfilPermissionsController {
 
   @Patch(':perfilId')
   @Permission({
-    feature: 'Perfil Permissions',
-    permissions: ['perfil-permissions:update'],
+    feature: Features.PerfilPermissions,
+    permissions: [Permissions.PerfilPermissions.UPDATE],
   })
   async update(
     @Param('perfilId', ParseIntPipe) perfilId: number,
@@ -88,8 +89,8 @@ export class PerfilPermissionsController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Perfil Permissions',
-    permissions: ['perfil-permissions:delete'],
+    feature: Features.PerfilPermissions,
+    permissions: [Permissions.PerfilPermissions.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.perfilPermissionsService.delete({ id });

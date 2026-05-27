@@ -4,13 +4,14 @@ import { EvaluationItemCompetencesController } from './controller/evaluation-ite
 import { PrismaService } from '@database/prisma.service';
 import { EvaluationItemCompetencesRepository } from './repository/evaluation-item-competences.repository';
 import { EvaluationsRepository } from '@modules/evaluations/repository/evaluations.repository';
-import { ScoreService } from '@modules/score/score.service';
+import { ScoreModule } from '@modules/score/score.module';
 import { ItemCompetencesRepository } from '@modules/item-competences/repository/item-competences.repository';
 import { UsersRepository } from '@modules/users/repository/users.repository';
 import { CompetencesRepository } from '@modules/competences/repository/competences.repository';
 import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/evaluation-type.repository';
 
 @Module({
+  imports: [ScoreModule],
   controllers: [EvaluationItemCompetencesController],
   providers: [
     UsersRepository,
@@ -19,7 +20,6 @@ import { EvaluationTypesRepository } from '@modules/evaluation-types/repository/
     EvaluationItemCompetencesService,
     EvaluationItemCompetencesRepository,
     EvaluationsRepository,
-    ScoreService,
     EvaluationTypesRepository,
     PrismaService,
   ],

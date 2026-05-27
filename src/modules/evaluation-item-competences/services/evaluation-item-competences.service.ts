@@ -5,7 +5,7 @@ import {
 } from '../dto/evaluation-item-competence.dto';
 import { EvaluationTypeEnum, Prisma } from '@prisma/client';
 import { EvaluationItemCompetencesRepository } from '../repository/evaluation-item-competences.repository';
-import { ScoreService } from '@modules/score/score.service';
+import { ScoreService } from '@modules/score/services/score.service';
 import { User } from '@modules/users/entities/user.entity';
 import { QueryParams } from '@common/interfaces/reusable';
 import { EvaluationsRepository } from '@modules/evaluations/repository/evaluations.repository';

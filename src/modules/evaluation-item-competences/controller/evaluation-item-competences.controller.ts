@@ -22,6 +22,7 @@ import { EvaluationStatusEnum, Prisma } from '@prisma/client';
 import { QueryParams } from '@common/interfaces/reusable';
 import { EvaluationsRepository } from '@modules/evaluations/repository/evaluations.repository';
 import { Permission } from '@auth/decorators/permission.decorator';
+import { Permissions, Features } from '@common/constants/permissions.constants';
 import { CacheInterceptor } from 'src/interceptors/cache.interceptor';
 import { CacheKey } from '@common/decorators/cache.decorator';
 
@@ -36,8 +37,8 @@ export class EvaluationItemCompetencesController {
   @UseInterceptors(CacheInterceptor)
   @CacheKey('evaluation-item-competences:list')
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:list'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.LIST],
   })
   async findAll(
     @PaginationQuery({ limit: 10, required: true }) pagination: Pagination,
@@ -53,8 +54,8 @@ export class EvaluationItemCompetencesController {
 
   @Get(':id')
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:list'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.LIST],
   })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.evaluationItemCompetencesService.findOne({ id });
@@ -62,8 +63,8 @@ export class EvaluationItemCompetencesController {
 
   @Patch()
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:update'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.UPDATE],
   })
   async update(
     @Body() body: EvaluationItemCompetenceUpdateDto,
@@ -86,8 +87,8 @@ export class EvaluationItemCompetencesController {
   @HttpCode(204)
   @ApiNoContentResponse()
   @Permission({
-    feature: 'Evaluations',
-    permissions: ['evaluations:delete'],
+    feature: Features.Evaluations,
+    permissions: [Permissions.Evaluations.DELETE],
   })
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.evaluationItemCompetencesService.delete({ id });

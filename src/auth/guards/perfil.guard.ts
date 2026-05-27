@@ -1,5 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Observable } from 'rxjs';
+import { isSuperUser } from '@common/enums/perfil.enum';
 
 @Injectable()
 export class PerfilGuard implements CanActivate {
@@ -8,6 +9,6 @@ export class PerfilGuard implements CanActivate {
   ): Promise<boolean> | boolean | Observable<boolean> {
     const request = context.switchToHttp().getRequest();
     const user = request.user;
-    return user.perfilId > 1;
+    return isSuperUser(user.perfilName);
   }
 }
